@@ -64,4 +64,4 @@ Quelldateien in einen leeren Ordner außerhalb des Projekts laden und das Skript
 node scripts/daten-bauen.mjs <pfad>/data.json <pfad>/defaults.json <quell-commit>
 ```
 
-Das Skript liest zusätzlich `src/data/baukosten.json`. Danach `meta.json`-Angaben und diese Datei (Commit, Datum) prüfen, `npm test` ausführen.
+Danach `meta.json`-Angaben und diese Datei (Commit, Datum) prüfen, `npm test` ausführen.
