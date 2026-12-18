@@ -4,6 +4,7 @@
  "quelleRepo": "https://github.com/factoriolab/factoriolab",
  "quellCommit": "56c8475341e6b0d5cf60af71a476f1e172160730",
  "abgeglichenMit": "Spiel 1.2.4.1 (Build 513885), laut Pull Request #2008 im Quell-Repo",
+ "baukosten": "Satisfactory Wiki (satisfactory.wiki.gg), von Hand übernommen, gelesen am 2026-12-18, siehe baukosten.json",
  "anzahl": {
   "items": 179,
   "rezepte": 296,

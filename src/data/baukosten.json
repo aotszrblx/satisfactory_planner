@@ -1,0 +1,318 @@
+{
+ "quelle": "Satisfactory Wiki (satisfactory.wiki.gg), Zutatenliste im Infokasten der jeweiligen Gebäudeseite",
+ "lizenz": "Wiki-Texte stehen unter CC BY-SA 4.0. Übernommen sind nur die Zahlen (Fakten aus dem Spiel), von Hand eingetragen.",
+ "gelesen": "2026-12-18",
+ "hinweis": "Power Shards sind nicht enthalten. Resource Well Extractor: Kosten des Extractors, nicht des Pressurizers.",
+ "kosten": {
+  "water-extractor": [
+   {
+    "item": "copper-sheet",
+    "menge": 20
+   },
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 10
+   },
+   {
+    "item": "rotor",
+    "menge": 10
+   }
+  ],
+  "oil-extractor": [
+   {
+    "item": "motor",
+    "menge": 15
+   },
+   {
+    "item": "encased-industrial-beam",
+    "menge": 20
+   },
+   {
+    "item": "cable",
+    "menge": 60
+   }
+  ],
+  "resource-well-extractor": [
+   {
+    "item": "steel-beam",
+    "menge": 10
+   },
+   {
+    "item": "aluminum-casing",
+    "menge": 10
+   }
+  ],
+  "constructor": [
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 2
+   },
+   {
+    "item": "cable",
+    "menge": 8
+   }
+  ],
+  "assembler": [
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 8
+   },
+   {
+    "item": "rotor",
+    "menge": 4
+   },
+   {
+    "item": "cable",
+    "menge": 10
+   }
+  ],
+  "manufacturer": [
+   {
+    "item": "motor",
+    "menge": 10
+   },
+   {
+    "item": "modular-frame",
+    "menge": 20
+   },
+   {
+    "item": "plastic",
+    "menge": 50
+   },
+   {
+    "item": "cable",
+    "menge": 50
+   }
+  ],
+  "packager": [
+   {
+    "item": "steel-beam",
+    "menge": 20
+   },
+   {
+    "item": "rubber",
+    "menge": 10
+   },
+   {
+    "item": "plastic",
+    "menge": 10
+   }
+  ],
+  "refinery": [
+   {
+    "item": "motor",
+    "menge": 10
+   },
+   {
+    "item": "encased-industrial-beam",
+    "menge": 10
+   },
+   {
+    "item": "steel-pipe",
+    "menge": 30
+   },
+   {
+    "item": "copper-sheet",
+    "menge": 20
+   }
+  ],
+  "blender": [
+   {
+    "item": "computer",
+    "menge": 10
+   },
+   {
+    "item": "heavy-modular-frame",
+    "menge": 10
+   },
+   {
+    "item": "motor",
+    "menge": 20
+   },
+   {
+    "item": "aluminum-casing",
+    "menge": 50
+   }
+  ],
+  "particle-accelerator": [
+   {
+    "item": "turbo-motor",
+    "menge": 10
+   },
+   {
+    "item": "supercomputer",
+    "menge": 10
+   },
+   {
+    "item": "fused-modular-frame",
+    "menge": 25
+   },
+   {
+    "item": "cooling-system",
+    "menge": 50
+   },
+   {
+    "item": "quickwire",
+    "menge": 500
+   }
+  ],
+  "miner-mk1": [
+   {
+    "item": "portable-miner",
+    "menge": 1
+   },
+   {
+    "item": "iron-plate",
+    "menge": 10
+   },
+   {
+    "item": "concrete",
+    "menge": 10
+   }
+  ],
+  "miner-mk2": [
+   {
+    "item": "portable-miner",
+    "menge": 2
+   },
+   {
+    "item": "encased-industrial-beam",
+    "menge": 10
+   },
+   {
+    "item": "steel-pipe",
+    "menge": 20
+   },
+   {
+    "item": "modular-frame",
+    "menge": 10
+   }
+  ],
+  "miner-mk3": [
+   {
+    "item": "portable-miner",
+    "menge": 3
+   },
+   {
+    "item": "steel-pipe",
+    "menge": 50
+   },
+   {
+    "item": "supercomputer",
+    "menge": 5
+   },
+   {
+    "item": "fused-modular-frame",
+    "menge": 10
+   },
+   {
+    "item": "turbo-motor",
+    "menge": 3
+   }
+  ],
+  "smelter": [
+   {
+    "item": "iron-rod",
+    "menge": 5
+   },
+   {
+    "item": "wire",
+    "menge": 8
+   }
+  ],
+  "foundry": [
+   {
+    "item": "modular-frame",
+    "menge": 10
+   },
+   {
+    "item": "rotor",
+    "menge": 10
+   },
+   {
+    "item": "concrete",
+    "menge": 20
+   }
+  ],
+  "nuclear-power-plant": [
+   {
+    "item": "supercomputer",
+    "menge": 10
+   },
+   {
+    "item": "heavy-modular-frame",
+    "menge": 25
+   },
+   {
+    "item": "alclad-aluminum-sheet",
+    "menge": 100
+   },
+   {
+    "item": "cable",
+    "menge": 200
+   },
+   {
+    "item": "concrete",
+    "menge": 250
+   }
+  ],
+  "converter": [
+   {
+    "item": "fused-modular-frame",
+    "menge": 10
+   },
+   {
+    "item": "cooling-system",
+    "menge": 25
+   },
+   {
+    "item": "radio-control-unit",
+    "menge": 50
+   },
+   {
+    "item": "sam-fluctuator",
+    "menge": 100
+   }
+  ],
+  "quantum-encoder": [
+   {
+    "item": "turbo-motor",
+    "menge": 20
+   },
+   {
+    "item": "supercomputer",
+    "menge": 20
+   },
+   {
+    "item": "cooling-system",
+    "menge": 50
+   },
+   {
+    "item": "time-crystal",
+    "menge": 50
+   },
+   {
+    "item": "ficsite-trigon",
+    "menge": 100
+   }
+  ],
+  "space-elevator": [
+   {
+    "item": "concrete",
+    "menge": 500
+   },
+   {
+    "item": "iron-plate",
+    "menge": 250
+   },
+   {
+    "item": "iron-rod",
+    "menge": 400
+   },
+   {
+    "item": "wire",
+    "menge": 1500
+   }
+  ]
+ }
+}

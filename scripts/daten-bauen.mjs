@@ -52,6 +52,17 @@ const maschinen = roh.items
   });
 const maschinenIds = new Set(maschinen.map((m) => m.id));
 
+// Baukosten stehen nicht in der Quelle. Sie liegen von Hand gepflegt in src/data/baukosten.json
+// (Quelle: Satisfactory Wiki) und werden hier an die Maschinen gehängt.
+const baukosten = JSON.parse(readFileSync(join(ausgabe, 'baukosten.json'), 'utf8')).kosten;
+for (const id of Object.keys(baukosten)) {
+  if (!maschinenIds.has(id)) throw new Error(`baukosten.json: unbekannte Maschine ${id}`);
+}
+for (const m of maschinen) {
+  if (!Object.hasOwn(baukosten, m.id)) throw new Error(`baukosten.json: Maschine ${m.id} fehlt`);
+  m.baukosten = baukosten[m.id].map((z) => ({ item: z.item, menge: z.menge }));
+}
+
 // Items: alles außer Maschinen, Förderbändern, Rohren, Wagen und Spiel-Modulen
 // (Reinheitsstufen u.ä.). Kategorie "other" enthält genau diese Nicht-Items.
 const items = roh.items
@@ -96,6 +107,12 @@ for (const r of rezepte) {
     if (!itemIds.has(z.item)) throw new Error(`Rezept ${r.id}: unbekanntes Item ${z.item}`);
   }
 }
+for (const m of maschinen) {
+  for (const z of m.baukosten) {
+    if (!itemIds.has(z.item)) throw new Error(`Baukosten ${m.id}: unbekanntes Item ${z.item}`);
+    if (z.item === 'power-shard') throw new Error(`Baukosten ${m.id}: Power Shards gehören nicht dazu`);
+  }
+}
 for (const id of alternativ) {
   if (!rezepte.some((r) => r.id === id)) throw new Error(`Alternativrezept ${id} fehlt`);
 }
@@ -106,6 +123,7 @@ const meta = {
   quelleRepo: 'https://github.com/factoriolab/factoriolab',
   quellCommit: commit,
   abgeglichenMit: 'Spiel 1.2.4.1 (Build 513885), laut Pull Request #2008 im Quell-Repo',
+  baukosten: 'Satisfactory Wiki (satisfactory.wiki.gg), von Hand übernommen, gelesen am 2026-12-18, siehe baukosten.json',
   anzahl: {
     items: items.length,
     rezepte: rezepte.length,
