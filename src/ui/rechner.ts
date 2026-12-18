@@ -41,6 +41,7 @@ export function baueRechner(
   let einkauf: Record<string, number> = {};
   let takt: Record<string, number> = {};
   let gleichmaessig = false;
+  let extern: string[] = [];
 
   // ----- Eingabe (wird nur einmal gebaut, damit Fokus beim Tippen bleibt) -----
   const sucheFeld = el('input', { type: 'search', placeholder: 'Item suchen …', id: 'suche' });
@@ -70,6 +71,7 @@ export function baueRechner(
     auswahl = {};
     einkauf = {};
     takt = {};
+    extern = [];
     geaendert();
   });
   rateFeld.addEventListener('input', () => {
@@ -98,7 +100,7 @@ export function baueRechner(
 
   // ----- Ergebnis -----
   const rechne = (): Ergebnis =>
-    berechne({ zielItem: ziel, rate, rezeptAuswahl: auswahl, takt, gleichmaessig });
+    berechne({ zielItem: ziel, rate, rezeptAuswahl: auswahl, takt, gleichmaessig, extern });
 
   let taktZeilen = new Map<string, TaktZeile>();
   let sektionen: { takt: HTMLElement; baum: HTMLElement; summen: HTMLElement; einkauf: HTMLElement } | null = null;
@@ -300,9 +302,23 @@ export function baueRechner(
     return bereich;
   }
 
+  /** Schalter „extern beziehen“ für ein Item im Baum. Gilt für alle Vorkommen des Items. */
+  function externSchalter(k: Knoten): HTMLElement {
+    const box = el('input', { type: 'checkbox', checked: k.extern, ariaLabel: `${itemName(k.item)} extern beziehen` });
+    box.addEventListener('change', () => {
+      extern = box.checked ? [...new Set([...extern, k.item])] : extern.filter((id) => id !== k.item);
+      geaendert();
+    });
+    return el('label', { class: 'externschalter' }, box, ' extern beziehen');
+  }
+
   function baumKnoten(k: Knoten, tiefe: number): HTMLElement {
     if (k.blatt) {
-      return el('div', { class: 'blatt' }, `${itemName(k.item)} · ${fmt(k.rate)}/min (Rohstoff)`);
+      // Rohstoffe haben keinen Schalter, extern bezogene Items lassen sich wieder zurücknehmen
+      return el('div', { class: 'blatt' },
+        `${itemName(k.item)} · ${fmt(k.rate)}/min (${k.extern ? 'extern bezogen' : 'Rohstoff'}) `,
+        ...(k.extern ? [externSchalter(k)] : []),
+      );
     }
     const kopf =
       `${itemName(k.item)} · ${fmt(k.rate)}/min · ` +
@@ -313,7 +329,7 @@ export function baueRechner(
       ` · ${fmt(k.stromMW)} MW`;
     const d = el('details', { open: tiefe < 2 }, el('summary', {}, kopf));
     const rezept = rezeptNachId(k.rezept!);
-    d.append(el('div', { class: 'rezept' }, `Rezept: ${rezept?.name ?? k.rezept}`));
+    d.append(el('div', { class: 'rezept' }, `Rezept: ${rezept?.name ?? k.rezept}`, ...(tiefe > 0 ? [' · ', externSchalter(k)] : [])));
     for (const kind of k.kinder) d.append(baumKnoten(kind, tiefe + 1));
     return d;
   }
@@ -351,7 +367,7 @@ export function baueRechner(
   zeige();
 
   return {
-    lese: () => ({ zielItem: ziel, rate, rezeptAuswahl: { ...auswahl }, einkauf: { ...einkauf }, takt: { ...takt }, gleichmaessig }),
+    lese: () => ({ zielItem: ziel, rate, rezeptAuswahl: { ...auswahl }, einkauf: { ...einkauf }, takt: { ...takt }, gleichmaessig, extern: [...extern] }),
     setze(daten) {
       ziel = daten.zielItem;
       rate = daten.rate;
@@ -359,6 +375,7 @@ export function baueRechner(
       einkauf = { ...daten.einkauf };
       takt = { ...daten.takt };
       gleichmaessig = daten.gleichmaessig === true;
+      extern = [...(daten.extern ?? [])];
       suche = '';
       sucheFeld.value = '';
       rateFeld.value = String(rate);

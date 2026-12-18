@@ -155,3 +155,41 @@ th:not(:first-child) {
 .takt td.warnung {
   text-align: left;
 }
+
+.reiter {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+}
+
+.reiter button[aria-pressed='true'] {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.fabrikzeile {
+  display: block;
+}
+
+.fabrikziel {
+  color: #555;
+}
+
+.saldo.ueberschuss {
+  color: #17692d;
+  font-weight: 600;
+}
+
+.saldo.defizit {
+  color: #b00020;
+  font-weight: 600;
+}
+
+.hinweise {
+  border-left: 4px solid #b00020;
+  padding-left: 0.8rem;
+}
+
+.externschalter {
+  font-size: 0.9rem;
+}

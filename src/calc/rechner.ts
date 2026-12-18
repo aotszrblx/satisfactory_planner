@@ -125,6 +125,10 @@ function pruefeEingabe(eingabe: Eingabe): void {
 export function berechne(eingabe: Eingabe): Ergebnis {
   pruefeEingabe(eingabe);
   const auswahl = eingabe.rezeptAuswahl ?? {};
+  // Extern bezogene Items werden nicht hergestellt, sondern kommen von außen (Blatt im Baum).
+  // Das Zielitem selbst kann nicht extern sein, Rohstoffe und Items ohne Rezept sind ohnehin Blätter.
+  const extern = new Set(eingabe.extern ?? []);
+  const externGenutzt = new Set<string>();
 
   // Rezept je Item (null = Blatt), mit Zwischenspeicher
   const gewaehlt = new Map<string, Rezept | null>();
@@ -144,6 +148,10 @@ export function berechne(eingabe: Eingabe): Ergebnis {
       r = gefunden;
     } else {
       r = standardRezept(itemId) ?? null;
+    }
+    if (r && itemId !== eingabe.zielItem && extern.has(itemId)) {
+      externGenutzt.add(itemId);
+      r = null;
     }
     gewaehlt.set(itemId, r);
     return r;
@@ -182,12 +190,13 @@ export function berechne(eingabe: Eingabe): Ergebnis {
   const positionen: Position[] = [];
   const nebenprodukt = new Map<string, number>();
   const rohstoffBedarf = new Map<string, number>();
+  const externBedarf = new Map<string, number>();
 
   for (const itemId of reihenfolge) {
     const rate = bedarf.get(itemId) ?? 0;
     const r = rezeptFuer(itemId);
     if (!r) {
-      rohstoffBedarf.set(itemId, rate);
+      (externGenutzt.has(itemId) ? externBedarf : rohstoffBedarf).set(itemId, rate);
       continue;
     }
     const lauf = rate / menge(r, itemId);
@@ -209,7 +218,8 @@ export function berechne(eingabe: Eingabe): Ergebnis {
     if (!r) {
       return {
         item: itemId, rezept: null, rate, blatt: true, maschine: null,
-        maschinenExakt: 0, maschinenAufgerundet: 0, takt: 100, taktLetzte: 100, stromMW: 0, shards: 0, kinder: [],
+        maschinenExakt: 0, maschinenAufgerundet: 0, takt: 100, taktLetzte: 100, stromMW: 0, shards: 0,
+        extern: externGenutzt.has(itemId), kinder: [],
       };
     }
     const p = position(itemId, r, rate, eingabe);
@@ -226,6 +236,7 @@ export function berechne(eingabe: Eingabe): Ergebnis {
       taktLetzte: p.taktLetzte,
       stromMW: p.stromMW,
       shards: p.shards,
+      extern: false,
       kinder: r.eingang.map((z) => baue(z.item, lauf * z.menge)),
     };
   };
@@ -249,6 +260,7 @@ export function berechne(eingabe: Eingabe): Ergebnis {
     baum,
     positionen,
     rohstoffe: alsListe(rohstoffBedarf),
+    externBezug: alsListe(externBedarf),
     maschinen: [...nachMaschine.values()].sort((a, b) =>
       (maschineNachId(a.maschine)?.name ?? a.maschine).localeCompare(maschineNachId(b.maschine)?.name ?? b.maschine),
     ),

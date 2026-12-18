@@ -180,6 +180,7 @@ export function erstellePlanSpeicher(optionen: Optionen = {}) {
       einkauf: { ...daten.einkauf },
       takt: { ...daten.takt },
       gleichmaessig: daten.gleichmaessig === true,
+      extern: [...(daten.extern ?? [])],
     };
   }
 

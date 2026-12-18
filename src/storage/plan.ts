@@ -9,13 +9,14 @@
 //   1  zielItem, rate, rezeptAuswahl
 //   2  neu: einkauf (Stand der Einkaufsliste, Eintrags-ID -> Anzahl)
 //   3  neu: takt (Item-ID -> Takt in %, fehlt = 100) und gleichmaessig (alle Maschinen gleich getaktet)
+//   4  neu: extern (Item-IDs, die von außen bezogen werden)
 //
 // Alles, was von außen kommt (Speicher, Datei, Link), geht durch migriere() und dann durch
 // liesPlan() oder liesEntwurf(). Dabei werden nur bekannte Felder übernommen.
 import { taktGueltig } from '../calc/takt';
 import { SpeicherFehler } from './fehler';
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 /** Größenlimit für Dateien und Links (Bytes bzw. Zeichen) */
 export const MAX_GROESSE = 1_000_000;
 const MAX_NAME = 100;
@@ -39,6 +40,8 @@ export interface PlanDaten {
   takt?: Record<string, number>;
   /** true: Maschinen eines Items gleichmäßig takten. Beim Lesen immer gesetzt. */
   gleichmaessig?: boolean;
+  /** Items, die extern bezogen werden (z. B. aus einer anderen Fabrik). Beim Lesen immer gesetzt. */
+  extern?: string[];
 }
 
 export interface Plan {
@@ -66,6 +69,8 @@ export const MIGRATIONEN: Record<number, Migration> = {
   1: (roh) => (istObjekt(roh.daten) ? { ...roh, daten: { ...roh.daten, einkauf: {} } } : roh),
   // 2 -> 3: Takt kommt dazu, alte Pläne laufen mit 100 % und der bisherigen Verteilung
   2: (roh) => (istObjekt(roh.daten) ? { ...roh, daten: { ...roh.daten, takt: {}, gleichmaessig: false } } : roh),
+  // 3 -> 4: Externbezug kommt dazu, alte Pläne stellen alles selbst her
+  3: (roh) => (istObjekt(roh.daten) ? { ...roh, daten: { ...roh.daten, extern: [] } } : roh),
 };
 
 export function istObjekt(x: unknown): x is Roh {
@@ -73,7 +78,7 @@ export function istObjekt(x: unknown): x is Roh {
 }
 
 export function neueStandardDaten(): PlanDaten {
-  return { zielItem: 'iron-plate', rate: 60, rezeptAuswahl: {}, einkauf: {}, takt: {}, gleichmaessig: false };
+  return { zielItem: 'iron-plate', rate: 60, rezeptAuswahl: {}, einkauf: {}, takt: {}, gleichmaessig: false, extern: [] };
 }
 
 /**
@@ -157,7 +162,18 @@ function liesDaten(x: unknown): PlanDaten {
     einkauf: liesEinkauf(x.einkauf),
     takt: liesTakt(x.takt),
     gleichmaessig: liesGleichmaessig(x.gleichmaessig),
+    extern: liesExtern(x.extern),
   };
+}
+
+/** Externe Items: Liste von Item-IDs, ohne Doppelte, höchstens MAX_AUSWAHL. */
+function liesExtern(x: unknown): string[] {
+  if (x === undefined || x === null) return [];
+  if (!Array.isArray(x)) throw new SpeicherFehler('ungueltig', 'Die Liste der extern bezogenen Items ist ungültig.');
+  if (x.length > MAX_AUSWAHL) throw new SpeicherFehler('ungueltig', 'Die Liste der extern bezogenen Items ist zu lang.');
+  const aus = new Set<string>();
+  for (const id of x) aus.add(text(id, 'Ein extern bezogenes Item'));
+  return [...aus];
 }
 
 function liesGleichmaessig(x: unknown): boolean {

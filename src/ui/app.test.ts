@@ -282,7 +282,7 @@ describe('Einkaufsliste', () => {
     start();
     aendereZaehler('Smelter', '2');
     await klick('Export');
-    expect(JSON.parse(downloads[0].inhalt)).toMatchObject({ schemaVersion: 3, daten: { einkauf: { 'maschine:smelter': 2 } } });
+    expect(JSON.parse(downloads[0].inhalt)).toMatchObject({ schemaVersion: 4, daten: { einkauf: { 'maschine:smelter': 2 } } });
   });
 
   it('Import einer alten Datei (Version 1) lädt mit leerem Stand', async () => {
@@ -403,6 +403,173 @@ describe('Takt', () => {
     liste.value = 'iron-rod';
     liste.dispatchEvent(new Event('change'));
     expect(taktFeld('Iron Rod').value).toBe('100');
+  });
+});
+
+describe('Extern beziehen', () => {
+  const externBox = (name: string) =>
+    [...wurzel.querySelectorAll<HTMLInputElement>('.externschalter input')].find((b) => b.ariaLabel === `${name} extern beziehen`)!;
+  const klickBox = (b: HTMLInputElement, an: boolean) => {
+    b.checked = an;
+    b.dispatchEvent(new Event('change'));
+  };
+
+  it('Schalter je Item im Baum (nicht beim Ziel und nicht bei Rohstoffen)', () => {
+    start();
+    expect(externBox('Iron Ingot')).toBeDefined();
+    expect(externBox('Iron Plate')).toBeUndefined();
+    expect(externBox('Iron Ore')).toBeUndefined();
+  });
+
+  it('extern beziehen macht das Item zum Blatt, der Unterbaum und seine Maschinen entfallen', async () => {
+    start();
+    klickBox(externBox('Iron Ingot'), true);
+    expect(wurzel.querySelector('.blatt')!.textContent).toContain('Iron Ingot · 90/min (extern bezogen)');
+    expect([...wurzel.querySelectorAll('.takt tbody tr')].map((z) => (z as HTMLTableRowElement).cells[0].textContent)).toEqual(['Iron Plate']);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(store.plaene()[0].daten.extern).toEqual(['iron-ingot']);
+    // wieder zurücknehmen
+    klickBox(externBox('Iron Ingot'), false);
+    expect(wurzel.querySelectorAll('.takt tbody tr')).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(store.plaene()[0].daten.extern).toEqual([]);
+  });
+
+  it('Stand überlebt Neustart, Zielwechsel setzt ihn zurück', async () => {
+    start();
+    klickBox(externBox('Iron Ingot'), true);
+    await vi.advanceTimersByTimeAsync(600);
+    start();
+    expect(wurzel.querySelector('.blatt .externschalter')).not.toBeNull();
+    const liste = wurzel.querySelector<HTMLSelectElement>('#zielitem')!;
+    liste.value = 'iron-rod';
+    liste.dispatchEvent(new Event('change'));
+    expect(wurzel.querySelectorAll('.externschalter input:checked')).toHaveLength(0);
+  });
+});
+
+describe('Fabriken', () => {
+  const zurAnsicht = async (id: 'reiter-rechner' | 'reiter-fabriken') => {
+    wurzel.querySelector<HTMLButtonElement>('#' + id)!.click();
+    await vi.advanceTimersByTimeAsync(0);
+  };
+  const anAus = (name: string, an: boolean) => {
+    const zeile = [...wurzel.querySelectorAll('.fabrikzeile')].find((z) => z.textContent!.includes(name))!;
+    const box = zeile.querySelector('input')!;
+    box.checked = an;
+    box.dispatchEvent(new Event('change'));
+  };
+  const tabelle = (titel: string) => {
+    const h = [...wurzel.querySelectorAll('.fabrikergebnis h3')].find((x) => x.textContent === titel)!;
+    return h.nextElementSibling as HTMLTableElement;
+  };
+  const zeileVon = (t: HTMLTableElement, item: string) => [...t.querySelectorAll('tbody tr')].find((z) => (z as HTMLTableRowElement).cells[0].textContent === item) as HTMLTableRowElement;
+
+  /** Zwei Pläne: A = 60 Platten/min, B = 20 Verstärkte Platten/min mit extern bezogenen Platten */
+  async function zweiPlaene() {
+    start();
+    antworten.frage = ['B'];
+    await klick('Neu'); // B ist jetzt aktuell
+    const liste = wurzel.querySelector<HTMLSelectElement>('#zielitem')!;
+    liste.value = 'reinforced-iron-plate';
+    liste.dispatchEvent(new Event('change'));
+    setzeRate('20');
+    const box = [...wurzel.querySelectorAll<HTMLInputElement>('.externschalter input')].find((b) => b.ariaLabel === 'Iron Plate extern beziehen')!;
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+    await vi.advanceTimersByTimeAsync(600);
+  }
+
+  it('Reiter wechseln zwischen Rechner und Übersicht', async () => {
+    start();
+    await zurAnsicht('reiter-fabriken');
+    expect(wurzel.querySelector('.rechner')!.hasAttribute('hidden')).toBe(true);
+    expect(wurzel.querySelector('.fabriken')!.hasAttribute('hidden')).toBe(false);
+    expect(wurzel.querySelector('.planleiste')!.hasAttribute('hidden')).toBe(true);
+    await zurAnsicht('reiter-rechner');
+    expect(wurzel.querySelector('.rechner')!.hasAttribute('hidden')).toBe(false);
+    expect(wurzel.querySelector('.planleiste')!.hasAttribute('hidden')).toBe(false);
+  });
+
+  it('listet die Pläne, zunächst ist keine Fabrik aktiv', async () => {
+    await zweiPlaene();
+    await zurAnsicht('reiter-fabriken');
+    expect(wurzel.querySelectorAll('.fabrikzeile')).toHaveLength(2);
+    expect(wurzel.querySelector('.fabrikergebnis')!.textContent).toContain('Keine Fabrik aktiv');
+  });
+
+  it('Defizit rot, Überschuss grün, Hinweis, Rohstoffe getrennt, Gesamtstrom', async () => {
+    await zweiPlaene();
+    await zurAnsicht('reiter-fabriken');
+    anAus('B', true);
+    // nur B aktiv: niemand liefert Platten
+    expect(wurzel.querySelector('.hinweise')!.textContent).toContain('Keine aktive Fabrik liefert Iron Plate. B braucht es.');
+    anAus('Plan 1', true); // Plan 1 = Eisenplatte 60/min
+    const z = zeileVon(tabelle('Items'), 'Iron Plate');
+    expect(z.cells[3].textContent).toBe('−60'); // 60 geliefert, 120 gebraucht
+    expect(z.cells[3].classList.contains('defizit')).toBe(true);
+    expect(z.cells[4].textContent).toBe('Plan 1 (60)');
+    expect(z.cells[5].textContent).toBe('B (120)');
+    expect(wurzel.querySelector('.hinweise')!.textContent).toContain('es fehlen 60');
+    const verstaerkt = zeileVon(tabelle('Items'), 'Reinforced Iron Plate');
+    expect(verstaerkt.cells[3].textContent).toBe('+20');
+    expect(verstaerkt.cells[3].classList.contains('ueberschuss')).toBe(true);
+    expect(zeileVon(tabelle('Rohstoffe'), 'Iron Ore')).toBeDefined();
+    expect(wurzel.querySelector('.gesamtstrom')!.textContent).toMatch(/Gesamtstrom aller aktiven Fabriken: [\d,]+ MW/);
+  });
+
+  it('die Auswahl wird unter eigenem Schlüssel gespeichert und überlebt den Neustart', async () => {
+    await zweiPlaene();
+    await zurAnsicht('reiter-fabriken');
+    anAus('B', true);
+    expect(JSON.parse(store.getItem('satplaner:fabriken')!).aktiv).toHaveLength(1);
+    expect(store.plaene().every((p) => !('aktiv' in p))).toBe(true); // nicht im Plan
+    start();
+    await zurAnsicht('reiter-fabriken');
+    const box = [...wurzel.querySelectorAll('.fabrikzeile')].find((z) => z.textContent!.includes('B'))!.querySelector('input')!;
+    expect(box.checked).toBe(true);
+  });
+
+  it('gelöschte Pläne fallen aus der Auswahl', async () => {
+    await zweiPlaene();
+    await zurAnsicht('reiter-fabriken');
+    anAus('B', true);
+    await zurAnsicht('reiter-rechner');
+    await klick('Löschen'); // B ist der aktuelle Plan
+    await zurAnsicht('reiter-fabriken');
+    expect(wurzel.querySelectorAll('.fabrikzeile')).toHaveLength(1);
+    expect(wurzel.querySelector('.fabrikergebnis')!.textContent).toContain('Keine Fabrik aktiv');
+  });
+
+  it('offene Änderungen sind in der Übersicht schon sichtbar', async () => {
+    start();
+    setzeRate('90'); // noch nicht per Timer gespeichert
+    await zurAnsicht('reiter-fabriken');
+    anAus('Plan 1', true);
+    expect(zeileVon(tabelle('Items'), 'Iron Plate').cells[1].textContent).toBe('90');
+  });
+
+  it('ein nicht berechenbarer Plan wird gemeldet und lässt die anderen stehen', async () => {
+    start();
+    store.setItem('satplaner:plan:kaputtitem', JSON.stringify({
+      schemaVersion: 4, id: 'kaputtitem', name: 'Unbekannt', erstellt: 1, geändert: 2,
+      daten: { zielItem: 'gibt-es-nicht', rate: 1, rezeptAuswahl: {} },
+    }));
+    await zurAnsicht('reiter-fabriken');
+    anAus('Unbekannt', true);
+    anAus('Plan 1', true);
+    expect(wurzel.querySelector('.fabrikergebnis .fehler')!.textContent).toContain('Unbekannt: Unbekanntes Item');
+    expect(zeileVon(tabelle('Items'), 'Iron Plate')).toBeDefined();
+  });
+
+  it('ohne Speicher: Hinweis statt Absturz', () => {
+    const gesperrt: KeyValueStore = {
+      length: 0, key: () => null, removeItem: () => {},
+      getItem: () => { throw new Error('x'); }, setItem: () => { throw new Error('x'); },
+    };
+    start(gesperrt);
+    wurzel.querySelector<HTMLButtonElement>('#reiter-fabriken')!.click();
+    expect(wurzel.querySelector('.fabriken')!.textContent).toMatch(/Browser-Speicher/);
   });
 });
 
