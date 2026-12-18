@@ -10,13 +10,15 @@
 //   2  neu: einkauf (Stand der Einkaufsliste, Eintrags-ID -> Anzahl)
 //   3  neu: takt (Item-ID -> Takt in %, fehlt = 100) und gleichmaessig (alle Maschinen gleich getaktet)
 //   4  neu: extern (Item-IDs, die von außen bezogen werden)
+//   5  neu: layout ({ platzierungen, bandTier, manuell }, Maschinen auf dem 1-m-Raster)
 //
 // Alles, was von außen kommt (Speicher, Datei, Link), geht durch migriere() und dann durch
 // liesPlan() oder liesEntwurf(). Dabei werden nur bekannte Felder übernommen.
 import { taktGueltig } from '../calc/takt';
+import { type Layout, leeresLayout } from '../layout/typen';
 import { SpeicherFehler } from './fehler';
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 /** Größenlimit für Dateien und Links (Bytes bzw. Zeichen) */
 export const MAX_GROESSE = 1_000_000;
 const MAX_NAME = 100;
@@ -42,6 +44,8 @@ export interface PlanDaten {
   gleichmaessig?: boolean;
   /** Items, die extern bezogen werden (z. B. aus einer anderen Fabrik). Beim Lesen immer gesetzt. */
   extern?: string[];
+  /** Layout auf dem Raster (V7). Beim Lesen immer gesetzt, anfangs leer. */
+  layout?: Layout;
 }
 
 export interface Plan {
@@ -71,6 +75,8 @@ export const MIGRATIONEN: Record<number, Migration> = {
   2: (roh) => (istObjekt(roh.daten) ? { ...roh, daten: { ...roh.daten, takt: {}, gleichmaessig: false } } : roh),
   // 3 -> 4: Externbezug kommt dazu, alte Pläne stellen alles selbst her
   3: (roh) => (istObjekt(roh.daten) ? { ...roh, daten: { ...roh.daten, extern: [] } } : roh),
+  // 4 -> 5: Layout kommt dazu, alte Pläne starten mit leerem Layout (der Vorschlag wird bei Bedarf berechnet)
+  4: (roh) => (istObjekt(roh.daten) ? { ...roh, daten: { ...roh.daten, layout: leeresLayout() } } : roh),
 };
 
 export function istObjekt(x: unknown): x is Roh {
@@ -78,7 +84,7 @@ export function istObjekt(x: unknown): x is Roh {
 }
 
 export function neueStandardDaten(): PlanDaten {
-  return { zielItem: 'iron-plate', rate: 60, rezeptAuswahl: {}, einkauf: {}, takt: {}, gleichmaessig: false, extern: [] };
+  return { zielItem: 'iron-plate', rate: 60, rezeptAuswahl: {}, einkauf: {}, takt: {}, gleichmaessig: false, extern: [], layout: leeresLayout() };
 }
 
 /**
@@ -163,7 +169,43 @@ function liesDaten(x: unknown): PlanDaten {
     takt: liesTakt(x.takt),
     gleichmaessig: liesGleichmaessig(x.gleichmaessig),
     extern: liesExtern(x.extern),
+    layout: liesLayout(x.layout),
   };
+}
+
+const MAX_PLATZIERUNGEN = 2000;
+const MAX_KOORDINATE = 100_000;
+
+/** Layout: Platzierungen mit ganzzahligen Koordinaten, eindeutigen IDs und Drehung 0 oder 90. */
+function liesLayout(x: unknown): Layout {
+  if (x === undefined || x === null) return leeresLayout();
+  if (!istObjekt(x)) throw new SpeicherFehler('ungueltig', 'Das Layout ist ungültig.');
+  const roh = x.platzierungen ?? [];
+  if (!Array.isArray(roh)) throw new SpeicherFehler('ungueltig', 'Die Platzierungen des Layouts sind ungültig.');
+  if (roh.length > MAX_PLATZIERUNGEN) throw new SpeicherFehler('ungueltig', 'Das Layout enthält zu viele Maschinen.');
+  const ids = new Set<string>();
+  const platzierungen = roh.map((p: unknown) => {
+    if (!istObjekt(p)) throw new SpeicherFehler('ungueltig', 'Eine Platzierung ist ungültig.');
+    const id = text(p.id, 'Die ID einer Platzierung');
+    if (ids.has(id)) throw new SpeicherFehler('ungueltig', 'Eine Platzierung kommt doppelt vor.');
+    ids.add(id);
+    const koordinate = (v: unknown) => {
+      if (typeof v !== 'number' || !Number.isInteger(v) || Math.abs(v) > MAX_KOORDINATE) {
+        throw new SpeicherFehler('ungueltig', 'Eine Koordinate im Layout ist ungültig.');
+      }
+      return v;
+    };
+    if (p.drehung !== 0 && p.drehung !== 90) throw new SpeicherFehler('ungueltig', 'Eine Drehung im Layout ist ungültig.');
+    return { id, maschine: text(p.maschine, 'Die Maschine einer Platzierung'), x: koordinate(p.x), y: koordinate(p.y), drehung: p.drehung as 0 | 90 };
+  });
+  const tier = x.bandTier ?? 1;
+  if (typeof tier !== 'number' || !Number.isInteger(tier) || tier < 1 || tier > 6) {
+    throw new SpeicherFehler('ungueltig', 'Das Band-Tier im Layout ist ungültig.');
+  }
+  if (x.manuell !== undefined && typeof x.manuell !== 'boolean') {
+    throw new SpeicherFehler('ungueltig', 'Die Layout-Markierung ist ungültig.');
+  }
+  return { platzierungen, bandTier: tier, manuell: x.manuell === true };
 }
 
 /** Externe Items: Liste von Item-IDs, ohne Doppelte, höchstens MAX_AUSWAHL. */
