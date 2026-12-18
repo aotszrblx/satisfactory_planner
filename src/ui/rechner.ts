@@ -3,6 +3,7 @@ import { RechenFehler } from '../calc/fehler';
 import type { Ergebnis, Knoten } from '../calc/typen';
 import { item as itemNachId, items, maschine as maschineNachId, rezept as rezeptNachId } from '../lib/daten';
 import type { Rezept } from '../lib/typen';
+import type { PlanDaten } from '../storage/plan';
 import { el, fmt } from './dom';
 
 const itemName = (id: string) => itemNachId(id)?.name ?? id;
@@ -18,7 +19,15 @@ function rezeptText(r: Rezept): string {
   return `${liste(r.eingang)} → ${liste(r.ausgang)} · ${fmt(r.dauerS)} s`;
 }
 
-export function baueRechner(wurzel: HTMLElement): void {
+export interface RechnerSteuerung {
+  /** Aktueller Stand der Eingaben. Die Rate kann NaN sein, solange das Feld leer ist. */
+  lese(): PlanDaten;
+  /** Setzt die Eingaben von außen (z. B. beim Planwechsel). Löst `beiAenderung` nicht aus. */
+  setze(daten: PlanDaten): void;
+}
+
+/** `beiAenderung` wird aufgerufen, wenn der Nutzer etwas ändert. */
+export function baueRechner(wurzel: HTMLElement, beiAenderung: () => void = () => {}): RechnerSteuerung {
   let ziel = 'computer';
   let rate = 10;
   let suche = '';
@@ -43,18 +52,22 @@ export function baueRechner(wurzel: HTMLElement): void {
     suche = sucheFeld.value;
     fuelleItemListe();
   });
+  const geaendert = () => {
+    zeige();
+    beiAenderung();
+  };
   itemListe.addEventListener('change', () => {
     ziel = itemListe.value;
     auswahl = {};
-    zeige();
+    geaendert();
   });
   rateFeld.addEventListener('input', () => {
     rate = rateFeld.valueAsNumber;
-    zeige();
+    geaendert();
   });
   zuruecksetzen.addEventListener('click', () => {
     auswahl = {};
-    zeige();
+    geaendert();
   });
 
   wurzel.append(
@@ -110,7 +123,7 @@ export function baueRechner(wurzel: HTMLElement): void {
         schalter.addEventListener('change', () => {
           if (r === standard) delete auswahl[id];
           else auswahl[id] = r.id;
-          zeige();
+          geaendert();
         });
         const text = `${r.name}${r.alternativ ? ' (Alternativ)' : ''}: ${rezeptText(r)}`;
         const zeile = el('label', { class: w.waehlbar ? '' : 'gesperrt' }, schalter, ' ', text);
@@ -175,4 +188,18 @@ export function baueRechner(wurzel: HTMLElement): void {
   }
 
   zeige();
+
+  return {
+    lese: () => ({ zielItem: ziel, rate, rezeptAuswahl: { ...auswahl } }),
+    setze(daten) {
+      ziel = daten.zielItem;
+      rate = daten.rate;
+      auswahl = { ...daten.rezeptAuswahl };
+      suche = '';
+      sucheFeld.value = '';
+      rateFeld.value = String(rate);
+      fuelleItemListe();
+      zeige();
+    },
+  };
 }

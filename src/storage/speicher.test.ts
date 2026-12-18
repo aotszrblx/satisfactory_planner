@@ -1,0 +1,290 @@
+import { describe, expect, it } from 'vitest';
+import { SpeicherFehler } from './fehler';
+import { MIGRATIONEN, SCHEMA_VERSION, liesPlan, migriere } from './plan';
+import { type KeyValueStore, erstellePlanSpeicher } from './speicher';
+
+/** localStorage-Ersatz im Speicher, optional mit Platzgrenze (Zeichen) oder Sperre. */
+class FakeStore implements KeyValueStore {
+  daten = new Map<string, string>();
+  grenze = Infinity;
+  gesperrt = false;
+  get length() {
+    return this.daten.size;
+  }
+  key(i: number) {
+    return [...this.daten.keys()][i] ?? null;
+  }
+  getItem(k: string) {
+    if (this.gesperrt) throw new Error('SecurityError');
+    return this.daten.get(k) ?? null;
+  }
+  setItem(k: string, v: string) {
+    if (this.gesperrt) throw new Error('SecurityError');
+    const gesamt = [...this.daten].reduce((s, [kk, vv]) => (kk === k ? s : s + kk.length + vv.length), 0);
+    if (gesamt + k.length + v.length > this.grenze) {
+      const e = new Error('voll');
+      e.name = 'QuotaExceededError';
+      throw e;
+    }
+    this.daten.set(k, v);
+  }
+  removeItem(k: string) {
+    this.daten.delete(k);
+  }
+}
+
+function neu(store = new FakeStore()) {
+  let t = 1000;
+  let n = 0;
+  const sp = erstellePlanSpeicher({ store, jetzt: () => (t += 10), neueId: () => `id${++n}` });
+  return { store, sp };
+}
+
+const daten = { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast' } };
+
+describe('Speichern und Laden', () => {
+  it('anlegen und laden', () => {
+    const { sp } = neu();
+    const p = sp.anlegen('Mein Plan', daten);
+    expect(p).toMatchObject({ schemaVersion: 1, id: 'id1', name: 'Mein Plan', daten });
+    expect(p.erstellt).toBe(p.geändert);
+    expect(sp.laden('id1')).toEqual(p);
+  });
+
+  it('speichern ändert Daten und Zeitstempel, nicht den Namen', () => {
+    const { sp } = neu();
+    const p = sp.anlegen('A', daten);
+    const q = sp.speichern(p.id, { zielItem: 'iron-plate', rate: 60, rezeptAuswahl: {} });
+    expect(q.daten.zielItem).toBe('iron-plate');
+    expect(q.name).toBe('A');
+    expect(q.geändert).toBeGreaterThan(p.geändert);
+    expect(q.erstellt).toBe(p.erstellt);
+    expect(sp.laden(p.id)).toEqual(q);
+  });
+
+  it('gespeicherte Daten teilen kein Objekt mit dem Aufrufer', () => {
+    const { sp } = neu();
+    const d = { zielItem: 'a', rate: 1, rezeptAuswahl: { x: 'y' } };
+    const p = sp.anlegen('A', d);
+    d.rezeptAuswahl.x = 'geändert';
+    expect(sp.laden(p.id).daten.rezeptAuswahl.x).toBe('y');
+  });
+
+  it('umbenennen', () => {
+    const { sp } = neu();
+    const p = sp.anlegen('Alt');
+    expect(sp.umbenennen(p.id, '  Neu  ').name).toBe('Neu');
+    expect(sp.laden(p.id).name).toBe('Neu');
+  });
+
+  it('leerer Name wird abgelehnt', () => {
+    const { sp } = neu();
+    const p = sp.anlegen('A');
+    expect(() => sp.umbenennen(p.id, '   ')).toThrow(SpeicherFehler);
+    expect(sp.laden(p.id).name).toBe('A');
+  });
+
+  it('duplizieren hängt " (Kopie)" an und kopiert die Daten', () => {
+    const { sp } = neu();
+    const p = sp.anlegen('Eisen', daten);
+    const k = sp.duplizieren(p.id);
+    expect(k.name).toBe('Eisen (Kopie)');
+    expect(k.id).not.toBe(p.id);
+    expect(k.daten).toEqual(p.daten);
+    expect(sp.liste().plaene).toHaveLength(2);
+  });
+
+  it('löschen entfernt nur den einen Plan', () => {
+    const { sp } = neu();
+    const a = sp.anlegen('A');
+    const b = sp.anlegen('B');
+    sp.loeschen(a.id);
+    expect(sp.liste().plaene.map((p) => p.id)).toEqual([b.id]);
+    expect(() => sp.laden(a.id)).toThrow(/existiert nicht/);
+  });
+
+  it('Liste ist nach Name sortiert', () => {
+    const { sp } = neu();
+    sp.anlegen('Zink');
+    sp.anlegen('Alpha');
+    expect(sp.liste().plaene.map((p) => p.name)).toEqual(['Alpha', 'Zink']);
+  });
+
+  it('aktueller Plan wird gemerkt und beim Löschen zurückgesetzt', () => {
+    const { sp } = neu();
+    const a = sp.anlegen('A');
+    expect(sp.aktuelleId()).toBeNull();
+    sp.setzeAktuell(a.id);
+    expect(sp.aktuelleId()).toBe(a.id);
+    sp.loeschen(a.id);
+    expect(sp.aktuelleId()).toBeNull();
+  });
+
+  it('Namen werden nur als Text geführt, Steuerzeichen fliegen raus', () => {
+    const { sp } = neu();
+    const p = sp.anlegen('<img src=x onerror=alert(1)>\u0000\n');
+    expect(p.name).toBe('<img src=x onerror=alert(1)>');
+  });
+});
+
+describe('Import mit Namenskonflikt', () => {
+  it('bekommt immer eine neue ID und bei gleichem Namen einen Zähler', () => {
+    const { sp } = neu();
+    const a = sp.anlegen('Plan', daten);
+    const i1 = sp.importieren({ name: 'Plan', daten });
+    const i2 = sp.importieren({ name: 'Plan', daten });
+    expect(i1.id).not.toBe(a.id);
+    expect([i1.name, i2.name]).toEqual(['Plan (2)', 'Plan (3)']);
+  });
+});
+
+describe('Kaputte und unbekannte Daten', () => {
+  it('kaputtes JSON wird übersprungen, Rohdaten bleiben', () => {
+    const { sp, store } = neu();
+    sp.anlegen('Gut');
+    store.setItem('satplaner:plan:kaputt', '{nicht json');
+    const l = sp.liste();
+    expect(l.plaene.map((p) => p.name)).toEqual(['Gut']);
+    expect(l.probleme).toHaveLength(1);
+    expect(l.probleme[0].schluessel).toBe('satplaner:plan:kaputt');
+    expect(store.getItem('satplaner:plan:kaputt')).toBe('{nicht json');
+  });
+
+  it('neuere schemaVersion wird übersprungen und nicht verändert', () => {
+    const { sp, store } = neu();
+    const roh = JSON.stringify({ schemaVersion: 99, id: 'zukunft', name: 'X', daten: {} });
+    store.setItem('satplaner:plan:zukunft', roh);
+    const l = sp.liste();
+    expect(l.plaene).toEqual([]);
+    expect(l.probleme[0].grund).toMatch(/neueren Version/);
+    expect(store.getItem('satplaner:plan:zukunft')).toBe(roh);
+  });
+
+  it('falsche Feldtypen werden abgelehnt', () => {
+    const { sp, store } = neu();
+    const p = sp.anlegen('A', daten);
+    for (const kaputt of [
+      { ...p, daten: { ...p.daten, rate: 'viel' } },
+      { ...p, daten: { ...p.daten, rate: -1 } },
+      { ...p, daten: { ...p.daten, zielItem: 5 } },
+      { ...p, daten: { ...p.daten, rezeptAuswahl: { a: 5 } } },
+      { ...p, daten: null },
+      { ...p, name: 42 },
+      { ...p, id: '../böse' },
+      { ...p, erstellt: 'gestern' },
+    ]) {
+      store.setItem('satplaner:plan:id1', JSON.stringify(kaputt));
+      expect(() => sp.laden('id1')).toThrow(SpeicherFehler);
+    }
+  });
+
+  it('Plan unter falschem Schlüssel wird abgelehnt', () => {
+    const { sp, store } = neu();
+    const p = sp.anlegen('A');
+    store.setItem('satplaner:plan:anders', JSON.stringify(p));
+    expect(() => sp.laden('anders')).toThrow(/passt nicht/);
+  });
+
+  it('defekter Index wird gesichert und die Pläne bleiben auffindbar', () => {
+    const { sp, store } = neu();
+    const a = sp.anlegen('A');
+    store.setItem('satplaner:index', '{kaputt');
+    expect(sp.aktuelleId()).toBeNull();
+    expect(store.getItem('satplaner:index.defekt')).toBe('{kaputt');
+    expect(sp.liste().plaene.map((p) => p.id)).toEqual([a.id]);
+  });
+
+  it('unbekannte Zusatzfelder werden nicht übernommen', () => {
+    const p = liesPlan({
+      schemaVersion: 1, id: 'a', name: 'N', erstellt: 1, geändert: 2,
+      daten: { zielItem: 'x', rate: 1, rezeptAuswahl: {}, boese: 1 }, zusatz: 'x',
+    });
+    expect(Object.keys(p).sort()).toEqual(['daten', 'erstellt', 'geändert', 'id', 'name', 'schemaVersion']);
+    expect(Object.keys(p.daten).sort()).toEqual(['rate', 'rezeptAuswahl', 'zielItem']);
+  });
+
+  it('__proto__ in der Rezeptauswahl wird verworfen', () => {
+    const roh = JSON.parse(
+      '{"schemaVersion":1,"id":"a","name":"N","erstellt":1,"geändert":2,' +
+        '"daten":{"zielItem":"x","rate":1,"rezeptAuswahl":{"__proto__":"y","ok":"z"}}}',
+    );
+    const p = liesPlan(roh);
+    expect(p.daten.rezeptAuswahl).toEqual({ ok: 'z' });
+    expect(({} as Record<string, unknown>).y).toBeUndefined();
+  });
+});
+
+describe('Speicher nicht verfügbar oder voll', () => {
+  it('voller Speicher gibt eine klare Meldung und lässt Altes unberührt', () => {
+    const { sp, store } = neu();
+    const p = sp.anlegen('A', daten);
+    store.grenze = JSON.stringify(p).length + 100;
+    try {
+      sp.speichern(p.id, { ...daten, rezeptAuswahl: Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`i${i}`, `r${i}`])) });
+      expect.unreachable();
+    } catch (e) {
+      expect(e).toBeInstanceOf(SpeicherFehler);
+      expect((e as SpeicherFehler).art).toBe('voll');
+      expect((e as SpeicherFehler).message).toMatch(/voll/);
+    }
+    expect(sp.laden(p.id)).toEqual(p);
+  });
+
+  it('gesperrter Speicher gibt "nicht-verfuegbar"', () => {
+    const { sp, store } = neu();
+    sp.anlegen('Vorhanden');
+    store.gesperrt = true;
+    for (const f of [() => sp.liste(), () => sp.anlegen('A'), () => sp.laden('id1')]) {
+      try {
+        f();
+        expect.unreachable();
+      } catch (e) {
+        expect((e as SpeicherFehler).art).toBe('nicht-verfuegbar');
+      }
+    }
+  });
+
+  it('browserSpeicher() meldet fehlendes localStorage klar', async () => {
+    const { browserSpeicher } = await import('./speicher');
+    // In der Node-Testumgebung gibt es kein localStorage
+    expect(() => browserSpeicher()).toThrow(/nicht verfügbar/);
+  });
+});
+
+describe('Migration', () => {
+  it('Version 1 braucht keine Umwandlung', () => {
+    const doc = { schemaVersion: 1, name: 'x' };
+    expect(migriere(doc)).toEqual(doc);
+    expect(Object.keys(MIGRATIONEN)).toEqual([]);
+  });
+
+  it('Fake-Version 0 wird Schritt für Schritt auf die aktuelle Version gehoben', () => {
+    // Version 0 hatte "titel" statt "name" und "menge" statt "rate"
+    const migrationen = {
+      0: (d: Record<string, unknown>) => ({ ...d, name: d.titel, daten: { ...(d.daten as object), rate: (d.daten as { menge: number }).menge } }),
+    };
+    const alt = { schemaVersion: 0, titel: 'Alt', daten: { zielItem: 'a', menge: 7 } };
+    const neu = migriere(alt, { aktuell: 1, migrationen });
+    expect(neu).toMatchObject({ schemaVersion: 1, name: 'Alt', daten: { rate: 7 } });
+    expect(alt.schemaVersion).toBe(0); // Original unverändert
+  });
+
+  it('mehrere Schritte nacheinander', () => {
+    const reihe: string[] = [];
+    const migrationen = {
+      0: (d: Record<string, unknown>) => (reihe.push('0>1'), d),
+      1: (d: Record<string, unknown>) => (reihe.push('1>2'), d),
+    };
+    expect(migriere({ schemaVersion: 0 }, { aktuell: 2, migrationen }).schemaVersion).toBe(2);
+    expect(reihe).toEqual(['0>1', '1>2']);
+  });
+
+  it('fehlende Migration, neuere und fehlende Version', () => {
+    expect(() => migriere({ schemaVersion: 0 })).toThrow(/keine Umwandlung/);
+    expect(() => migriere({ schemaVersion: SCHEMA_VERSION + 1 })).toThrow(/neueren Version/);
+    expect(() => migriere({})).toThrow(/Versionsnummer/);
+    expect(() => migriere({ schemaVersion: 1.5 })).toThrow(SpeicherFehler);
+    expect(() => migriere(null)).toThrow(SpeicherFehler);
+    expect(() => migriere([])).toThrow(SpeicherFehler);
+  });
+});
