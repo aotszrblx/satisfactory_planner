@@ -22,6 +22,8 @@ import {
 } from './plan';
 
 const INDEX = 'satplaner:index';
+/** Version des Index-Dokuments. Unabhängig von der Planversion (SCHEMA_VERSION), damit eine neue Planversion den Index nicht ungültig macht. */
+export const INDEX_VERSION = 1;
 const INDEX_DEFEKT = 'satplaner:index.defekt';
 const PLAN_PRAEFIX = 'satplaner:plan:';
 
@@ -131,7 +133,7 @@ export function erstellePlanSpeicher(optionen: Optionen = {}) {
     if (roh === null) return null;
     try {
       const doc: unknown = JSON.parse(roh);
-      if (istObjekt(doc) && doc.schemaVersion === SCHEMA_VERSION) {
+      if (istObjekt(doc) && doc.schemaVersion === INDEX_VERSION) {
         return istGueltigeId(doc.aktuell) ? doc.aktuell : null;
       }
     } catch {
@@ -143,7 +145,7 @@ export function erstellePlanSpeicher(optionen: Optionen = {}) {
   }
 
   function schreibeAktuell(id: string | null): void {
-    schreibe(INDEX, JSON.stringify({ schemaVersion: SCHEMA_VERSION, aktuell: id }));
+    schreibe(INDEX, JSON.stringify({ schemaVersion: INDEX_VERSION, aktuell: id }));
   }
 
   // ----- Pläne -----

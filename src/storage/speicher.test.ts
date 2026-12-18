@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SpeicherFehler } from './fehler';
 import { MIGRATIONEN, SCHEMA_VERSION, liesPlan, migriere } from './plan';
-import { type KeyValueStore, erstellePlanSpeicher } from './speicher';
+import { INDEX_VERSION, type KeyValueStore, erstellePlanSpeicher } from './speicher';
 
 /** localStorage-Ersatz im Speicher, optional mit Platzgrenze (Zeichen) oder Sperre. */
 class FakeStore implements KeyValueStore {
@@ -192,6 +192,17 @@ describe('Kaputte und unbekannte Daten', () => {
     expect(sp.aktuelleId()).toBeNull();
     expect(store.getItem('satplaner:index.defekt')).toBe('{kaputt');
     expect(sp.liste().plaene.map((p) => p.id)).toEqual([a.id]);
+  });
+
+  it('der Index führt seine eigene Version, unabhängig von der Planversion', () => {
+    const { sp, store } = neu();
+    const a = sp.anlegen('A');
+    sp.setzeAktuell(a.id);
+    expect(JSON.parse(store.getItem('satplaner:index')!)).toEqual({ schemaVersion: INDEX_VERSION, aktuell: a.id });
+    // ein Index mit fremder Version wird gesichert, nicht gelesen
+    store.setItem('satplaner:index', JSON.stringify({ schemaVersion: INDEX_VERSION + 1, aktuell: a.id }));
+    expect(sp.aktuelleId()).toBeNull();
+    expect(store.getItem('satplaner:index.defekt')).toContain(`"schemaVersion":${INDEX_VERSION + 1}`);
   });
 
   it('unbekannte Zusatzfelder werden nicht übernommen', () => {
