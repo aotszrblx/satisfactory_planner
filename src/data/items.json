@@ -1,0 +1,1260 @@
+[
+ {
+  "id": "iron-ore",
+  "name": "Iron Ore",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "copper-ore",
+  "name": "Copper Ore",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "limestone",
+  "name": "Limestone",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "coal",
+  "name": "Coal",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 100,
+  "brennwertMJ": 300
+ },
+ {
+  "id": "water",
+  "name": "Water",
+  "kategorie": "resources",
+  "fluessig": true
+ },
+ {
+  "id": "packaged-water",
+  "name": "Packaged Water",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "crude-oil",
+  "name": "Crude Oil",
+  "kategorie": "resources",
+  "fluessig": true
+ },
+ {
+  "id": "packaged-oil",
+  "name": "Packaged Oil",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 100,
+  "brennwertMJ": 320
+ },
+ {
+  "id": "caterium-ore",
+  "name": "Caterium Ore",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "bauxite",
+  "name": "Bauxite",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "raw-quartz",
+  "name": "Raw Quartz",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "sulfur",
+  "name": "Sulfur",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "uranium",
+  "name": "Uranium",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "nitrogen-gas",
+  "name": "Nitrogen Gas",
+  "kategorie": "resources",
+  "fluessig": true
+ },
+ {
+  "id": "packaged-nitrogen-gas",
+  "name": "Packaged Nitrogen Gas",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "sam-ore",
+  "name": "SAM Ore",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "leaves",
+  "name": "Leaves",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 500,
+  "brennwertMJ": 15
+ },
+ {
+  "id": "wood",
+  "name": "Wood",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 200,
+  "brennwertMJ": 100
+ },
+ {
+  "id": "mycelia",
+  "name": "Mycelia",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 200,
+  "brennwertMJ": 20
+ },
+ {
+  "id": "hog-remains",
+  "name": "Hog Remains",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "spitter-remains",
+  "name": "Spitter Remains",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "stinger-remains",
+  "name": "Stinger Remains",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "hatcher-remains",
+  "name": "Hatcher Remains",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "blue-power-slug",
+  "name": "Blue Power Slug",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "yellow-power-slug",
+  "name": "Yellow Power Slug",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "purple-power-slug",
+  "name": "Purple Power Slug",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "beryl-nut",
+  "name": "Beryl Nut",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "paleberry",
+  "name": "Paleberry",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "bacon-agaric",
+  "name": "Bacon Agaric",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "mercer-sphere",
+  "name": "Mercer Sphere",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "somersloop",
+  "name": "Somersloop",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "iron-ingot",
+  "name": "Iron Ingot",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "iron-plate",
+  "name": "Iron Plate",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "iron-rod",
+  "name": "Iron Rod",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "copper-ingot",
+  "name": "Copper Ingot",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "wire",
+  "name": "Wire",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 500
+ },
+ {
+  "id": "cable",
+  "name": "Cable",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "concrete",
+  "name": "Concrete",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 500
+ },
+ {
+  "id": "screw",
+  "name": "Screws",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 500
+ },
+ {
+  "id": "reinforced-iron-plate",
+  "name": "Reinforced Iron Plate",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "biomass",
+  "name": "Biomass",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200,
+  "brennwertMJ": 180
+ },
+ {
+  "id": "copper-sheet",
+  "name": "Copper Sheet",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "rotor",
+  "name": "Rotor",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "modular-frame",
+  "name": "Modular Frame",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "smart-plating",
+  "name": "Smart Plating",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "solid-biofuel",
+  "name": "Solid Biofuel",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200,
+  "brennwertMJ": 450
+ },
+ {
+  "id": "steel-ingot",
+  "name": "Steel Ingot",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "steel-beam",
+  "name": "Steel Beam",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "steel-pipe",
+  "name": "Steel Pipe",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "versatile-framework",
+  "name": "Versatile Framework",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "encased-industrial-beam",
+  "name": "Encased Industrial Beam",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "stator",
+  "name": "Stator",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "motor",
+  "name": "Motor",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "automated-wiring",
+  "name": "Automated Wiring",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "plastic",
+  "name": "Plastic",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "rubber",
+  "name": "Rubber",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "polymer-resin",
+  "name": "Polymer Resin",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "petroleum-coke",
+  "name": "Petroleum Coke",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200,
+  "brennwertMJ": 180
+ },
+ {
+  "id": "circuit-board",
+  "name": "Circuit Board",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "fuel",
+  "name": "Fuel",
+  "kategorie": "components",
+  "fluessig": true,
+  "brennwertMJ": 750
+ },
+ {
+  "id": "packaged-fuel",
+  "name": "Packaged Fuel",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100,
+  "brennwertMJ": 750
+ },
+ {
+  "id": "heavy-oil-residue",
+  "name": "Heavy Oil Residue",
+  "kategorie": "components",
+  "fluessig": true
+ },
+ {
+  "id": "packaged-heavy-oil-residue",
+  "name": "Packaged Heavy Oil Residue",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100,
+  "brennwertMJ": 400
+ },
+ {
+  "id": "liquid-biofuel",
+  "name": "Liquid Biofuel",
+  "kategorie": "components",
+  "fluessig": true,
+  "brennwertMJ": 750
+ },
+ {
+  "id": "packaged-liquid-biofuel",
+  "name": "Packaged Liquid Biofuel",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100,
+  "brennwertMJ": 750
+ },
+ {
+  "id": "empty-canister",
+  "name": "Empty Canister",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "computer",
+  "name": "Computer",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "heavy-modular-frame",
+  "name": "Heavy Modular Frame",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "modular-engine",
+  "name": "Modular Engine",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "adaptive-control-unit",
+  "name": "Adaptive Control Unit",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "alumina-solution",
+  "name": "Alumina Solution",
+  "kategorie": "components",
+  "fluessig": true
+ },
+ {
+  "id": "packaged-alumina-solution",
+  "name": "Packaged Alumina Solution",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "aluminum-scrap",
+  "name": "Aluminum Scrap",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 500
+ },
+ {
+  "id": "aluminum-ingot",
+  "name": "Aluminum Ingot",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "alclad-aluminum-sheet",
+  "name": "Alclad Aluminum Sheet",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "aluminum-casing",
+  "name": "Aluminum Casing",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "radio-control-unit",
+  "name": "Radio Control Unit",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "sulfuric-acid",
+  "name": "Sulfuric Acid",
+  "kategorie": "components",
+  "fluessig": true
+ },
+ {
+  "id": "packaged-sulfuric-acid",
+  "name": "Packaged Sulfuric Acid",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "battery",
+  "name": "Battery",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200,
+  "brennwertMJ": 6000
+ },
+ {
+  "id": "supercomputer",
+  "name": "Supercomputer",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "assembly-director-system",
+  "name": "Assembly Director System",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "encased-uranium-cell",
+  "name": "Encased Uranium Cell",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "electromagnetic-control-rod",
+  "name": "Electromagnetic Control Rod",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "uranium-fuel-rod",
+  "name": "Uranium Fuel Rod",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50,
+  "brennwertMJ": 750000
+ },
+ {
+  "id": "uranium-waste",
+  "name": "Uranium Waste",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 500
+ },
+ {
+  "id": "magnetic-field-generator",
+  "name": "Magnetic Field Generator",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "empty-fluid-tank",
+  "name": "Empty Fluid Tank",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "heat-sink",
+  "name": "Heat Sink",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "cooling-system",
+  "name": "Cooling System",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "fused-modular-frame",
+  "name": "Fused Modular Frame",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "turbo-motor",
+  "name": "Turbo Motor",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "thermal-propulsion-rocket",
+  "name": "Thermal Propulsion Rocket",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "nitric-acid",
+  "name": "Nitric Acid",
+  "kategorie": "components",
+  "fluessig": true
+ },
+ {
+  "id": "packaged-nitric-acid",
+  "name": "Packaged Nitric Acid",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "non-fissile-uranium",
+  "name": "Non-fissile Uranium",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 500
+ },
+ {
+  "id": "plutonium-pellet",
+  "name": "Plutonium Pellet",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "encased-plutonium-cell",
+  "name": "Encased Plutonium Cell",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "plutonium-fuel-rod",
+  "name": "Plutonium Fuel Rod",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50,
+  "brennwertMJ": 1500000
+ },
+ {
+  "id": "plutonium-waste",
+  "name": "Plutonium Waste",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 500
+ },
+ {
+  "id": "copper-powder",
+  "name": "Copper Powder",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 500
+ },
+ {
+  "id": "pressure-conversion-cube",
+  "name": "Pressure Conversion Cube",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "nuclear-pasta",
+  "name": "Nuclear Pasta",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "diamonds",
+  "name": "Diamonds",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "time-crystal",
+  "name": "Time Crystal",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "ficsite-ingot",
+  "name": "Ficsite Ingot",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "ficsite-trigon",
+  "name": "Ficsite Trigon",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "biochemical-sculptor",
+  "name": "Biochemical Sculptor",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "excited-photonic-matter",
+  "name": "Excited Photonic Matter",
+  "kategorie": "components",
+  "fluessig": true
+ },
+ {
+  "id": "dark-matter-residue",
+  "name": "Dark Matter Residue",
+  "kategorie": "components",
+  "fluessig": true
+ },
+ {
+  "id": "dark-matter-crystal",
+  "name": "Dark Matter Crystal",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "superposition-oscillator",
+  "name": "Superposition Oscillator",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "neural-quantum-processor",
+  "name": "Neural-Quantum Processor",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "ai-expansion-server",
+  "name": "AI Expansion Server",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "singularity-cell",
+  "name": "Singularity Cell",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "ballistic-warp-drive",
+  "name": "Ballistic Warp Drive",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "ficsonium",
+  "name": "Ficsonium",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "ficsonium-fuel-rod",
+  "name": "Ficsonium Fuel Rod",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50,
+  "brennwertMJ": 150000
+ },
+ {
+  "id": "power-shard",
+  "name": "Power Shard",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "alien-protein",
+  "name": "Alien Protein",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "alien-dna-capsule",
+  "name": "Alien DNA Capsule",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "fabric",
+  "name": "Fabric",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100,
+  "brennwertMJ": 15
+ },
+ {
+  "id": "caterium-ingot",
+  "name": "Caterium Ingot",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "quickwire",
+  "name": "Quickwire",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 500
+ },
+ {
+  "id": "ai-limiter",
+  "name": "AI Limiter",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "high-speed-connector",
+  "name": "High-Speed Connector",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "quartz-crystal",
+  "name": "Quartz Crystal",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "silica",
+  "name": "Silica",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "crystal-oscillator",
+  "name": "Crystal Oscillator",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "dissolved-silica",
+  "name": "Dissolved Silica",
+  "kategorie": "components",
+  "fluessig": true
+ },
+ {
+  "id": "black-powder",
+  "name": "Black Powder",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 200
+ },
+ {
+  "id": "compacted-coal",
+  "name": "Compacted Coal",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100,
+  "brennwertMJ": 630
+ },
+ {
+  "id": "turbofuel",
+  "name": "Turbofuel",
+  "kategorie": "components",
+  "fluessig": true,
+  "brennwertMJ": 2000
+ },
+ {
+  "id": "packaged-turbofuel",
+  "name": "Packaged Turbofuel",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100,
+  "brennwertMJ": 2000
+ },
+ {
+  "id": "smokeless-powder",
+  "name": "Smokeless Powder",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "rocket-fuel",
+  "name": "Rocket Fuel",
+  "kategorie": "components",
+  "fluessig": true,
+  "brennwertMJ": 3600
+ },
+ {
+  "id": "packaged-rocket-fuel",
+  "name": "Packaged Rocket Fuel",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100,
+  "brennwertMJ": 7200
+ },
+ {
+  "id": "ionized-fuel",
+  "name": "Ionized Fuel",
+  "kategorie": "components",
+  "fluessig": true,
+  "brennwertMJ": 5000
+ },
+ {
+  "id": "packaged-ionized-fuel",
+  "name": "Packaged Ionized Fuel",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100,
+  "brennwertMJ": 10000
+ },
+ {
+  "id": "reanimated-sam",
+  "name": "Reanimated SAM",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "sam-fluctuator",
+  "name": "SAM Fluctuator",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "alien-power-matrix",
+  "name": "Alien Power Matrix",
+  "kategorie": "components",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "xeno-zapper",
+  "name": "Xeno-Zapper",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "portable-miner",
+  "name": "Portable Miner",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "object-scanner",
+  "name": "Object Scanner",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "chainsaw",
+  "name": "Chainsaw",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "xeno-basher",
+  "name": "Xeno-Basher",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "jetpack",
+  "name": "Jetpack",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "hoverpack",
+  "name": "Hoverpack",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "gas-mask",
+  "name": "Gas Mask",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "gas-filter",
+  "name": "Gas Filter",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "hazmat-suit",
+  "name": "Hazmat Suit",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "iodine-infused-filter",
+  "name": "Iodine Infused Filter",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "blade-runners",
+  "name": "Blade Runners",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "parachute",
+  "name": "Parachute",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "medicinal-inhaler",
+  "name": "Medicinal Inhaler",
+  "kategorie": "resources",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "rebar-gun",
+  "name": "Rebar Gun",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "iron-rebar",
+  "name": "Iron Rebar",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "stun-rebar",
+  "name": "Stun Rebar",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "shatter-rebar",
+  "name": "Shatter Rebar",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "explosive-rebar",
+  "name": "Explosive Rebar",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 100
+ },
+ {
+  "id": "zipline",
+  "name": "Zipline",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "nobelisk-detonator",
+  "name": "Nobelisk Detonator",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "nobelisk",
+  "name": "Nobelisk",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "gas-nobelisk",
+  "name": "Gas Nobelisk",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "pulse-nobelisk",
+  "name": "Pulse Nobelisk",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "cluster-nobelisk",
+  "name": "Cluster Nobelisk",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "nuke-nobelisk",
+  "name": "Nuke Nobelisk",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 50
+ },
+ {
+  "id": "rifle",
+  "name": "Rifle",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "rifle-cartridge",
+  "name": "Rifle Ammo",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 500
+ },
+ {
+  "id": "homing-rifle-ammo",
+  "name": "Homing Rifle Ammo",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 500
+ },
+ {
+  "id": "turbo-rifle-ammo",
+  "name": "Turbo Rifle Ammo",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 500
+ },
+ {
+  "id": "factory-carttm",
+  "name": "Factory Cart™",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "golden-factory-carttm",
+  "name": "Golden Factory Cart™",
+  "kategorie": "equipment",
+  "fluessig": false,
+  "stapelgroesse": 1
+ },
+ {
+  "id": "phase-1",
+  "name": "Project Assembly phase 1: Distribution Platform",
+  "kategorie": "project-assembly",
+  "fluessig": false
+ },
+ {
+  "id": "phase-2",
+  "name": "Project Assembly phase 2: Construction Dock",
+  "kategorie": "project-assembly",
+  "fluessig": false
+ },
+ {
+  "id": "phase-3",
+  "name": "Project Assembly phase 3: Main Body",
+  "kategorie": "project-assembly",
+  "fluessig": false
+ },
+ {
+  "id": "phase-4",
+  "name": "Project Assembly phase 4: Propulsion",
+  "kategorie": "project-assembly",
+  "fluessig": false
+ },
+ {
+  "id": "phase-5",
+  "name": "Project Assembly phase 5: Assembly",
+  "kategorie": "project-assembly",
+  "fluessig": false
+ }
+]

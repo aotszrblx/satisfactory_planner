@@ -1,0 +1,8142 @@
+[
+ {
+  "id": "iron-ore",
+  "name": "Iron Ore",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "miner-mk1",
+   "miner-mk2",
+   "miner-mk3"
+  ],
+  "eingang": [],
+  "ausgang": [
+   {
+    "item": "iron-ore",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": true
+ },
+ {
+  "id": "limestone-iron-ore",
+  "name": "Iron Ore (Limestone)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "limestone",
+    "menge": 24
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "iron-ore",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "copper-ore",
+  "name": "Copper Ore",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "miner-mk1",
+   "miner-mk2",
+   "miner-mk3"
+  ],
+  "eingang": [],
+  "ausgang": [
+   {
+    "item": "copper-ore",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": true
+ },
+ {
+  "id": "raw-quartz-copper-ore",
+  "name": "Copper Ore (Quartz)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "raw-quartz",
+    "menge": 10
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "copper-ore",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "sulfur-copper-ore",
+  "name": "Copper Ore (Sulfur)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "sulfur",
+    "menge": 12
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "copper-ore",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "limestone",
+  "name": "Limestone",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "miner-mk1",
+   "miner-mk2",
+   "miner-mk3"
+  ],
+  "eingang": [],
+  "ausgang": [
+   {
+    "item": "limestone",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": true
+ },
+ {
+  "id": "sulfur-limestone",
+  "name": "Limestone (Sulfur)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "sulfur",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "limestone",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "coal",
+  "name": "Coal",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "miner-mk1",
+   "miner-mk2",
+   "miner-mk3"
+  ],
+  "eingang": [],
+  "ausgang": [
+   {
+    "item": "coal",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": true
+ },
+ {
+  "id": "biocoal",
+  "name": "Biocoal",
+  "kategorie": "resources",
+  "dauerS": 8,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "biomass",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "coal",
+    "menge": 6
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "charcoal",
+  "name": "Charcoal",
+  "kategorie": "resources",
+  "dauerS": 4,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "wood",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "coal",
+    "menge": 10
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "iron-ore-coal",
+  "name": "Coal (Iron)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "iron-ore",
+    "menge": 18
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "coal",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "limestone-coal",
+  "name": "Coal (Limestone)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "limestone",
+    "menge": 36
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "coal",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "water",
+  "name": "Water",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "water-extractor",
+   "resource-well-extractor"
+  ],
+  "eingang": [],
+  "ausgang": [
+   {
+    "item": "water",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": true
+ },
+ {
+  "id": "unpackage-water",
+  "name": "Unpackage Water",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "packaged-water",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "water",
+    "menge": 2
+   },
+   {
+    "item": "empty-canister",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "packaged-water",
+  "name": "Packaged Water",
+  "kategorie": "resources",
+  "dauerS": 2,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "water",
+    "menge": 2
+   },
+   {
+    "item": "empty-canister",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "packaged-water",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "crude-oil",
+  "name": "Crude Oil",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "oil-extractor",
+   "resource-well-extractor"
+  ],
+  "eingang": [],
+  "ausgang": [
+   {
+    "item": "crude-oil",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": true
+ },
+ {
+  "id": "unpackage-oil",
+  "name": "Unpackage Oil",
+  "kategorie": "resources",
+  "dauerS": 2,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "packaged-oil",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "crude-oil",
+    "menge": 2
+   },
+   {
+    "item": "empty-canister",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "packaged-oil",
+  "name": "Packaged Oil",
+  "kategorie": "resources",
+  "dauerS": 4,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "crude-oil",
+    "menge": 2
+   },
+   {
+    "item": "empty-canister",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "packaged-oil",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "caterium-ore",
+  "name": "Caterium Ore",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "miner-mk1",
+   "miner-mk2",
+   "miner-mk3"
+  ],
+  "eingang": [],
+  "ausgang": [
+   {
+    "item": "caterium-ore",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": true
+ },
+ {
+  "id": "copper-caterium-ore",
+  "name": "Caterium Ore (Copper)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "copper-ore",
+    "menge": 15
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "caterium-ore",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "raw-quartz-caterium-ore",
+  "name": "Caterium Ore (Quartz)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "raw-quartz",
+    "menge": 12
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "caterium-ore",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "bauxite",
+  "name": "Bauxite",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "miner-mk1",
+   "miner-mk2",
+   "miner-mk3"
+  ],
+  "eingang": [],
+  "ausgang": [
+   {
+    "item": "bauxite",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": true
+ },
+ {
+  "id": "caterium-bauxite",
+  "name": "Bauxite (Caterium)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "caterium-ore",
+    "menge": 15
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "bauxite",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "copper-bauxite",
+  "name": "Bauxite (Copper)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "copper-ore",
+    "menge": 18
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "bauxite",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "raw-quartz",
+  "name": "Raw Quartz",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "miner-mk1",
+   "miner-mk2",
+   "miner-mk3"
+  ],
+  "eingang": [],
+  "ausgang": [
+   {
+    "item": "raw-quartz",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": true
+ },
+ {
+  "id": "bauxite-raw-quartz",
+  "name": "Raw Quartz (Bauxite)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "bauxite",
+    "menge": 10
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "raw-quartz",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "coal-raw-quartz",
+  "name": "Raw Quartz (Coal)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "coal",
+    "menge": 24
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "raw-quartz",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "sulfur",
+  "name": "Sulfur",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "miner-mk1",
+   "miner-mk2",
+   "miner-mk3"
+  ],
+  "eingang": [],
+  "ausgang": [
+   {
+    "item": "sulfur",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": true
+ },
+ {
+  "id": "coal-sulfur",
+  "name": "Sulfur (Coal)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "coal",
+    "menge": 20
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "sulfur",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "iron-ore-sulfur",
+  "name": "Sulfur (Iron)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "iron-ore",
+    "menge": 30
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "sulfur",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "uranium",
+  "name": "Uranium Ore",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "miner-mk1",
+   "miner-mk2",
+   "miner-mk3"
+  ],
+  "eingang": [],
+  "ausgang": [
+   {
+    "item": "uranium",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": true
+ },
+ {
+  "id": "bauxite-uranium",
+  "name": "Uranium Ore (Bauxite)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "bauxite",
+    "menge": 48
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "uranium",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "nitrogen-gas",
+  "name": "Nitrogen Gas",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "resource-well-extractor"
+  ],
+  "eingang": [],
+  "ausgang": [
+   {
+    "item": "nitrogen-gas",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": true
+ },
+ {
+  "id": "bauxite-nitrogen-gas",
+  "name": "Nitrogen Gas (Bauxite)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "bauxite",
+    "menge": 10
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "nitrogen-gas",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "caterium-ore-nitrogen-gas",
+  "name": "Nitrogen Gas (Caterium)",
+  "kategorie": "resources",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   },
+   {
+    "item": "caterium-ore",
+    "menge": 12
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "nitrogen-gas",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "unpackage-nitrogen-gas",
+  "name": "Unpackage Nitrogen Gas",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "packaged-nitrogen-gas",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "nitrogen-gas",
+    "menge": 4
+   },
+   {
+    "item": "empty-fluid-tank",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "packaged-nitrogen-gas",
+  "name": "Packaged Nitrogen Gas",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "nitrogen-gas",
+    "menge": 4
+   },
+   {
+    "item": "empty-fluid-tank",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "packaged-nitrogen-gas",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "sam-ore",
+  "name": "SAM Ore",
+  "kategorie": "resources",
+  "dauerS": 1,
+  "maschinen": [
+   "miner-mk1",
+   "miner-mk2",
+   "miner-mk3"
+  ],
+  "eingang": [],
+  "ausgang": [
+   {
+    "item": "sam-ore",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": true
+ },
+ {
+  "id": "iron-ingot",
+  "name": "Iron Ingot",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "smelter"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ore",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "iron-ingot",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "iron-ingot-basic",
+  "name": "Basic Iron Ingot",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "foundry"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ore",
+    "menge": 5
+   },
+   {
+    "item": "limestone",
+    "menge": 8
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "iron-ingot",
+    "menge": 10
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "iron-ingot-alloy",
+  "name": "Iron Alloy Ingot",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "foundry"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ore",
+    "menge": 8
+   },
+   {
+    "item": "copper-ore",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "iron-ingot",
+    "menge": 15
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "iron-ingot-leached",
+  "name": "Leached Iron Ingot",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ore",
+    "menge": 5
+   },
+   {
+    "item": "sulfuric-acid",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "iron-ingot",
+    "menge": 10
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "iron-ingot-pure",
+  "name": "Pure Iron Ingot",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ore",
+    "menge": 7
+   },
+   {
+    "item": "water",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "iron-ingot",
+    "menge": 13
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "iron-plate",
+  "name": "Iron Plate",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ingot",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "iron-plate",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "iron-plate-coated",
+  "name": "Coated Iron Plate",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ingot",
+    "menge": 5
+   },
+   {
+    "item": "plastic",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "iron-plate",
+    "menge": 10
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "iron-plate-steel",
+  "name": "Steel Cast Plate",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "foundry"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ingot",
+    "menge": 1
+   },
+   {
+    "item": "steel-ingot",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "iron-plate",
+    "menge": 3
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "iron-rod",
+  "name": "Iron Rod",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ingot",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "iron-rod",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "iron-rod-aluminum",
+  "name": "Aluminum Rod",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "aluminum-ingot",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "iron-rod",
+    "menge": 7
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "iron-rod-steel",
+  "name": "Steel Rod",
+  "kategorie": "components",
+  "dauerS": 5,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "steel-ingot",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "iron-rod",
+    "menge": 4
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "copper-ingot",
+  "name": "Copper Ingot",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "smelter"
+  ],
+  "eingang": [
+   {
+    "item": "copper-ore",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "copper-ingot",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "copper-ingot-alloy",
+  "name": "Copper Alloy Ingot",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "foundry"
+  ],
+  "eingang": [
+   {
+    "item": "copper-ore",
+    "menge": 5
+   },
+   {
+    "item": "iron-ore",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "copper-ingot",
+    "menge": 10
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "copper-ingot-leached",
+  "name": "Leached Copper Ingot",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "copper-ore",
+    "menge": 9
+   },
+   {
+    "item": "sulfuric-acid",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "copper-ingot",
+    "menge": 22
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "copper-ingot-pure",
+  "name": "Pure Copper Ingot",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "copper-ore",
+    "menge": 6
+   },
+   {
+    "item": "water",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "copper-ingot",
+    "menge": 15
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "copper-ingot-tempered",
+  "name": "Tempered Copper Ingot",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "foundry"
+  ],
+  "eingang": [
+   {
+    "item": "copper-ore",
+    "menge": 5
+   },
+   {
+    "item": "petroleum-coke",
+    "menge": 8
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "copper-ingot",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "wire",
+  "name": "Wire",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "copper-ingot",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "wire",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "wire-caterium",
+  "name": "Caterium Wire",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "caterium-ingot",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "wire",
+    "menge": 8
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "wire-fused",
+  "name": "Fused Wire",
+  "kategorie": "components",
+  "dauerS": 20,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "copper-ingot",
+    "menge": 4
+   },
+   {
+    "item": "caterium-ingot",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "wire",
+    "menge": 30
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "wire-iron",
+  "name": "Iron Wire",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ingot",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "wire",
+    "menge": 9
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "cable",
+  "name": "Cable",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "wire",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "cable",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "cable-coated",
+  "name": "Coated Cable",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "wire",
+    "menge": 5
+   },
+   {
+    "item": "heavy-oil-residue",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "cable",
+    "menge": 9
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "cable-insulated",
+  "name": "Insulated Cable",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "wire",
+    "menge": 9
+   },
+   {
+    "item": "rubber",
+    "menge": 6
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "cable",
+    "menge": 20
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "cable-quickwire",
+  "name": "Quickwire Cable",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "quickwire",
+    "menge": 3
+   },
+   {
+    "item": "rubber",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "cable",
+    "menge": 11
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "concrete",
+  "name": "Concrete",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "limestone",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "concrete",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "concrete-fine",
+  "name": "Fine Concrete",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "limestone",
+    "menge": 12
+   },
+   {
+    "item": "silica",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "concrete",
+    "menge": 10
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "concrete-rubber",
+  "name": "Rubber Concrete",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "limestone",
+    "menge": 10
+   },
+   {
+    "item": "rubber",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "concrete",
+    "menge": 9
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "concrete-wet",
+  "name": "Wet Concrete",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "limestone",
+    "menge": 6
+   },
+   {
+    "item": "water",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "concrete",
+    "menge": 4
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "screw",
+  "name": "Screw",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "iron-rod",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "screw",
+    "menge": 4
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "screw-cast",
+  "name": "Cast Screw",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ingot",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "screw",
+    "menge": 20
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "screw-steel",
+  "name": "Steel Screw",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "steel-beam",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "screw",
+    "menge": 52
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "reinforced-iron-plate",
+  "name": "Reinforced Iron Plate",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "iron-plate",
+    "menge": 6
+   },
+   {
+    "item": "screw",
+    "menge": 12
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "reinforced-iron-plate-adhered",
+  "name": "Adhered Iron Plate",
+  "kategorie": "components",
+  "dauerS": 16,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "iron-plate",
+    "menge": 3
+   },
+   {
+    "item": "rubber",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "reinforced-iron-plate-bolted",
+  "name": "Bolted Iron Plate",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "iron-plate",
+    "menge": 18
+   },
+   {
+    "item": "screw",
+    "menge": 50
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 3
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "reinforced-iron-plate-stitched",
+  "name": "Stitched Iron Plate",
+  "kategorie": "components",
+  "dauerS": 32,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "iron-plate",
+    "menge": 10
+   },
+   {
+    "item": "wire",
+    "menge": 20
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 3
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "biomass-alien-protein",
+  "name": "Biomass (Alien Protein)",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "alien-protein",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "biomass",
+    "menge": 100
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "biomass-leaves",
+  "name": "Biomass (Leaves)",
+  "kategorie": "components",
+  "dauerS": 5,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "leaves",
+    "menge": 10
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "biomass",
+    "menge": 5
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "biomass-mycelia",
+  "name": "Biomass (Mycelia)",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "mycelia",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "biomass",
+    "menge": 10
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "biomass-wood",
+  "name": "Biomass (Wood)",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "wood",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "biomass",
+    "menge": 20
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "copper-sheet",
+  "name": "Copper Sheet",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "copper-ingot",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "copper-sheet",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "copper-sheet-steamed",
+  "name": "Steamed Copper Sheet",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "copper-ingot",
+    "menge": 3
+   },
+   {
+    "item": "water",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "copper-sheet",
+    "menge": 3
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "rotor",
+  "name": "Rotor",
+  "kategorie": "components",
+  "dauerS": 15,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "iron-rod",
+    "menge": 5
+   },
+   {
+    "item": "screw",
+    "menge": 25
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "rotor",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "rotor-copper",
+  "name": "Copper Rotor",
+  "kategorie": "components",
+  "dauerS": 16,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "copper-sheet",
+    "menge": 6
+   },
+   {
+    "item": "screw",
+    "menge": 52
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "rotor",
+    "menge": 3
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "rotor-steel",
+  "name": "Steel Rotor",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "steel-pipe",
+    "menge": 2
+   },
+   {
+    "item": "wire",
+    "menge": 6
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "rotor",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "modular-frame",
+  "name": "Modular Frame",
+  "kategorie": "components",
+  "dauerS": 60,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 3
+   },
+   {
+    "item": "iron-rod",
+    "menge": 12
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "modular-frame",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "modular-frame-bolted",
+  "name": "Bolted Frame",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 3
+   },
+   {
+    "item": "screw",
+    "menge": 56
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "modular-frame",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "modular-frame-steeled",
+  "name": "Steeled Frame",
+  "kategorie": "components",
+  "dauerS": 60,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 2
+   },
+   {
+    "item": "steel-pipe",
+    "menge": 10
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "modular-frame",
+    "menge": 3
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "smart-plating",
+  "name": "Smart Plating",
+  "kategorie": "components",
+  "dauerS": 30,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 1
+   },
+   {
+    "item": "rotor",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "smart-plating",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "smart-plating-plastic",
+  "name": "Plastic Smart Plating",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 1
+   },
+   {
+    "item": "rotor",
+    "menge": 1
+   },
+   {
+    "item": "plastic",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "smart-plating",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "solid-biofuel",
+  "name": "Solid Biofuel",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "biomass",
+    "menge": 8
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "solid-biofuel",
+    "menge": 4
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "steel-ingot",
+  "name": "Steel Ingot",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "foundry"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ore",
+    "menge": 3
+   },
+   {
+    "item": "coal",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "steel-ingot",
+    "menge": 3
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "steel-ingot-coke",
+  "name": "Coke Steel Ingot",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "foundry"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ore",
+    "menge": 15
+   },
+   {
+    "item": "petroleum-coke",
+    "menge": 15
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "steel-ingot",
+    "menge": 20
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "steel-ingot-compacted",
+  "name": "Compacted Steel Ingot",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "foundry"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ore",
+    "menge": 2
+   },
+   {
+    "item": "compacted-coal",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "steel-ingot",
+    "menge": 4
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "steel-ingot-solid",
+  "name": "Solid Steel Ingot",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "foundry"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ingot",
+    "menge": 2
+   },
+   {
+    "item": "coal",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "steel-ingot",
+    "menge": 3
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "steel-beam",
+  "name": "Steel Beam",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "steel-ingot",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "steel-beam",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "aluminum-beam",
+  "name": "Aluminum Beam",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "aluminum-ingot",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "steel-beam",
+    "menge": 3
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "molded-beam",
+  "name": "Molded Beam",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "foundry"
+  ],
+  "eingang": [
+   {
+    "item": "steel-ingot",
+    "menge": 24
+   },
+   {
+    "item": "concrete",
+    "menge": 16
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "steel-beam",
+    "menge": 9
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "steel-pipe",
+  "name": "Steel Pipe",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "steel-ingot",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "steel-pipe",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "iron-pipe",
+  "name": "Iron Pipe",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "iron-ingot",
+    "menge": 20
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "steel-pipe",
+    "menge": 5
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "molded-steel-pipe",
+  "name": "Molded Steel Pipe",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "foundry"
+  ],
+  "eingang": [
+   {
+    "item": "steel-ingot",
+    "menge": 5
+   },
+   {
+    "item": "concrete",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "steel-pipe",
+    "menge": 5
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "versatile-framework",
+  "name": "Versatile Framework",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "modular-frame",
+    "menge": 1
+   },
+   {
+    "item": "steel-beam",
+    "menge": 12
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "versatile-framework",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "versatile-framework-flexible",
+  "name": "Flexible Framework",
+  "kategorie": "components",
+  "dauerS": 16,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "modular-frame",
+    "menge": 1
+   },
+   {
+    "item": "steel-beam",
+    "menge": 6
+   },
+   {
+    "item": "rubber",
+    "menge": 8
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "versatile-framework",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "encased-industrial-beam",
+  "name": "Encased Industrial Beam",
+  "kategorie": "components",
+  "dauerS": 10,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "steel-beam",
+    "menge": 3
+   },
+   {
+    "item": "concrete",
+    "menge": 6
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "encased-industrial-beam",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "encased-industrial-beam-pipe",
+  "name": "Encased Industrial Pipe",
+  "kategorie": "components",
+  "dauerS": 15,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "steel-pipe",
+    "menge": 6
+   },
+   {
+    "item": "concrete",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "encased-industrial-beam",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "stator",
+  "name": "Stator",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "steel-pipe",
+    "menge": 3
+   },
+   {
+    "item": "wire",
+    "menge": 8
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "stator",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "stator-quickwire",
+  "name": "Quickwire Stator",
+  "kategorie": "components",
+  "dauerS": 15,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "steel-pipe",
+    "menge": 4
+   },
+   {
+    "item": "quickwire",
+    "menge": 15
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "stator",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "motor",
+  "name": "Motor",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "rotor",
+    "menge": 2
+   },
+   {
+    "item": "stator",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "motor",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "motor-electric",
+  "name": "Electric Motor",
+  "kategorie": "components",
+  "dauerS": 16,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "electromagnetic-control-rod",
+    "menge": 1
+   },
+   {
+    "item": "rotor",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "motor",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "motor-rigour",
+  "name": "Rigor Motor",
+  "kategorie": "components",
+  "dauerS": 48,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "rotor",
+    "menge": 3
+   },
+   {
+    "item": "stator",
+    "menge": 3
+   },
+   {
+    "item": "crystal-oscillator",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "motor",
+    "menge": 6
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "automated-wiring",
+  "name": "Automated Wiring",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "stator",
+    "menge": 1
+   },
+   {
+    "item": "cable",
+    "menge": 20
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "automated-wiring",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "automated-wiring-high-speed",
+  "name": "Automated Speed Wiring",
+  "kategorie": "components",
+  "dauerS": 32,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "stator",
+    "menge": 2
+   },
+   {
+    "item": "wire",
+    "menge": 40
+   },
+   {
+    "item": "high-speed-connector",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "automated-wiring",
+    "menge": 4
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "plastic",
+  "name": "Plastic",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "crude-oil",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "plastic",
+    "menge": 2
+   },
+   {
+    "item": "heavy-oil-residue",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "plastic-residual",
+  "name": "Residual Plastic",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "polymer-resin",
+    "menge": 6
+   },
+   {
+    "item": "water",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "plastic",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "plastic-recycled",
+  "name": "Recycled Plastic",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "rubber",
+    "menge": 6
+   },
+   {
+    "item": "fuel",
+    "menge": 6
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "plastic",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "rubber-residual",
+  "name": "Residual Rubber",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "polymer-resin",
+    "menge": 4
+   },
+   {
+    "item": "water",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "rubber",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "rubber",
+  "name": "Rubber",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "crude-oil",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "rubber",
+    "menge": 2
+   },
+   {
+    "item": "heavy-oil-residue",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "rubber-recycled",
+  "name": "Recycled Rubber",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "plastic",
+    "menge": 6
+   },
+   {
+    "item": "fuel",
+    "menge": 6
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "rubber",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "polymer-resin",
+  "name": "Polymer Resin",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "crude-oil",
+    "menge": 6
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "polymer-resin",
+    "menge": 13
+   },
+   {
+    "item": "heavy-oil-residue",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "petroleum-coke",
+  "name": "Petroleum Coke",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "heavy-oil-residue",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "petroleum-coke",
+    "menge": 12
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "circuit-board",
+  "name": "Circuit Board",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "copper-sheet",
+    "menge": 2
+   },
+   {
+    "item": "plastic",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "circuit-board",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "circuit-board-caterium",
+  "name": "Caterium Circuit Board",
+  "kategorie": "components",
+  "dauerS": 48,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "plastic",
+    "menge": 10
+   },
+   {
+    "item": "quickwire",
+    "menge": 30
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "circuit-board",
+    "menge": 7
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "circuit-board-electrode",
+  "name": "Electrode Circuit Board",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "rubber",
+    "menge": 4
+   },
+   {
+    "item": "petroleum-coke",
+    "menge": 8
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "circuit-board",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "circuit-board-silicon",
+  "name": "Silicon Circuit Board",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "copper-sheet",
+    "menge": 11
+   },
+   {
+    "item": "silica",
+    "menge": 11
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "circuit-board",
+    "menge": 5
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "fuel",
+  "name": "Fuel",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "crude-oil",
+    "menge": 6
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "fuel",
+    "menge": 4
+   },
+   {
+    "item": "polymer-resin",
+    "menge": 3
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "fuel-residual",
+  "name": "Residual Fuel",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "heavy-oil-residue",
+    "menge": 6
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "fuel",
+    "menge": 4
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "unpackage-fuel",
+  "name": "Unpackage Fuel",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "packaged-fuel",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "fuel",
+    "menge": 2
+   },
+   {
+    "item": "empty-canister",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "fuel-diluted",
+  "name": "Diluted Fuel",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "heavy-oil-residue",
+    "menge": 5
+   },
+   {
+    "item": "water",
+    "menge": 10
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "fuel",
+    "menge": 10
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "packaged-fuel",
+  "name": "Packaged Fuel",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "fuel",
+    "menge": 2
+   },
+   {
+    "item": "empty-canister",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "packaged-fuel",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "packaged-fuel-diluted",
+  "name": "Diluted Packaged Fuel",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "heavy-oil-residue",
+    "menge": 1
+   },
+   {
+    "item": "packaged-water",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "packaged-fuel",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "unpackage-heavy-oil-residue",
+  "name": "Unpackage Heavy Oil Residue",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "packaged-heavy-oil-residue",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "heavy-oil-residue",
+    "menge": 2
+   },
+   {
+    "item": "empty-canister",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "heavy-oil-residue",
+  "name": "Heavy Oil Residue",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "crude-oil",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "heavy-oil-residue",
+    "menge": 4
+   },
+   {
+    "item": "polymer-resin",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "packaged-heavy-oil-residue",
+  "name": "Packaged Heavy Oil Residue",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "heavy-oil-residue",
+    "menge": 2
+   },
+   {
+    "item": "empty-canister",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "packaged-heavy-oil-residue",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "liquid-biofuel",
+  "name": "Liquid Biofuel",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "solid-biofuel",
+    "menge": 6
+   },
+   {
+    "item": "water",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "liquid-biofuel",
+    "menge": 4
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "unpackage-liquid-biofuel",
+  "name": "Unpackage Liquid Biofuel",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "packaged-liquid-biofuel",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "liquid-biofuel",
+    "menge": 2
+   },
+   {
+    "item": "empty-canister",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "packaged-liquid-biofuel",
+  "name": "Packaged Liquid Biofuel",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "liquid-biofuel",
+    "menge": 2
+   },
+   {
+    "item": "empty-canister",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "packaged-liquid-biofuel",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "empty-canister",
+  "name": "Empty Canister",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "plastic",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "empty-canister",
+    "menge": 4
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "empty-canister-coated-iron",
+  "name": "Coated Iron Canister",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "iron-plate",
+    "menge": 2
+   },
+   {
+    "item": "copper-sheet",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "empty-canister",
+    "menge": 4
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "empty-canister-steel",
+  "name": "Steel Canister",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "steel-ingot",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "empty-canister",
+    "menge": 4
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "computer",
+  "name": "Computer",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "circuit-board",
+    "menge": 4
+   },
+   {
+    "item": "cable",
+    "menge": 8
+   },
+   {
+    "item": "plastic",
+    "menge": 16
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "computer",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "computer-caterium",
+  "name": "Caterium Computer",
+  "kategorie": "components",
+  "dauerS": 16,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "circuit-board",
+    "menge": 4
+   },
+   {
+    "item": "quickwire",
+    "menge": 14
+   },
+   {
+    "item": "rubber",
+    "menge": 6
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "computer",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "computer-crystal",
+  "name": "Crystal Computer",
+  "kategorie": "components",
+  "dauerS": 36,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "circuit-board",
+    "menge": 3
+   },
+   {
+    "item": "crystal-oscillator",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "computer",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "heavy-modular-frame",
+  "name": "Heavy Modular Frame",
+  "kategorie": "components",
+  "dauerS": 30,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "modular-frame",
+    "menge": 5
+   },
+   {
+    "item": "steel-pipe",
+    "menge": 20
+   },
+   {
+    "item": "encased-industrial-beam",
+    "menge": 5
+   },
+   {
+    "item": "screw",
+    "menge": 120
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "heavy-modular-frame",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "heavy-modular-frame-encased",
+  "name": "Heavy Encased Frame",
+  "kategorie": "components",
+  "dauerS": 64,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "modular-frame",
+    "menge": 8
+   },
+   {
+    "item": "encased-industrial-beam",
+    "menge": 10
+   },
+   {
+    "item": "steel-pipe",
+    "menge": 36
+   },
+   {
+    "item": "concrete",
+    "menge": 22
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "heavy-modular-frame",
+    "menge": 3
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "heavy-modular-frame-flexible",
+  "name": "Heavy Flexible Frame",
+  "kategorie": "components",
+  "dauerS": 16,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "modular-frame",
+    "menge": 5
+   },
+   {
+    "item": "encased-industrial-beam",
+    "menge": 3
+   },
+   {
+    "item": "rubber",
+    "menge": 20
+   },
+   {
+    "item": "screw",
+    "menge": 104
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "heavy-modular-frame",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "modular-engine",
+  "name": "Modular Engine",
+  "kategorie": "components",
+  "dauerS": 60,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "motor",
+    "menge": 2
+   },
+   {
+    "item": "rubber",
+    "menge": 15
+   },
+   {
+    "item": "smart-plating",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "modular-engine",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "adaptive-control-unit",
+  "name": "Adaptive Control Unit",
+  "kategorie": "components",
+  "dauerS": 60,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "automated-wiring",
+    "menge": 5
+   },
+   {
+    "item": "circuit-board",
+    "menge": 5
+   },
+   {
+    "item": "heavy-modular-frame",
+    "menge": 1
+   },
+   {
+    "item": "computer",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "adaptive-control-unit",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "alumina-solution",
+  "name": "Alumina Solution",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "bauxite",
+    "menge": 12
+   },
+   {
+    "item": "water",
+    "menge": 18
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "alumina-solution",
+    "menge": 12
+   },
+   {
+    "item": "silica",
+    "menge": 5
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "unpackage-alumina-solution",
+  "name": "Unpackage Alumina Solution",
+  "kategorie": "components",
+  "dauerS": 1,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "packaged-alumina-solution",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "alumina-solution",
+    "menge": 2
+   },
+   {
+    "item": "empty-canister",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "alumina-solution-sloppy",
+  "name": "Sloppy Alumina",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "bauxite",
+    "menge": 10
+   },
+   {
+    "item": "water",
+    "menge": 10
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "alumina-solution",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "packaged-alumina-solution",
+  "name": "Packaged Alumina Solution",
+  "kategorie": "components",
+  "dauerS": 1,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "alumina-solution",
+    "menge": 2
+   },
+   {
+    "item": "empty-canister",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "packaged-alumina-solution",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "aluminum-scrap",
+  "name": "Aluminum Scrap",
+  "kategorie": "components",
+  "dauerS": 1,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "alumina-solution",
+    "menge": 4
+   },
+   {
+    "item": "coal",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "aluminum-scrap",
+    "menge": 6
+   },
+   {
+    "item": "water",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "aluminum-scrap-electrode",
+  "name": "Electrode Aluminum Scrap",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "alumina-solution",
+    "menge": 12
+   },
+   {
+    "item": "petroleum-coke",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "aluminum-scrap",
+    "menge": 20
+   },
+   {
+    "item": "water",
+    "menge": 7
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "aluminum-scrap-instant",
+  "name": "Instant Scrap",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "bauxite",
+    "menge": 15
+   },
+   {
+    "item": "coal",
+    "menge": 10
+   },
+   {
+    "item": "sulfuric-acid",
+    "menge": 5
+   },
+   {
+    "item": "water",
+    "menge": 6
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "aluminum-scrap",
+    "menge": 30
+   },
+   {
+    "item": "water",
+    "menge": 5
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "aluminum-ingot",
+  "name": "Aluminum Ingot",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "foundry"
+  ],
+  "eingang": [
+   {
+    "item": "aluminum-scrap",
+    "menge": 6
+   },
+   {
+    "item": "silica",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "aluminum-ingot",
+    "menge": 4
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "aluminum-ingot-pure",
+  "name": "Pure Aluminum Ingot",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "smelter"
+  ],
+  "eingang": [
+   {
+    "item": "aluminum-scrap",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "aluminum-ingot",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "alclad-aluminum-sheet",
+  "name": "Alclad Aluminum Sheet",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "aluminum-ingot",
+    "menge": 3
+   },
+   {
+    "item": "copper-ingot",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "alclad-aluminum-sheet",
+    "menge": 3
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "aluminum-casing",
+  "name": "Aluminum Casing",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "aluminum-ingot",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "aluminum-casing",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "aluminum-casing-alclad",
+  "name": "Alclad Casing",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "aluminum-ingot",
+    "menge": 20
+   },
+   {
+    "item": "copper-ingot",
+    "menge": 10
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "aluminum-casing",
+    "menge": 15
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "radio-control-unit",
+  "name": "Radio Control Unit",
+  "kategorie": "components",
+  "dauerS": 48,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "aluminum-casing",
+    "menge": 32
+   },
+   {
+    "item": "crystal-oscillator",
+    "menge": 1
+   },
+   {
+    "item": "computer",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "radio-control-unit",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "radio-control-unit-connection",
+  "name": "Radio Connection Unit",
+  "kategorie": "components",
+  "dauerS": 16,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "heat-sink",
+    "menge": 4
+   },
+   {
+    "item": "high-speed-connector",
+    "menge": 2
+   },
+   {
+    "item": "quartz-crystal",
+    "menge": 12
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "radio-control-unit",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "radio-control-unit-system",
+  "name": "Radio Control System",
+  "kategorie": "components",
+  "dauerS": 40,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "crystal-oscillator",
+    "menge": 1
+   },
+   {
+    "item": "circuit-board",
+    "menge": 10
+   },
+   {
+    "item": "aluminum-casing",
+    "menge": 60
+   },
+   {
+    "item": "rubber",
+    "menge": 30
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "radio-control-unit",
+    "menge": 3
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "sulfuric-acid",
+  "name": "Sulfuric Acid",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "sulfur",
+    "menge": 5
+   },
+   {
+    "item": "water",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "sulfuric-acid",
+    "menge": 5
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "unpackage-sulfuric-acid",
+  "name": "Unpackage Sulfuric Acid",
+  "kategorie": "components",
+  "dauerS": 1,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "packaged-sulfuric-acid",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "sulfuric-acid",
+    "menge": 1
+   },
+   {
+    "item": "empty-canister",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "packaged-sulfuric-acid",
+  "name": "Packaged Sulfuric Acid",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "sulfuric-acid",
+    "menge": 2
+   },
+   {
+    "item": "empty-canister",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "packaged-sulfuric-acid",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "battery",
+  "name": "Battery",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "sulfuric-acid",
+    "menge": 2.5
+   },
+   {
+    "item": "alumina-solution",
+    "menge": 2
+   },
+   {
+    "item": "aluminum-casing",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "battery",
+    "menge": 1
+   },
+   {
+    "item": "water",
+    "menge": 1.5
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "battery-classic",
+  "name": "Classic Battery",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "sulfur",
+    "menge": 6
+   },
+   {
+    "item": "alclad-aluminum-sheet",
+    "menge": 7
+   },
+   {
+    "item": "plastic",
+    "menge": 8
+   },
+   {
+    "item": "wire",
+    "menge": 12
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "battery",
+    "menge": 4
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "supercomputer",
+  "name": "Supercomputer",
+  "kategorie": "components",
+  "dauerS": 32,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "computer",
+    "menge": 4
+   },
+   {
+    "item": "ai-limiter",
+    "menge": 2
+   },
+   {
+    "item": "high-speed-connector",
+    "menge": 3
+   },
+   {
+    "item": "plastic",
+    "menge": 28
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "supercomputer",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "supercomputer-oc",
+  "name": "OC Supercomputer",
+  "kategorie": "components",
+  "dauerS": 20,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "radio-control-unit",
+    "menge": 2
+   },
+   {
+    "item": "cooling-system",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "supercomputer",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "supercomputer-super-state",
+  "name": "Super-State Computer",
+  "kategorie": "components",
+  "dauerS": 25,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "computer",
+    "menge": 3
+   },
+   {
+    "item": "electromagnetic-control-rod",
+    "menge": 1
+   },
+   {
+    "item": "battery",
+    "menge": 10
+   },
+   {
+    "item": "wire",
+    "menge": 25
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "supercomputer",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "assembly-director-system",
+  "name": "Assembly Director System",
+  "kategorie": "components",
+  "dauerS": 80,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "adaptive-control-unit",
+    "menge": 2
+   },
+   {
+    "item": "supercomputer",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "assembly-director-system",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "encased-uranium-cell",
+  "name": "Encased Uranium Cell",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "uranium",
+    "menge": 10
+   },
+   {
+    "item": "concrete",
+    "menge": 3
+   },
+   {
+    "item": "sulfuric-acid",
+    "menge": 8
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "encased-uranium-cell",
+    "menge": 5
+   },
+   {
+    "item": "sulfuric-acid",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "encased-uranium-cell-infused",
+  "name": "Infused Uranium Cell",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "uranium",
+    "menge": 5
+   },
+   {
+    "item": "silica",
+    "menge": 3
+   },
+   {
+    "item": "sulfur",
+    "menge": 5
+   },
+   {
+    "item": "quickwire",
+    "menge": 15
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "encased-uranium-cell",
+    "menge": 4
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "electromagnetic-control-rod",
+  "name": "Electromagnetic Control Rod",
+  "kategorie": "components",
+  "dauerS": 30,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "stator",
+    "menge": 3
+   },
+   {
+    "item": "ai-limiter",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "electromagnetic-control-rod",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "electromagnetic-control-rod-connection",
+  "name": "Electromagnetic Connection Rod",
+  "kategorie": "components",
+  "dauerS": 15,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "stator",
+    "menge": 2
+   },
+   {
+    "item": "high-speed-connector",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "electromagnetic-control-rod",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "uranium-fuel-rod",
+  "name": "Uranium Fuel Rod",
+  "kategorie": "components",
+  "dauerS": 150,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "encased-uranium-cell",
+    "menge": 50
+   },
+   {
+    "item": "encased-industrial-beam",
+    "menge": 3
+   },
+   {
+    "item": "electromagnetic-control-rod",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "uranium-fuel-rod",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "uranium-fuel-rod-unit",
+  "name": "Uranium Fuel Unit",
+  "kategorie": "components",
+  "dauerS": 300,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "encased-uranium-cell",
+    "menge": 100
+   },
+   {
+    "item": "electromagnetic-control-rod",
+    "menge": 10
+   },
+   {
+    "item": "crystal-oscillator",
+    "menge": 3
+   },
+   {
+    "item": "rotor",
+    "menge": 10
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "uranium-fuel-rod",
+    "menge": 3
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "uranium-waste",
+  "name": "Uranium Fuel Rod (Burning)",
+  "kategorie": "components",
+  "dauerS": 300,
+  "maschinen": [
+   "nuclear-power-plant"
+  ],
+  "eingang": [
+   {
+    "item": "uranium-fuel-rod",
+    "menge": 1
+   },
+   {
+    "item": "water",
+    "menge": 1200
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "uranium-waste",
+    "menge": 50
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "magnetic-field-generator",
+  "name": "Magnetic Field Generator",
+  "kategorie": "components",
+  "dauerS": 120,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "versatile-framework",
+    "menge": 5
+   },
+   {
+    "item": "electromagnetic-control-rod",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "magnetic-field-generator",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "empty-fluid-tank",
+  "name": "Empty Fluid Tank",
+  "kategorie": "components",
+  "dauerS": 1,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "aluminum-ingot",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "empty-fluid-tank",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "heat-sink",
+  "name": "Heat Sink",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "alclad-aluminum-sheet",
+    "menge": 5
+   },
+   {
+    "item": "copper-sheet",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "heat-sink",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "heat-sink-exchanger",
+  "name": "Heat Exchanger",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "aluminum-casing",
+    "menge": 3
+   },
+   {
+    "item": "rubber",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "heat-sink",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "cooling-system",
+  "name": "Cooling System",
+  "kategorie": "components",
+  "dauerS": 10,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "heat-sink",
+    "menge": 2
+   },
+   {
+    "item": "rubber",
+    "menge": 2
+   },
+   {
+    "item": "water",
+    "menge": 5
+   },
+   {
+    "item": "nitrogen-gas",
+    "menge": 25
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "cooling-system",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "cooling-system-device",
+  "name": "Cooling Device",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "heat-sink",
+    "menge": 4
+   },
+   {
+    "item": "motor",
+    "menge": 1
+   },
+   {
+    "item": "nitrogen-gas",
+    "menge": 24
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "cooling-system",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "fused-modular-frame",
+  "name": "Fused Modular Frame",
+  "kategorie": "components",
+  "dauerS": 40,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "heavy-modular-frame",
+    "menge": 1
+   },
+   {
+    "item": "aluminum-casing",
+    "menge": 50
+   },
+   {
+    "item": "nitrogen-gas",
+    "menge": 25
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "fused-modular-frame",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "fused-modular-frame-heat",
+  "name": "Heat-Fused Frame",
+  "kategorie": "components",
+  "dauerS": 20,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "heavy-modular-frame",
+    "menge": 1
+   },
+   {
+    "item": "aluminum-ingot",
+    "menge": 50
+   },
+   {
+    "item": "nitric-acid",
+    "menge": 8
+   },
+   {
+    "item": "fuel",
+    "menge": 10
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "fused-modular-frame",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "turbo-motor",
+  "name": "Turbo Motor",
+  "kategorie": "components",
+  "dauerS": 32,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "cooling-system",
+    "menge": 4
+   },
+   {
+    "item": "radio-control-unit",
+    "menge": 2
+   },
+   {
+    "item": "motor",
+    "menge": 4
+   },
+   {
+    "item": "rubber",
+    "menge": 24
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "turbo-motor",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "turbo-motor-electric",
+  "name": "Turbo Electric Motor",
+  "kategorie": "components",
+  "dauerS": 64,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "motor",
+    "menge": 7
+   },
+   {
+    "item": "radio-control-unit",
+    "menge": 9
+   },
+   {
+    "item": "electromagnetic-control-rod",
+    "menge": 5
+   },
+   {
+    "item": "rotor",
+    "menge": 7
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "turbo-motor",
+    "menge": 3
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "turbo-motor-pressure",
+  "name": "Turbo Pressure Motor",
+  "kategorie": "components",
+  "dauerS": 32,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "motor",
+    "menge": 4
+   },
+   {
+    "item": "pressure-conversion-cube",
+    "menge": 1
+   },
+   {
+    "item": "packaged-nitrogen-gas",
+    "menge": 24
+   },
+   {
+    "item": "stator",
+    "menge": 8
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "turbo-motor",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "thermal-propulsion-rocket",
+  "name": "Thermal Propulsion Rocket",
+  "kategorie": "components",
+  "dauerS": 120,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "modular-engine",
+    "menge": 5
+   },
+   {
+    "item": "turbo-motor",
+    "menge": 2
+   },
+   {
+    "item": "cooling-system",
+    "menge": 6
+   },
+   {
+    "item": "fused-modular-frame",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "thermal-propulsion-rocket",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "nitric-acid",
+  "name": "Nitric Acid",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "nitrogen-gas",
+    "menge": 12
+   },
+   {
+    "item": "water",
+    "menge": 3
+   },
+   {
+    "item": "iron-plate",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "nitric-acid",
+    "menge": 3
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "unpackage-nitric-acid",
+  "name": "Unpackage Nitric Acid",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "packaged-nitric-acid",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "nitric-acid",
+    "menge": 1
+   },
+   {
+    "item": "empty-fluid-tank",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "packaged-nitric-acid",
+  "name": "Packaged Nitric Acid",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "nitric-acid",
+    "menge": 1
+   },
+   {
+    "item": "empty-fluid-tank",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "packaged-nitric-acid",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "non-fissile-uranium",
+  "name": "Non-fissile Uranium",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "uranium-waste",
+    "menge": 15
+   },
+   {
+    "item": "silica",
+    "menge": 10
+   },
+   {
+    "item": "nitric-acid",
+    "menge": 6
+   },
+   {
+    "item": "sulfuric-acid",
+    "menge": 6
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "non-fissile-uranium",
+    "menge": 20
+   },
+   {
+    "item": "water",
+    "menge": 6
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "non-fissile-uranium-fertile",
+  "name": "Fertile Uranium",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "uranium",
+    "menge": 5
+   },
+   {
+    "item": "uranium-waste",
+    "menge": 5
+   },
+   {
+    "item": "nitric-acid",
+    "menge": 3
+   },
+   {
+    "item": "sulfuric-acid",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "non-fissile-uranium",
+    "menge": 20
+   },
+   {
+    "item": "water",
+    "menge": 8
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "plutonium-pellet",
+  "name": "Plutonium Pellet",
+  "kategorie": "components",
+  "dauerS": 60,
+  "maschinen": [
+   "particle-accelerator"
+  ],
+  "eingang": [
+   {
+    "item": "non-fissile-uranium",
+    "menge": 100
+   },
+   {
+    "item": "uranium-waste",
+    "menge": 25
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "plutonium-pellet",
+    "menge": 30
+   }
+  ],
+  "alternativ": false,
+  "abbau": false,
+  "verbrauchMW": 500
+ },
+ {
+  "id": "encased-plutonium-cell",
+  "name": "Encased Plutonium Cell",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "plutonium-pellet",
+    "menge": 2
+   },
+   {
+    "item": "concrete",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "encased-plutonium-cell",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "encased-plutonium-cell-instant",
+  "name": "Instant Plutonium Cell",
+  "kategorie": "components",
+  "dauerS": 120,
+  "maschinen": [
+   "particle-accelerator"
+  ],
+  "eingang": [
+   {
+    "item": "non-fissile-uranium",
+    "menge": 150
+   },
+   {
+    "item": "aluminum-casing",
+    "menge": 20
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "encased-plutonium-cell",
+    "menge": 20
+   }
+  ],
+  "alternativ": true,
+  "abbau": false,
+  "verbrauchMW": 500
+ },
+ {
+  "id": "plutonium-fuel-rod",
+  "name": "Plutonium Fuel Rod",
+  "kategorie": "components",
+  "dauerS": 240,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "encased-plutonium-cell",
+    "menge": 30
+   },
+   {
+    "item": "steel-beam",
+    "menge": 18
+   },
+   {
+    "item": "electromagnetic-control-rod",
+    "menge": 6
+   },
+   {
+    "item": "heat-sink",
+    "menge": 10
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "plutonium-fuel-rod",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "plutonium-fuel-rod-unit",
+  "name": "Plutonium Fuel Unit",
+  "kategorie": "components",
+  "dauerS": 120,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "encased-plutonium-cell",
+    "menge": 20
+   },
+   {
+    "item": "pressure-conversion-cube",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "plutonium-fuel-rod",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "plutonium-waste",
+  "name": "Plutonium Fuel Rod (Burning)",
+  "kategorie": "components",
+  "dauerS": 600,
+  "maschinen": [
+   "nuclear-power-plant"
+  ],
+  "eingang": [
+   {
+    "item": "plutonium-fuel-rod",
+    "menge": 1
+   },
+   {
+    "item": "water",
+    "menge": 2400
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "plutonium-waste",
+    "menge": 10
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "copper-powder",
+  "name": "Copper Powder",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "copper-ingot",
+    "menge": 30
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "copper-powder",
+    "menge": 5
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "pressure-conversion-cube",
+  "name": "Pressure Conversion Cube",
+  "kategorie": "components",
+  "dauerS": 60,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "fused-modular-frame",
+    "menge": 1
+   },
+   {
+    "item": "radio-control-unit",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "pressure-conversion-cube",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "nuclear-pasta",
+  "name": "Nuclear Pasta",
+  "kategorie": "components",
+  "dauerS": 120,
+  "maschinen": [
+   "particle-accelerator"
+  ],
+  "eingang": [
+   {
+    "item": "copper-powder",
+    "menge": 200
+   },
+   {
+    "item": "pressure-conversion-cube",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "nuclear-pasta",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false,
+  "verbrauchMW": 1000
+ },
+ {
+  "id": "diamonds",
+  "name": "Diamonds",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "particle-accelerator"
+  ],
+  "eingang": [
+   {
+    "item": "coal",
+    "menge": 20
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "diamonds",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false,
+  "verbrauchMW": 500
+ },
+ {
+  "id": "limestone-diamonds",
+  "name": "Cloudy Diamonds",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "particle-accelerator"
+  ],
+  "eingang": [
+   {
+    "item": "coal",
+    "menge": 12
+   },
+   {
+    "item": "limestone",
+    "menge": 24
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "diamonds",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false,
+  "verbrauchMW": 500
+ },
+ {
+  "id": "crude-oil-diamonds",
+  "name": "Oil-Based Diamonds",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "particle-accelerator"
+  ],
+  "eingang": [
+   {
+    "item": "crude-oil",
+    "menge": 10
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "diamonds",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false,
+  "verbrauchMW": 500
+ },
+ {
+  "id": "petroleum-coke-diamonds",
+  "name": "Petroleum Diamonds",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "particle-accelerator"
+  ],
+  "eingang": [
+   {
+    "item": "petroleum-coke",
+    "menge": 24
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "diamonds",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false,
+  "verbrauchMW": 500
+ },
+ {
+  "id": "pink-diamonds",
+  "name": "Pink Diamonds",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "coal",
+    "menge": 8
+   },
+   {
+    "item": "quartz-crystal",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "diamonds",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "turbo-diamonds",
+  "name": "Turbo Diamonds",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "particle-accelerator"
+  ],
+  "eingang": [
+   {
+    "item": "coal",
+    "menge": 30
+   },
+   {
+    "item": "packaged-turbofuel",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "diamonds",
+    "menge": 3
+   }
+  ],
+  "alternativ": true,
+  "abbau": false,
+  "verbrauchMW": 500
+ },
+ {
+  "id": "time-crystal",
+  "name": "Time Crystal",
+  "kategorie": "components",
+  "dauerS": 10,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "diamonds",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "time-crystal",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "aluminum-ficsite-ingot",
+  "name": "Ficsite Ingot (Aluminum)",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 2
+   },
+   {
+    "item": "aluminum-ingot",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "ficsite-ingot",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "caterium-ficsite-ingot",
+  "name": "Ficsite Ingot (Caterium)",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 3
+   },
+   {
+    "item": "caterium-ingot",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "ficsite-ingot",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "iron-ficsite-ingot",
+  "name": "Ficsite Ingot (Iron)",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 4
+   },
+   {
+    "item": "iron-ingot",
+    "menge": 24
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "ficsite-ingot",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "ficsite-trigon",
+  "name": "Ficsite Trigon",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "ficsite-ingot",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "ficsite-trigon",
+    "menge": 3
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "biochemical-sculptor",
+  "name": "Biochemical Sculptor",
+  "kategorie": "components",
+  "dauerS": 120,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "assembly-director-system",
+    "menge": 1
+   },
+   {
+    "item": "ficsite-trigon",
+    "menge": 80
+   },
+   {
+    "item": "water",
+    "menge": 20
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "biochemical-sculptor",
+    "menge": 4
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "excited-photonic-matter",
+  "name": "Excited Photonic Matter",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [],
+  "ausgang": [
+   {
+    "item": "excited-photonic-matter",
+    "menge": 10
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "dark-matter-residue",
+  "name": "Dark Matter Residue",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "dark-matter-residue",
+    "menge": 10
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "dark-matter-crystal",
+  "name": "Dark Matter Crystal",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "particle-accelerator"
+  ],
+  "eingang": [
+   {
+    "item": "diamonds",
+    "menge": 1
+   },
+   {
+    "item": "dark-matter-residue",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "dark-matter-crystal",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false,
+  "verbrauchMW": 1000
+ },
+ {
+  "id": "dark-matter-crystallization",
+  "name": "Dark Matter Crystallization",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "particle-accelerator"
+  ],
+  "eingang": [
+   {
+    "item": "dark-matter-residue",
+    "menge": 10
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "dark-matter-crystal",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false,
+  "verbrauchMW": 1000
+ },
+ {
+  "id": "dark-matter-trap",
+  "name": "Dark Matter Trap",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "particle-accelerator"
+  ],
+  "eingang": [
+   {
+    "item": "time-crystal",
+    "menge": 1
+   },
+   {
+    "item": "dark-matter-residue",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "dark-matter-crystal",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false,
+  "verbrauchMW": 1000
+ },
+ {
+  "id": "superposition-oscillator",
+  "name": "Superposition Oscillator",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "quantum-encoder"
+  ],
+  "eingang": [
+   {
+    "item": "dark-matter-crystal",
+    "menge": 6
+   },
+   {
+    "item": "crystal-oscillator",
+    "menge": 1
+   },
+   {
+    "item": "alclad-aluminum-sheet",
+    "menge": 9
+   },
+   {
+    "item": "excited-photonic-matter",
+    "menge": 25
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "superposition-oscillator",
+    "menge": 1
+   },
+   {
+    "item": "dark-matter-residue",
+    "menge": 25
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "neural-quantum-processor",
+  "name": "Neural-Quantum Processor",
+  "kategorie": "components",
+  "dauerS": 20,
+  "maschinen": [
+   "quantum-encoder"
+  ],
+  "eingang": [
+   {
+    "item": "time-crystal",
+    "menge": 5
+   },
+   {
+    "item": "supercomputer",
+    "menge": 1
+   },
+   {
+    "item": "ficsite-trigon",
+    "menge": 15
+   },
+   {
+    "item": "excited-photonic-matter",
+    "menge": 25
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "neural-quantum-processor",
+    "menge": 1
+   },
+   {
+    "item": "dark-matter-residue",
+    "menge": 25
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "ai-expansion-server",
+  "name": "AI Expansion Server",
+  "kategorie": "components",
+  "dauerS": 15,
+  "maschinen": [
+   "quantum-encoder"
+  ],
+  "eingang": [
+   {
+    "item": "magnetic-field-generator",
+    "menge": 1
+   },
+   {
+    "item": "neural-quantum-processor",
+    "menge": 1
+   },
+   {
+    "item": "superposition-oscillator",
+    "menge": 1
+   },
+   {
+    "item": "excited-photonic-matter",
+    "menge": 25
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "ai-expansion-server",
+    "menge": 1
+   },
+   {
+    "item": "dark-matter-residue",
+    "menge": 25
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "singularity-cell",
+  "name": "Singularity Cell",
+  "kategorie": "components",
+  "dauerS": 60,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "nuclear-pasta",
+    "menge": 1
+   },
+   {
+    "item": "dark-matter-crystal",
+    "menge": 20
+   },
+   {
+    "item": "iron-plate",
+    "menge": 100
+   },
+   {
+    "item": "concrete",
+    "menge": 200
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "singularity-cell",
+    "menge": 10
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "ballistic-warp-drive",
+  "name": "Ballistic Warp Drive",
+  "kategorie": "components",
+  "dauerS": 60,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "thermal-propulsion-rocket",
+    "menge": 1
+   },
+   {
+    "item": "singularity-cell",
+    "menge": 5
+   },
+   {
+    "item": "superposition-oscillator",
+    "menge": 2
+   },
+   {
+    "item": "dark-matter-crystal",
+    "menge": 40
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "ballistic-warp-drive",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "ficsonium",
+  "name": "Ficsonium",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "particle-accelerator"
+  ],
+  "eingang": [
+   {
+    "item": "plutonium-waste",
+    "menge": 1
+   },
+   {
+    "item": "singularity-cell",
+    "menge": 1
+   },
+   {
+    "item": "dark-matter-residue",
+    "menge": 20
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "ficsonium",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false,
+  "verbrauchMW": 1000
+ },
+ {
+  "id": "ficsonium-fuel-rod",
+  "name": "Ficsonium Fuel Rod",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "quantum-encoder"
+  ],
+  "eingang": [
+   {
+    "item": "ficsonium",
+    "menge": 2
+   },
+   {
+    "item": "electromagnetic-control-rod",
+    "menge": 2
+   },
+   {
+    "item": "ficsite-trigon",
+    "menge": 40
+   },
+   {
+    "item": "excited-photonic-matter",
+    "menge": 20
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "ficsonium-fuel-rod",
+    "menge": 1
+   },
+   {
+    "item": "dark-matter-residue",
+    "menge": 20
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "power-shard-1",
+  "name": "Power Shard (1)",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "blue-power-slug",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "power-shard",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "power-shard-2",
+  "name": "Power Shard (2)",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "yellow-power-slug",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "power-shard",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "power-shard-5",
+  "name": "Power Shard (5)",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "purple-power-slug",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "power-shard",
+    "menge": 5
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "power-shard-synthetic",
+  "name": "Synthetic Power Shard",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "quantum-encoder"
+  ],
+  "eingang": [
+   {
+    "item": "time-crystal",
+    "menge": 2
+   },
+   {
+    "item": "dark-matter-crystal",
+    "menge": 2
+   },
+   {
+    "item": "quartz-crystal",
+    "menge": 12
+   },
+   {
+    "item": "excited-photonic-matter",
+    "menge": 12
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "power-shard",
+    "menge": 1
+   },
+   {
+    "item": "dark-matter-residue",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "hatcher-protein",
+  "name": "Hatcher Protein",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "hatcher-remains",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "alien-protein",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "hog-protein",
+  "name": "Hog Protein",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "hog-remains",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "alien-protein",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "spitter-protein",
+  "name": "Spitter Protein",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "spitter-remains",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "alien-protein",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "stinger-protein",
+  "name": "Stinger Protein",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "stinger-remains",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "alien-protein",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "alien-dna-capsule",
+  "name": "Alien DNA Capsule",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "alien-protein",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "alien-dna-capsule",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "fabric",
+  "name": "Fabric",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "mycelia",
+    "menge": 1
+   },
+   {
+    "item": "biomass",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "fabric",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "fabric-polyester",
+  "name": "Polyester Fabric",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "polymer-resin",
+    "menge": 1
+   },
+   {
+    "item": "water",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "fabric",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "caterium-ingot",
+  "name": "Caterium Ingot",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "smelter"
+  ],
+  "eingang": [
+   {
+    "item": "caterium-ore",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "caterium-ingot",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "caterium-ingot-leached",
+  "name": "Leached Caterium Ingot",
+  "kategorie": "components",
+  "dauerS": 10,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "caterium-ore",
+    "menge": 9
+   },
+   {
+    "item": "sulfuric-acid",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "caterium-ingot",
+    "menge": 6
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "caterium-ingot-pure",
+  "name": "Pure Caterium Ingot",
+  "kategorie": "components",
+  "dauerS": 5,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "caterium-ore",
+    "menge": 2
+   },
+   {
+    "item": "water",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "caterium-ingot",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "caterium-ingot-tempered",
+  "name": "Tempered Caterium Ingot",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "foundry"
+  ],
+  "eingang": [
+   {
+    "item": "caterium-ore",
+    "menge": 6
+   },
+   {
+    "item": "petroleum-coke",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "caterium-ingot",
+    "menge": 3
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "quickwire",
+  "name": "Quickwire",
+  "kategorie": "components",
+  "dauerS": 5,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "caterium-ingot",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "quickwire",
+    "menge": 5
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "quickwire-fused",
+  "name": "Fused Quickwire",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "caterium-ingot",
+    "menge": 1
+   },
+   {
+    "item": "copper-ingot",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "quickwire",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "ai-limiter",
+  "name": "AI Limiter",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "copper-sheet",
+    "menge": 5
+   },
+   {
+    "item": "quickwire",
+    "menge": 20
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "ai-limiter",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "plastic-ai-limiter",
+  "name": "Plastic AI Limiter",
+  "kategorie": "components",
+  "dauerS": 15,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "quickwire",
+    "menge": 30
+   },
+   {
+    "item": "plastic",
+    "menge": 7
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "ai-limiter",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "high-speed-connector",
+  "name": "High-Speed Connector",
+  "kategorie": "components",
+  "dauerS": 16,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "quickwire",
+    "menge": 56
+   },
+   {
+    "item": "cable",
+    "menge": 10
+   },
+   {
+    "item": "circuit-board",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "high-speed-connector",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "high-speed-connector-silicon",
+  "name": "Silicon High-Speed Connector",
+  "kategorie": "components",
+  "dauerS": 40,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "quickwire",
+    "menge": 60
+   },
+   {
+    "item": "silica",
+    "menge": 25
+   },
+   {
+    "item": "circuit-board",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "high-speed-connector",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "quartz-crystal",
+  "name": "Quartz Crystal",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "raw-quartz",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "quartz-crystal",
+    "menge": 3
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "quartz-crystal-fused",
+  "name": "Fused Quartz Crystal",
+  "kategorie": "components",
+  "dauerS": 20,
+  "maschinen": [
+   "foundry"
+  ],
+  "eingang": [
+   {
+    "item": "raw-quartz",
+    "menge": 25
+   },
+   {
+    "item": "coal",
+    "menge": 12
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "quartz-crystal",
+    "menge": 18
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "quartz-crystal-pure",
+  "name": "Pure Quartz Crystal",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "raw-quartz",
+    "menge": 9
+   },
+   {
+    "item": "water",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "quartz-crystal",
+    "menge": 7
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "quartz-purification",
+  "name": "Quartz Purification",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "raw-quartz",
+    "menge": 24
+   },
+   {
+    "item": "nitric-acid",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "quartz-crystal",
+    "menge": 15
+   },
+   {
+    "item": "dissolved-silica",
+    "menge": 12
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "silica",
+  "name": "Silica",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "raw-quartz",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "silica",
+    "menge": 5
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "silica-cheap",
+  "name": "Cheap Silica",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "raw-quartz",
+    "menge": 3
+   },
+   {
+    "item": "limestone",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "silica",
+    "menge": 7
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "silica-distilled",
+  "name": "Distilled Silica",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "dissolved-silica",
+    "menge": 12
+   },
+   {
+    "item": "limestone",
+    "menge": 5
+   },
+   {
+    "item": "water",
+    "menge": 10
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "silica",
+    "menge": 27
+   },
+   {
+    "item": "water",
+    "menge": 8
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "crystal-oscillator",
+  "name": "Crystal Oscillator",
+  "kategorie": "components",
+  "dauerS": 120,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "quartz-crystal",
+    "menge": 36
+   },
+   {
+    "item": "cable",
+    "menge": 28
+   },
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "crystal-oscillator",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "crystal-oscillator-insulated",
+  "name": "Insulated Crystal Oscillator",
+  "kategorie": "components",
+  "dauerS": 32,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "quartz-crystal",
+    "menge": 10
+   },
+   {
+    "item": "rubber",
+    "menge": 7
+   },
+   {
+    "item": "ai-limiter",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "crystal-oscillator",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "black-powder",
+  "name": "Black Powder",
+  "kategorie": "components",
+  "dauerS": 4,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "coal",
+    "menge": 1
+   },
+   {
+    "item": "sulfur",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "black-powder",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "black-powder-fine",
+  "name": "Fine Black Powder",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "sulfur",
+    "menge": 1
+   },
+   {
+    "item": "compacted-coal",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "black-powder",
+    "menge": 6
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "compacted-coal",
+  "name": "Compacted Coal",
+  "kategorie": "components",
+  "dauerS": 12,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "coal",
+    "menge": 5
+   },
+   {
+    "item": "sulfur",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "compacted-coal",
+    "menge": 5
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "turbofuel",
+  "name": "Turbofuel",
+  "kategorie": "components",
+  "dauerS": 16,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "fuel",
+    "menge": 6
+   },
+   {
+    "item": "compacted-coal",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "turbofuel",
+    "menge": 5
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "unpackage-turbofuel",
+  "name": "Unpackage Turbofuel",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "packaged-turbofuel",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "turbofuel",
+    "menge": 2
+   },
+   {
+    "item": "empty-canister",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "turbofuel-blend",
+  "name": "Turbo Blend Fuel",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "fuel",
+    "menge": 2
+   },
+   {
+    "item": "heavy-oil-residue",
+    "menge": 4
+   },
+   {
+    "item": "sulfur",
+    "menge": 3
+   },
+   {
+    "item": "petroleum-coke",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "turbofuel",
+    "menge": 6
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "turbofuel-heavy",
+  "name": "Turbo Heavy Fuel",
+  "kategorie": "components",
+  "dauerS": 8,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "heavy-oil-residue",
+    "menge": 5
+   },
+   {
+    "item": "compacted-coal",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "turbofuel",
+    "menge": 4
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "packaged-turbofuel",
+  "name": "Packaged Turbofuel",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "turbofuel",
+    "menge": 2
+   },
+   {
+    "item": "empty-canister",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "packaged-turbofuel",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "smokeless-powder",
+  "name": "Smokeless Powder",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "black-powder",
+    "menge": 2
+   },
+   {
+    "item": "heavy-oil-residue",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "smokeless-powder",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "rocket-fuel",
+  "name": "Rocket Fuel",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "turbofuel",
+    "menge": 6
+   },
+   {
+    "item": "nitric-acid",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "rocket-fuel",
+    "menge": 10
+   },
+   {
+    "item": "compacted-coal",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "unpackage-rocket-fuel",
+  "name": "Unpackage Rocket Fuel",
+  "kategorie": "components",
+  "dauerS": 1,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "packaged-rocket-fuel",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "rocket-fuel",
+    "menge": 2
+   },
+   {
+    "item": "empty-fluid-tank",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "rocket-fuel-nitro",
+  "name": "Nitro Rocket Fuel",
+  "kategorie": "components",
+  "dauerS": 2.4,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "fuel",
+    "menge": 4
+   },
+   {
+    "item": "nitrogen-gas",
+    "menge": 3
+   },
+   {
+    "item": "sulfur",
+    "menge": 4
+   },
+   {
+    "item": "coal",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "rocket-fuel",
+    "menge": 6
+   },
+   {
+    "item": "compacted-coal",
+    "menge": 1
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "packaged-rocket-fuel",
+  "name": "Packaged Rocket Fuel",
+  "kategorie": "components",
+  "dauerS": 1,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "rocket-fuel",
+    "menge": 2
+   },
+   {
+    "item": "empty-fluid-tank",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "packaged-rocket-fuel",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "ionized-fuel",
+  "name": "Ionized Fuel",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "refinery"
+  ],
+  "eingang": [
+   {
+    "item": "rocket-fuel",
+    "menge": 16
+   },
+   {
+    "item": "power-shard",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "ionized-fuel",
+    "menge": 16
+   },
+   {
+    "item": "compacted-coal",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "unpackage-ionized-fuel",
+  "name": "Unpackage Ionized Fuel",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "packaged-ionized-fuel",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "ionized-fuel",
+    "menge": 4
+   },
+   {
+    "item": "empty-fluid-tank",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "dark-ionized-fuel",
+  "name": "Dark-Ion Fuel",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "converter"
+  ],
+  "eingang": [
+   {
+    "item": "packaged-rocket-fuel",
+    "menge": 12
+   },
+   {
+    "item": "dark-matter-crystal",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "ionized-fuel",
+    "menge": 10
+   },
+   {
+    "item": "compacted-coal",
+    "menge": 2
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "packaged-ionized-fuel",
+  "name": "Packaged Ionized Fuel",
+  "kategorie": "components",
+  "dauerS": 3,
+  "maschinen": [
+   "packager"
+  ],
+  "eingang": [
+   {
+    "item": "ionized-fuel",
+    "menge": 4
+   },
+   {
+    "item": "empty-fluid-tank",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "packaged-ionized-fuel",
+    "menge": 2
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "reanimated-sam",
+  "name": "Reanimated SAM",
+  "kategorie": "components",
+  "dauerS": 2,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "sam-ore",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "sam-fluctuator",
+  "name": "SAM Fluctuator",
+  "kategorie": "components",
+  "dauerS": 6,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "reanimated-sam",
+    "menge": 6
+   },
+   {
+    "item": "wire",
+    "menge": 5
+   },
+   {
+    "item": "steel-pipe",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "sam-fluctuator",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "alien-power-matrix",
+  "name": "Alien Power Matrix",
+  "kategorie": "components",
+  "dauerS": 24,
+  "maschinen": [
+   "quantum-encoder"
+  ],
+  "eingang": [
+   {
+    "item": "sam-fluctuator",
+    "menge": 5
+   },
+   {
+    "item": "power-shard",
+    "menge": 3
+   },
+   {
+    "item": "superposition-oscillator",
+    "menge": 3
+   },
+   {
+    "item": "excited-photonic-matter",
+    "menge": 24
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "alien-power-matrix",
+    "menge": 1
+   },
+   {
+    "item": "dark-matter-residue",
+    "menge": 24
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "portable-miner",
+  "name": "Automated Miner",
+  "kategorie": "equipment",
+  "dauerS": 60,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "steel-pipe",
+    "menge": 4
+   },
+   {
+    "item": "iron-plate",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "portable-miner",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "gas-filter",
+  "name": "Gas Filter",
+  "kategorie": "equipment",
+  "dauerS": 8,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "fabric",
+    "menge": 2
+   },
+   {
+    "item": "coal",
+    "menge": 4
+   },
+   {
+    "item": "iron-plate",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "gas-filter",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "iodine-infused-filter",
+  "name": "Iodine-Infused Filter",
+  "kategorie": "equipment",
+  "dauerS": 16,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "gas-filter",
+    "menge": 1
+   },
+   {
+    "item": "quickwire",
+    "menge": 8
+   },
+   {
+    "item": "aluminum-casing",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "iodine-infused-filter",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "iron-rebar",
+  "name": "Iron Rebar",
+  "kategorie": "equipment",
+  "dauerS": 4,
+  "maschinen": [
+   "constructor"
+  ],
+  "eingang": [
+   {
+    "item": "iron-rod",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "iron-rebar",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "stun-rebar",
+  "name": "Stun Rebar",
+  "kategorie": "equipment",
+  "dauerS": 6,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "iron-rebar",
+    "menge": 1
+   },
+   {
+    "item": "quickwire",
+    "menge": 5
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "stun-rebar",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "shatter-rebar",
+  "name": "Shatter Rebar",
+  "kategorie": "equipment",
+  "dauerS": 12,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "iron-rebar",
+    "menge": 2
+   },
+   {
+    "item": "quartz-crystal",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "shatter-rebar",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "explosive-rebar",
+  "name": "Explosive Rebar",
+  "kategorie": "equipment",
+  "dauerS": 12,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "iron-rebar",
+    "menge": 2
+   },
+   {
+    "item": "smokeless-powder",
+    "menge": 2
+   },
+   {
+    "item": "steel-pipe",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "explosive-rebar",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "nobelisk",
+  "name": "Nobelisk",
+  "kategorie": "equipment",
+  "dauerS": 6,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "black-powder",
+    "menge": 2
+   },
+   {
+    "item": "steel-pipe",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "nobelisk",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "gas-nobelisk",
+  "name": "Gas Nobelisk",
+  "kategorie": "equipment",
+  "dauerS": 12,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "nobelisk",
+    "menge": 1
+   },
+   {
+    "item": "biomass",
+    "menge": 10
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "gas-nobelisk",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "pulse-nobelisk",
+  "name": "Pulse Nobelisk",
+  "kategorie": "equipment",
+  "dauerS": 60,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "nobelisk",
+    "menge": 5
+   },
+   {
+    "item": "crystal-oscillator",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "pulse-nobelisk",
+    "menge": 5
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "cluster-nobelisk",
+  "name": "Cluster Nobelisk",
+  "kategorie": "equipment",
+  "dauerS": 24,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "nobelisk",
+    "menge": 3
+   },
+   {
+    "item": "smokeless-powder",
+    "menge": 4
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "cluster-nobelisk",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "nuke-nobelisk",
+  "name": "Nuke Nobelisk",
+  "kategorie": "equipment",
+  "dauerS": 120,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "nobelisk",
+    "menge": 5
+   },
+   {
+    "item": "encased-uranium-cell",
+    "menge": 20
+   },
+   {
+    "item": "smokeless-powder",
+    "menge": 10
+   },
+   {
+    "item": "ai-limiter",
+    "menge": 6
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "nuke-nobelisk",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "rifle-cartridge",
+  "name": "Rifle Ammo",
+  "kategorie": "equipment",
+  "dauerS": 12,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "copper-sheet",
+    "menge": 3
+   },
+   {
+    "item": "smokeless-powder",
+    "menge": 2
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "rifle-cartridge",
+    "menge": 15
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "homing-rifle-ammo",
+  "name": "Homing Rifle Ammo",
+  "kategorie": "equipment",
+  "dauerS": 24,
+  "maschinen": [
+   "assembler"
+  ],
+  "eingang": [
+   {
+    "item": "rifle-cartridge",
+    "menge": 20
+   },
+   {
+    "item": "high-speed-connector",
+    "menge": 1
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "homing-rifle-ammo",
+    "menge": 10
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "turbo-rifle-ammo",
+  "name": "Turbo Rifle Ammo",
+  "kategorie": "equipment",
+  "dauerS": 12,
+  "maschinen": [
+   "manufacturer"
+  ],
+  "eingang": [
+   {
+    "item": "rifle-cartridge",
+    "menge": 25
+   },
+   {
+    "item": "aluminum-casing",
+    "menge": 3
+   },
+   {
+    "item": "packaged-turbofuel",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "turbo-rifle-ammo",
+    "menge": 50
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "turbo-rifle-ammo-blender",
+  "name": "Turbo Rifle Ammo (Blender)",
+  "kategorie": "equipment",
+  "dauerS": 12,
+  "maschinen": [
+   "blender"
+  ],
+  "eingang": [
+   {
+    "item": "rifle-cartridge",
+    "menge": 25
+   },
+   {
+    "item": "aluminum-casing",
+    "menge": 3
+   },
+   {
+    "item": "turbofuel",
+    "menge": 3
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "turbo-rifle-ammo",
+    "menge": 50
+   }
+  ],
+  "alternativ": true,
+  "abbau": false
+ },
+ {
+  "id": "phase-1",
+  "name": "Project Assembly phase 1: Distribution Platform",
+  "kategorie": "project-assembly",
+  "dauerS": 3600,
+  "maschinen": [
+   "space-elevator"
+  ],
+  "eingang": [
+   {
+    "item": "smart-plating",
+    "menge": 50
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "phase-1",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "phase-2",
+  "name": "Project Assembly phase 2: Construction Dock",
+  "kategorie": "project-assembly",
+  "dauerS": 3600,
+  "maschinen": [
+   "space-elevator"
+  ],
+  "eingang": [
+   {
+    "item": "smart-plating",
+    "menge": 1000
+   },
+   {
+    "item": "versatile-framework",
+    "menge": 1000
+   },
+   {
+    "item": "automated-wiring",
+    "menge": 100
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "phase-2",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "phase-3",
+  "name": "Project Assembly phase 3: Main Body",
+  "kategorie": "project-assembly",
+  "dauerS": 3600,
+  "maschinen": [
+   "space-elevator"
+  ],
+  "eingang": [
+   {
+    "item": "versatile-framework",
+    "menge": 2500
+   },
+   {
+    "item": "modular-engine",
+    "menge": 500
+   },
+   {
+    "item": "adaptive-control-unit",
+    "menge": 100
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "phase-3",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "phase-4",
+  "name": "Project Assembly phase 4: Propulsion",
+  "kategorie": "project-assembly",
+  "dauerS": 3600,
+  "maschinen": [
+   "space-elevator"
+  ],
+  "eingang": [
+   {
+    "item": "assembly-director-system",
+    "menge": 500
+   },
+   {
+    "item": "magnetic-field-generator",
+    "menge": 500
+   },
+   {
+    "item": "thermal-propulsion-rocket",
+    "menge": 250
+   },
+   {
+    "item": "nuclear-pasta",
+    "menge": 100
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "phase-4",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ },
+ {
+  "id": "phase-5",
+  "name": "Project Assembly phase 5: Assembly",
+  "kategorie": "project-assembly",
+  "dauerS": 3600,
+  "maschinen": [
+   "space-elevator"
+  ],
+  "eingang": [
+   {
+    "item": "nuclear-pasta",
+    "menge": 1000
+   },
+   {
+    "item": "biochemical-sculptor",
+    "menge": 1000
+   },
+   {
+    "item": "ai-expansion-server",
+    "menge": 256
+   },
+   {
+    "item": "ballistic-warp-drive",
+    "menge": 200
+   }
+  ],
+  "ausgang": [
+   {
+    "item": "phase-5",
+    "menge": 1
+   }
+  ],
+  "alternativ": false,
+  "abbau": false
+ }
+]
