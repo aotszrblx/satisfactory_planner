@@ -116,3 +116,21 @@ th:not(:first-child) {
 .vorschau button {
   margin-right: 0.5rem;
 }
+
+.einkaufstabelle td {
+  text-align: left;
+}
+
+.einkaufstabelle input[type='number'] {
+  width: 5rem;
+}
+
+.einkaufstabelle .erledigt td:nth-child(2) {
+  text-decoration: line-through;
+  color: #555;
+}
+
+.hinweis {
+  color: #555;
+  font-style: italic;
+}

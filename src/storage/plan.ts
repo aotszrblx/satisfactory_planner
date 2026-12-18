@@ -1,20 +1,26 @@
 // Format der Pläne, Migration und Validierung. Kein DOM, kein localStorage.
 //
 // Plan (gespeichert):
-//   { schemaVersion, id, name, erstellt, geändert, daten: { zielItem, rate, rezeptAuswahl } }
+//   { schemaVersion, id, name, erstellt, geändert, daten: { zielItem, rate, rezeptAuswahl, einkauf } }
 // Zeiten sind Millisekunden seit 1970. Spätere Aufgaben erweitern `daten` um weitere Felder
 // (jeweils mit eigener schemaVersion und Migration).
+//
+// Versionen:
+//   1  zielItem, rate, rezeptAuswahl
+//   2  neu: einkauf (Stand der Einkaufsliste, Eintrags-ID -> Anzahl)
 //
 // Alles, was von außen kommt (Speicher, Datei, Link), geht durch migriere() und dann durch
 // liesPlan() oder liesEntwurf(). Dabei werden nur bekannte Felder übernommen.
 import { SpeicherFehler } from './fehler';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 /** Größenlimit für Dateien und Links (Bytes bzw. Zeichen) */
 export const MAX_GROESSE = 1_000_000;
 const MAX_NAME = 100;
 const MAX_TEXT = 100;
 const MAX_AUSWAHL = 500;
+const MAX_EINKAUF = 1000;
+const MAX_ANZAHL = 1_000_000;
 const MAX_RATE = 1e9;
 
 export interface PlanDaten {
@@ -22,6 +28,11 @@ export interface PlanDaten {
   rate: number;
   /** Item-ID -> Rezept-ID, siehe src/calc/typen.ts */
   rezeptAuswahl: Record<string, string>;
+  /**
+   * Stand der Einkaufsliste: Eintrags-ID (siehe src/calc/einkauf.ts) -> Anzahl gebaut/besorgt.
+   * Beim Lesen immer gesetzt (ggf. leer), beim Schreiben darf es fehlen.
+   */
+  einkauf?: Record<string, number>;
 }
 
 export interface Plan {
@@ -43,15 +54,18 @@ type Roh = Record<string, unknown>;
 /** Hebt ein Dokument von Version n auf n+1. Das Setzen der neuen Nummer macht migriere(). */
 export type Migration = (roh: Roh) => Roh;
 
-/** Migrationen von Version n auf n+1. Noch leer, weil es erst Version 1 gibt. */
-export const MIGRATIONEN: Record<number, Migration> = {};
+/** Migrationen von Version n auf n+1. */
+export const MIGRATIONEN: Record<number, Migration> = {
+  // 1 -> 2: Einkaufsliste kommt dazu, alte Pläne starten mit leerem Stand
+  1: (roh) => (istObjekt(roh.daten) ? { ...roh, daten: { ...roh.daten, einkauf: {} } } : roh),
+};
 
 export function istObjekt(x: unknown): x is Roh {
   return typeof x === 'object' && x !== null && !Array.isArray(x);
 }
 
 export function neueStandardDaten(): PlanDaten {
-  return { zielItem: 'iron-plate', rate: 60, rezeptAuswahl: {} };
+  return { zielItem: 'iron-plate', rate: 60, rezeptAuswahl: {}, einkauf: {} };
 }
 
 /**
@@ -128,7 +142,26 @@ function liesDaten(x: unknown): PlanDaten {
       throw new SpeicherFehler('ungueltig', 'Ein Item der Rezeptauswahl ist ungültig.');
     }
   }
-  return { zielItem, rate, rezeptAuswahl };
+  return { zielItem, rate, rezeptAuswahl, einkauf: liesEinkauf(x.einkauf) };
+}
+
+/** Stand der Einkaufsliste: nur ganze Zahlen von 0 bis MAX_ANZAHL, sonst Fehler. */
+function liesEinkauf(x: unknown): Record<string, number> {
+  if (x === undefined || x === null) return {};
+  if (!istObjekt(x)) throw new SpeicherFehler('ungueltig', 'Der Stand der Einkaufsliste ist ungültig.');
+  const eintraege = Object.entries(x);
+  if (eintraege.length > MAX_EINKAUF) {
+    throw new SpeicherFehler('ungueltig', 'Der Stand der Einkaufsliste ist zu groß.');
+  }
+  const aus: Record<string, number> = {};
+  for (const [id, anzahl] of eintraege) {
+    if (GEFAEHRLICHE_SCHLUESSEL.has(id)) continue;
+    if (id.length === 0 || id.length > MAX_TEXT || typeof anzahl !== 'number' || !Number.isInteger(anzahl) || anzahl < 0 || anzahl > MAX_ANZAHL) {
+      throw new SpeicherFehler('ungueltig', 'Ein Eintrag der Einkaufsliste ist ungültig.');
+    }
+    aus[id] = anzahl;
+  }
+  return aus;
 }
 
 /** IDs kommen in Speicherschlüssel, deshalb nur harmlose Zeichen. */

@@ -198,6 +198,109 @@ describe('Kaputte Daten und fehlender Speicher', () => {
   });
 });
 
+describe('Einkaufsliste', () => {
+  const zeilen = () => [...wurzel.querySelectorAll<HTMLTableRowElement>('.einkaufstabelle tr')];
+  const zeile = (name: string) => zeilen().find((z) => z.cells[1].textContent === name)!;
+  const zaehler = (name: string) => zeile(name).querySelector<HTMLInputElement>('input[type=number]')!;
+  const fortschrittText = () => wurzel.querySelector('.fortschritt')!.textContent;
+  const einkaufStand = () => store.plaene()[0].daten.einkauf;
+  const aendereZaehler = (name: string, wert: string) => {
+    const f = zaehler(name);
+    f.value = wert;
+    f.dispatchEvent(new Event('input'));
+  };
+
+  it('zeigt Maschinen mit Soll und Fortschritt 0', () => {
+    start();
+    // Standardplan: Eisenplatte 60/min = 3 Constructor + 3 Smelter
+    expect(zeilen().map((z) => z.cells[1].textContent)).toEqual(['Constructor', 'Smelter']);
+    expect(zaehler('Constructor').max).toBe('3');
+    expect(fortschrittText()).toBe('0 von 6 (0 %)');
+    expect(wurzel.querySelector('.einkauf .hinweis')!.textContent).toMatch(/keine Baukosten/);
+  });
+
+  it('Zähler, „alles“ und Haken ändern den Fortschritt und werden im Plan gespeichert', async () => {
+    start();
+    aendereZaehler('Smelter', '2');
+    expect(fortschrittText()).toBe('2 von 6 (33 %)');
+    zeile('Constructor').querySelector<HTMLButtonElement>('button')!.click();
+    expect(fortschrittText()).toBe('5 von 6 (83 %)');
+    expect(zeile('Constructor').classList.contains('erledigt')).toBe(true);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(einkaufStand()).toEqual({ 'maschine:constructor': 3, 'maschine:smelter': 2 });
+    const haken = zeile('Smelter').querySelector<HTMLInputElement>('input[type=checkbox]')!;
+    haken.checked = true;
+    haken.dispatchEvent(new Event('change'));
+    expect(fortschrittText()).toBe('6 von 6 (100 %)');
+    haken.checked = false;
+    haken.dispatchEvent(new Event('change'));
+    expect(zaehler('Smelter').value).toBe('0');
+  });
+
+  it('Eingaben über dem Soll oder unter 0 werden begrenzt', () => {
+    start();
+    aendereZaehler('Smelter', '99');
+    expect(zaehler('Smelter').value).toBe('3');
+    aendereZaehler('Smelter', '-5');
+    expect(fortschrittText()).toBe('0 von 6 (0 %)');
+  });
+
+  it('der Stand überlebt Neustart und Planwechsel', async () => {
+    start();
+    aendereZaehler('Smelter', '2');
+    await vi.advanceTimersByTimeAsync(600);
+    start();
+    expect(zaehler('Smelter').value).toBe('2');
+  });
+
+  it('sinkt das Soll, wird der Stand begrenzt; Einträge, die es nicht mehr gibt, verschwinden', async () => {
+    start();
+    aendereZaehler('Smelter', '3');
+    aendereZaehler('Constructor', '3');
+    setzeRate('20'); // je 1 Maschine
+    expect(zaehler('Smelter').value).toBe('1');
+    expect(fortschrittText()).toBe('2 von 2 (100 %)');
+    setzeRate('60'); // der Stand ist wieder da, solange nichts geändert wurde
+    expect(zaehler('Smelter').value).toBe('3');
+  });
+
+  it('Zurücksetzen fragt nach', async () => {
+    start();
+    aendereZaehler('Smelter', '2');
+    const reset = knopf('Zurücksetzen');
+    antworten.ja = false;
+    reset.click();
+    expect(fortschrittText()).toBe('2 von 6 (33 %)');
+    antworten.ja = true;
+    reset.click();
+    expect(fortschrittText()).toBe('0 von 6 (0 %)');
+    await vi.advanceTimersByTimeAsync(600);
+    expect(einkaufStand()).toEqual({});
+  });
+
+  it('Export nimmt den Stand mit', async () => {
+    start();
+    aendereZaehler('Smelter', '2');
+    await klick('Export');
+    expect(JSON.parse(downloads[0].inhalt)).toMatchObject({ schemaVersion: 2, daten: { einkauf: { 'maschine:smelter': 2 } } });
+  });
+
+  it('Import einer alten Datei (Version 1) lädt mit leerem Stand', async () => {
+    start();
+    const v1 = {
+      schemaVersion: 1, id: 'alt', name: 'Alt', erstellt: 1, geändert: 2,
+      daten: { zielItem: 'iron-plate', rate: 120, rezeptAuswahl: {} },
+    };
+    const datei = new File([JSON.stringify(v1)], 'alt.json', { type: 'application/json' });
+    const feld = wurzel.querySelector<HTMLInputElement>('input[type=file]')!;
+    Object.defineProperty(feld, 'files', { value: [datei], configurable: true });
+    feld.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(planNamen()).toContain('Alt'));
+    expect(zaehler('Smelter').max).toBe('6');
+    expect(fortschrittText()).toBe('0 von 12 (0 %)');
+  });
+});
+
 describe('Export', () => {
   it('lädt den aktuellen Plan inklusive offener Änderungen herunter', async () => {
     start();

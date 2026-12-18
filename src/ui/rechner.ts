@@ -5,6 +5,7 @@ import { item as itemNachId, items, maschine as maschineNachId, rezept as rezept
 import type { Rezept } from '../lib/typen';
 import type { PlanDaten } from '../storage/plan';
 import { el, fmt } from './dom';
+import { baueEinkaufsliste } from './einkauf';
 
 const itemName = (id: string) => itemNachId(id)?.name ?? id;
 const maschinenName = (id: string) => maschineNachId(id)?.name ?? id;
@@ -27,11 +28,16 @@ export interface RechnerSteuerung {
 }
 
 /** `beiAenderung` wird aufgerufen, wenn der Nutzer etwas ändert. */
-export function baueRechner(wurzel: HTMLElement, beiAenderung: () => void = () => {}): RechnerSteuerung {
+export function baueRechner(
+  wurzel: HTMLElement,
+  beiAenderung: () => void = () => {},
+  bestaetige: (text: string) => boolean = (t) => window.confirm(t),
+): RechnerSteuerung {
   let ziel = 'computer';
   let rate = 10;
   let suche = '';
   let auswahl: Record<string, string> = {};
+  let einkauf: Record<string, number> = {};
 
   // ----- Eingabe (wird nur einmal gebaut, damit Fokus beim Tippen bleibt) -----
   const sucheFeld = el('input', { type: 'search', placeholder: 'Item suchen …', id: 'suche' });
@@ -59,6 +65,7 @@ export function baueRechner(wurzel: HTMLElement, beiAenderung: () => void = () =
   itemListe.addEventListener('change', () => {
     ziel = itemListe.value;
     auswahl = {};
+    einkauf = {};
     geaendert();
   });
   rateFeld.addEventListener('input', () => {
@@ -100,6 +107,15 @@ export function baueRechner(wurzel: HTMLElement, beiAenderung: () => void = () =
       rezeptBereich(erg),
       el('section', {}, el('h2', {}, 'Ergebnisbaum'), baumKnoten(erg.baum, 0)),
       summen(erg),
+      baueEinkaufsliste({
+        ergebnis: erg,
+        stand: einkauf,
+        beiAenderung: (neu) => {
+          einkauf = neu;
+          beiAenderung();
+        },
+        bestaetige,
+      }),
     );
   }
 
@@ -190,11 +206,12 @@ export function baueRechner(wurzel: HTMLElement, beiAenderung: () => void = () =
   zeige();
 
   return {
-    lese: () => ({ zielItem: ziel, rate, rezeptAuswahl: { ...auswahl } }),
+    lese: () => ({ zielItem: ziel, rate, rezeptAuswahl: { ...auswahl }, einkauf: { ...einkauf } }),
     setze(daten) {
       ziel = daten.zielItem;
       rate = daten.rate;
       auswahl = { ...daten.rezeptAuswahl };
+      einkauf = { ...daten.einkauf };
       suche = '';
       sucheFeld.value = '';
       rateFeld.value = String(rate);

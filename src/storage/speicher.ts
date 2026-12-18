@@ -173,7 +173,12 @@ export function erstellePlanSpeicher(optionen: Optionen = {}) {
   }
 
   function kopie(daten: PlanDaten): PlanDaten {
-    return { zielItem: daten.zielItem, rate: daten.rate, rezeptAuswahl: { ...daten.rezeptAuswahl } };
+    return {
+      zielItem: daten.zielItem,
+      rate: daten.rate,
+      rezeptAuswahl: { ...daten.rezeptAuswahl },
+      einkauf: { ...daten.einkauf },
+    };
   }
 
   const api = {
