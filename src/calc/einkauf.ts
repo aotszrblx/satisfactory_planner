@@ -21,7 +21,7 @@ export interface Eintrag {
 /** Baukosten je Maschinen-ID. */
 export type Baukosten = Record<string, Zutat[]>;
 
-/** Baukosten aus den Spieldaten. Leer, solange src/data/maschinen.json keine enthält. */
+/** Baukosten aus den Spieldaten (src/data/maschinen.json). */
 export function baukostenAusDaten(): Baukosten {
   const k: Baukosten = {};
   for (const m of maschinen) if (m.baukosten?.length) k[m.id] = m.baukosten;

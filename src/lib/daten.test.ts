@@ -10,6 +10,7 @@ import {
   rezepteFuerItem,
   rezepteFuerMaschine,
 } from './daten';
+import baukostenDatei from '../data/baukosten.json';
 
 describe('Lesefunktionen', () => {
   it('item() findet ein Item nach ID', () => {
@@ -91,6 +92,49 @@ describe('Datenbestand', () => {
     }
   });
 
+});
+
+describe('Baukosten', () => {
+  it('jede Maschine hat Baukosten', () => {
+    expect(maschinen).toHaveLength(19);
+    for (const m of maschinen) {
+      expect(m.baukosten?.length, m.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('alle Zutaten sind bekannte Items mit ganzer, positiver Menge, ohne Doppelte und ohne Power-Shards', () => {
+    for (const m of maschinen) {
+      const ids = (m.baukosten ?? []).map((z) => z.item);
+      expect(new Set(ids).size, `${m.id}: doppelte Zutat`).toBe(ids.length);
+      for (const z of m.baukosten ?? []) {
+        expect(item(z.item), `${m.id}: ${z.item}`).toBeDefined();
+        expect(Number.isInteger(z.menge) && z.menge > 0, `${m.id}: ${z.item} ${z.menge}`).toBe(true);
+        expect(z.item, m.id).not.toBe('power-shard');
+      }
+    }
+  });
+
+  it('Stichprobe aus dem Wiki: Constructor, Smelter, Miner Mk.1', () => {
+    expect(maschine('constructor')?.baukosten).toEqual([
+      { item: 'reinforced-iron-plate', menge: 2 },
+      { item: 'cable', menge: 8 },
+    ]);
+    expect(maschine('smelter')?.baukosten).toEqual([
+      { item: 'iron-rod', menge: 5 },
+      { item: 'wire', menge: 8 },
+    ]);
+    expect(maschine('miner-mk1')?.baukosten).toContainEqual({ item: 'portable-miner', menge: 1 });
+  });
+
+  it('baukosten.json und maschinen.json stimmen überein, die Quelle steht in meta.json', () => {
+    expect(Object.keys(baukostenDatei.kosten).sort()).toEqual(maschinen.map((m) => m.id).sort());
+    for (const m of maschinen) expect(m.baukosten, m.id).toEqual(baukostenDatei.kosten[m.id as keyof typeof baukostenDatei.kosten]);
+    expect(baukostenDatei.quelle).toMatch(/Wiki/);
+    expect(meta.baukosten).toMatch(/Wiki/);
+  });
+});
+
+describe('Datenbestand (Meta)', () => {
   it('meta stimmt mit den Dateien überein', () => {
     expect(meta.spielversion).toBe('1.2');
     expect(meta.anzahl.items).toBe(items.length);

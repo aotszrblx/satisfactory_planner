@@ -8,9 +8,10 @@ import {
   hatBaukosten,
   wirksamerStand,
 } from './einkauf';
+import { maschinen } from '../lib/daten';
 import { berechne } from './rechner';
 
-// Beispiel-Baukosten, nur für die Tests (die Spieldaten enthalten noch keine)
+// Eigene Beispiel-Baukosten, damit die Tests nicht von den Spieldaten abhängen
 const kosten: Baukosten = {
   constructor: [{ item: 'iron-plate', menge: 2 }, { item: 'cable', menge: 8 }],
   smelter: [{ item: 'iron-rod', menge: 5 }, { item: 'cable', menge: 2 }],
@@ -63,10 +64,19 @@ describe('Einkaufsliste berechnen', () => {
     expect(berechneEinkauf(berechne({ zielItem: 'iron-ore', rate: 30 }), kosten)).toEqual([]);
   });
 
-  it('die Spieldaten enthalten aktuell keine Baukosten', () => {
-    expect(baukostenAusDaten()).toEqual({});
-    expect(hatBaukosten()).toBe(false);
-    expect(hatBaukosten(kosten)).toBe(true);
+  it('die Spieldaten enthalten Baukosten für alle Maschinen', () => {
+    expect(Object.keys(baukostenAusDaten()).sort()).toEqual(maschinen.map((m) => m.id).sort());
+    expect(hatBaukosten()).toBe(true);
+    expect(hatBaukosten({})).toBe(false);
+  });
+
+  it('mit den Spieldaten: Eisenplatte 60/min braucht das Material von 3 Constructor und 3 Smelter', () => {
+    const l = berechneEinkauf(erg);
+    const menge = (item: string) => l.find((e) => e.id === `material:${item}`)?.soll;
+    expect(menge('reinforced-iron-plate')).toBe(6);
+    expect(menge('cable')).toBe(24);
+    expect(menge('iron-rod')).toBe(15);
+    expect(menge('wire')).toBe(24);
   });
 });
 

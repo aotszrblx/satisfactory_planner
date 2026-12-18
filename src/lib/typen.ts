@@ -50,8 +50,8 @@ export interface Maschine {
   /** false, wenn die Maschine keinen einstellbaren Takt hat. Fehlt das Feld, gilt true (siehe calc/takt.ts). */
   uebertaktbar?: boolean;
   /**
-   * Baukosten je Maschine. Fehlt in den aktuellen Daten (src/data/maschinen.json),
-   * die Einkaufsliste zeigt dann nur die Maschinen.
+   * Baukosten je Maschine (Material für den Bau, ohne Power-Shards). Stehen für alle Maschinen in
+   * src/data/maschinen.json. Fehlt das Feld (z. B. in Testdaten), zeigt die Einkaufsliste nur die Maschinen.
    */
   baukosten?: Zutat[];
 }
@@ -62,6 +62,8 @@ export interface Meta {
   quelleRepo: string;
   quellCommit: string;
   abgeglichenMit: string;
+  /** Quelle der Baukosten (von Hand aus dem Wiki übernommen) */
+  baukosten?: string;
   anzahl: {
     items: number;
     rezepte: number;

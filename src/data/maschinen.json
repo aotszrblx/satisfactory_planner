@@ -5,7 +5,21 @@
   "geschwindigkeit": 2,
   "verbrauchMW": 20,
   "erzeugungMW": 0,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "copper-sheet",
+    "menge": 20
+   },
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 10
+   },
+   {
+    "item": "rotor",
+    "menge": 10
+   }
+  ]
  },
  {
   "id": "oil-extractor",
@@ -13,7 +27,21 @@
   "geschwindigkeit": 2,
   "verbrauchMW": 40,
   "erzeugungMW": 0,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "motor",
+    "menge": 15
+   },
+   {
+    "item": "encased-industrial-beam",
+    "menge": 20
+   },
+   {
+    "item": "cable",
+    "menge": 60
+   }
+  ]
  },
  {
   "id": "resource-well-extractor",
@@ -21,7 +49,17 @@
   "geschwindigkeit": 1,
   "verbrauchMW": 0,
   "erzeugungMW": 0,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "steel-beam",
+    "menge": 10
+   },
+   {
+    "item": "aluminum-casing",
+    "menge": 10
+   }
+  ]
  },
  {
   "id": "constructor",
@@ -29,7 +67,17 @@
   "geschwindigkeit": 1,
   "verbrauchMW": 4,
   "erzeugungMW": 0,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 2
+   },
+   {
+    "item": "cable",
+    "menge": 8
+   }
+  ]
  },
  {
   "id": "assembler",
@@ -37,7 +85,21 @@
   "geschwindigkeit": 1,
   "verbrauchMW": 15,
   "erzeugungMW": 0,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "reinforced-iron-plate",
+    "menge": 8
+   },
+   {
+    "item": "rotor",
+    "menge": 4
+   },
+   {
+    "item": "cable",
+    "menge": 10
+   }
+  ]
  },
  {
   "id": "manufacturer",
@@ -45,7 +107,25 @@
   "geschwindigkeit": 1,
   "verbrauchMW": 55,
   "erzeugungMW": 0,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "motor",
+    "menge": 10
+   },
+   {
+    "item": "modular-frame",
+    "menge": 20
+   },
+   {
+    "item": "plastic",
+    "menge": 50
+   },
+   {
+    "item": "cable",
+    "menge": 50
+   }
+  ]
  },
  {
   "id": "packager",
@@ -53,7 +133,21 @@
   "geschwindigkeit": 1,
   "verbrauchMW": 10,
   "erzeugungMW": 0,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "steel-beam",
+    "menge": 20
+   },
+   {
+    "item": "rubber",
+    "menge": 10
+   },
+   {
+    "item": "plastic",
+    "menge": 10
+   }
+  ]
  },
  {
   "id": "refinery",
@@ -61,7 +155,25 @@
   "geschwindigkeit": 1,
   "verbrauchMW": 30,
   "erzeugungMW": 0,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "motor",
+    "menge": 10
+   },
+   {
+    "item": "encased-industrial-beam",
+    "menge": 10
+   },
+   {
+    "item": "steel-pipe",
+    "menge": 30
+   },
+   {
+    "item": "copper-sheet",
+    "menge": 20
+   }
+  ]
  },
  {
   "id": "blender",
@@ -69,7 +181,25 @@
   "geschwindigkeit": 1,
   "verbrauchMW": 75,
   "erzeugungMW": 0,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "computer",
+    "menge": 10
+   },
+   {
+    "item": "heavy-modular-frame",
+    "menge": 10
+   },
+   {
+    "item": "motor",
+    "menge": 20
+   },
+   {
+    "item": "aluminum-casing",
+    "menge": 50
+   }
+  ]
  },
  {
   "id": "particle-accelerator",
@@ -77,7 +207,29 @@
   "geschwindigkeit": 1,
   "verbrauchMW": 0,
   "erzeugungMW": 0,
-  "stromVariabel": true
+  "stromVariabel": true,
+  "baukosten": [
+   {
+    "item": "turbo-motor",
+    "menge": 10
+   },
+   {
+    "item": "supercomputer",
+    "menge": 10
+   },
+   {
+    "item": "fused-modular-frame",
+    "menge": 25
+   },
+   {
+    "item": "cooling-system",
+    "menge": 50
+   },
+   {
+    "item": "quickwire",
+    "menge": 500
+   }
+  ]
  },
  {
   "id": "miner-mk1",
@@ -85,7 +237,21 @@
   "geschwindigkeit": 1,
   "verbrauchMW": 5,
   "erzeugungMW": 0,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "portable-miner",
+    "menge": 1
+   },
+   {
+    "item": "iron-plate",
+    "menge": 10
+   },
+   {
+    "item": "concrete",
+    "menge": 10
+   }
+  ]
  },
  {
   "id": "miner-mk2",
@@ -93,7 +259,25 @@
   "geschwindigkeit": 2,
   "verbrauchMW": 15,
   "erzeugungMW": 0,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "portable-miner",
+    "menge": 2
+   },
+   {
+    "item": "encased-industrial-beam",
+    "menge": 10
+   },
+   {
+    "item": "steel-pipe",
+    "menge": 20
+   },
+   {
+    "item": "modular-frame",
+    "menge": 10
+   }
+  ]
  },
  {
   "id": "miner-mk3",
@@ -101,7 +285,29 @@
   "geschwindigkeit": 4,
   "verbrauchMW": 45,
   "erzeugungMW": 0,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "portable-miner",
+    "menge": 3
+   },
+   {
+    "item": "steel-pipe",
+    "menge": 50
+   },
+   {
+    "item": "supercomputer",
+    "menge": 5
+   },
+   {
+    "item": "fused-modular-frame",
+    "menge": 10
+   },
+   {
+    "item": "turbo-motor",
+    "menge": 3
+   }
+  ]
  },
  {
   "id": "smelter",
@@ -109,7 +315,17 @@
   "geschwindigkeit": 1,
   "verbrauchMW": 4,
   "erzeugungMW": 0,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "iron-rod",
+    "menge": 5
+   },
+   {
+    "item": "wire",
+    "menge": 8
+   }
+  ]
  },
  {
   "id": "foundry",
@@ -117,7 +333,21 @@
   "geschwindigkeit": 1,
   "verbrauchMW": 16,
   "erzeugungMW": 0,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "modular-frame",
+    "menge": 10
+   },
+   {
+    "item": "rotor",
+    "menge": 10
+   },
+   {
+    "item": "concrete",
+    "menge": 20
+   }
+  ]
  },
  {
   "id": "nuclear-power-plant",
@@ -125,7 +355,29 @@
   "geschwindigkeit": 1,
   "verbrauchMW": 0,
   "erzeugungMW": 2500,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "supercomputer",
+    "menge": 10
+   },
+   {
+    "item": "heavy-modular-frame",
+    "menge": 25
+   },
+   {
+    "item": "alclad-aluminum-sheet",
+    "menge": 100
+   },
+   {
+    "item": "cable",
+    "menge": 200
+   },
+   {
+    "item": "concrete",
+    "menge": 250
+   }
+  ]
  },
  {
   "id": "converter",
@@ -133,7 +385,25 @@
   "geschwindigkeit": 1,
   "verbrauchMW": 250,
   "erzeugungMW": 0,
-  "stromVariabel": true
+  "stromVariabel": true,
+  "baukosten": [
+   {
+    "item": "fused-modular-frame",
+    "menge": 10
+   },
+   {
+    "item": "cooling-system",
+    "menge": 25
+   },
+   {
+    "item": "radio-control-unit",
+    "menge": 50
+   },
+   {
+    "item": "sam-fluctuator",
+    "menge": 100
+   }
+  ]
  },
  {
   "id": "quantum-encoder",
@@ -141,7 +411,29 @@
   "geschwindigkeit": 1,
   "verbrauchMW": 1000,
   "erzeugungMW": 0,
-  "stromVariabel": true
+  "stromVariabel": true,
+  "baukosten": [
+   {
+    "item": "turbo-motor",
+    "menge": 20
+   },
+   {
+    "item": "supercomputer",
+    "menge": 20
+   },
+   {
+    "item": "cooling-system",
+    "menge": 50
+   },
+   {
+    "item": "time-crystal",
+    "menge": 50
+   },
+   {
+    "item": "ficsite-trigon",
+    "menge": 100
+   }
+  ]
  },
  {
   "id": "space-elevator",
@@ -149,6 +441,24 @@
   "geschwindigkeit": 1,
   "verbrauchMW": 0,
   "erzeugungMW": 0,
-  "stromVariabel": false
+  "stromVariabel": false,
+  "baukosten": [
+   {
+    "item": "concrete",
+    "menge": 500
+   },
+   {
+    "item": "iron-plate",
+    "menge": 250
+   },
+   {
+    "item": "iron-rod",
+    "menge": 400
+   },
+   {
+    "item": "wire",
+    "menge": 1500
+   }
+  ]
  }
 ]

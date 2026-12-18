@@ -210,28 +210,50 @@ describe('Einkaufsliste', () => {
     f.dispatchEvent(new Event('input'));
   };
 
-  it('zeigt Maschinen mit Soll und Fortschritt 0', () => {
+  it('zeigt Maschinen und ihr Baumaterial mit Soll und Fortschritt 0', () => {
     start();
     // Standardplan: Eisenplatte 60/min = 3 Constructor + 3 Smelter
-    expect(zeilen().map((z) => z.cells[1].textContent)).toEqual(['Constructor', 'Smelter']);
+    // Constructor: 2 Reinforced Iron Plate + 8 Cable, Smelter: 5 Iron Rod + 8 Wire (je Maschine)
+    expect(zeilen().map((z) => z.cells[1].textContent)).toEqual([
+      'Constructor',
+      'Smelter',
+      'Cable',
+      'Iron Rod',
+      'Reinforced Iron Plate',
+      'Wire',
+    ]);
     expect(zaehler('Constructor').max).toBe('3');
-    expect(fortschrittText()).toBe('0 von 6 (0 %)');
-    expect(wurzel.querySelector('.einkauf .hinweis')!.textContent).toMatch(/keine Baukosten/);
+    expect(zaehler('Cable').max).toBe('24');
+    expect(zaehler('Iron Rod').max).toBe('15');
+    expect(zaehler('Reinforced Iron Plate').max).toBe('6');
+    expect(zaehler('Wire').max).toBe('24');
+    expect(fortschrittText()).toBe('0 von 75 (0 %)');
+    expect(wurzel.querySelector('.einkauf .hinweis')).toBeNull();
+    const titel = [...wurzel.querySelectorAll('.einkauf h3')].map((h) => h.textContent);
+    expect(titel).toEqual(['Maschinen', 'Materialien']);
+  });
+
+  it('Material lässt sich abhaken und wird im Plan gespeichert', async () => {
+    start();
+    aendereZaehler('Cable', '10');
+    expect(fortschrittText()).toBe('10 von 75 (13 %)');
+    await vi.advanceTimersByTimeAsync(600);
+    expect(einkaufStand()).toEqual({ 'material:cable': 10 });
   });
 
   it('Zähler, „alles“ und Haken ändern den Fortschritt und werden im Plan gespeichert', async () => {
     start();
     aendereZaehler('Smelter', '2');
-    expect(fortschrittText()).toBe('2 von 6 (33 %)');
+    expect(fortschrittText()).toBe('2 von 75 (3 %)');
     zeile('Constructor').querySelector<HTMLButtonElement>('button')!.click();
-    expect(fortschrittText()).toBe('5 von 6 (83 %)');
+    expect(fortschrittText()).toBe('5 von 75 (7 %)');
     expect(zeile('Constructor').classList.contains('erledigt')).toBe(true);
     await vi.advanceTimersByTimeAsync(600);
     expect(einkaufStand()).toEqual({ 'maschine:constructor': 3, 'maschine:smelter': 2 });
     const haken = zeile('Smelter').querySelector<HTMLInputElement>('input[type=checkbox]')!;
     haken.checked = true;
     haken.dispatchEvent(new Event('change'));
-    expect(fortschrittText()).toBe('6 von 6 (100 %)');
+    expect(fortschrittText()).toBe('6 von 75 (8 %)');
     haken.checked = false;
     haken.dispatchEvent(new Event('change'));
     expect(zaehler('Smelter').value).toBe('0');
@@ -242,7 +264,7 @@ describe('Einkaufsliste', () => {
     aendereZaehler('Smelter', '99');
     expect(zaehler('Smelter').value).toBe('3');
     aendereZaehler('Smelter', '-5');
-    expect(fortschrittText()).toBe('0 von 6 (0 %)');
+    expect(fortschrittText()).toBe('0 von 75 (0 %)');
   });
 
   it('der Stand überlebt Neustart und Planwechsel', async () => {
@@ -259,7 +281,7 @@ describe('Einkaufsliste', () => {
     aendereZaehler('Constructor', '3');
     setzeRate('20'); // je 1 Maschine
     expect(zaehler('Smelter').value).toBe('1');
-    expect(fortschrittText()).toBe('2 von 2 (100 %)');
+    expect(fortschrittText()).toBe('2 von 25 (8 %)');
     setzeRate('60'); // der Stand ist wieder da, solange nichts geändert wurde
     expect(zaehler('Smelter').value).toBe('3');
   });
@@ -270,10 +292,10 @@ describe('Einkaufsliste', () => {
     const reset = knopf('Zurücksetzen');
     antworten.ja = false;
     reset.click();
-    expect(fortschrittText()).toBe('2 von 6 (33 %)');
+    expect(fortschrittText()).toBe('2 von 75 (3 %)');
     antworten.ja = true;
     reset.click();
-    expect(fortschrittText()).toBe('0 von 6 (0 %)');
+    expect(fortschrittText()).toBe('0 von 75 (0 %)');
     await vi.advanceTimersByTimeAsync(600);
     expect(einkaufStand()).toEqual({});
   });
@@ -297,7 +319,7 @@ describe('Einkaufsliste', () => {
     feld.dispatchEvent(new Event('change'));
     await vi.waitFor(() => expect(planNamen()).toContain('Alt'));
     expect(zaehler('Smelter').max).toBe('6');
-    expect(fortschrittText()).toBe('0 von 12 (0 %)');
+    expect(fortschrittText()).toBe('0 von 150 (0 %)');
   });
 });
 
@@ -393,7 +415,8 @@ describe('Takt', () => {
     start();
     setzeTakt('Iron Plate', '200');
     const namen = [...wurzel.querySelectorAll<HTMLTableRowElement>('.einkaufstabelle tr')].map((z) => z.cells[1].textContent);
-    expect(namen).toEqual(['Constructor', 'Smelter', 'Power Shard']);
+    expect(namen).toEqual(['Constructor', 'Smelter', 'Cable', 'Iron Rod', 'Power Shard', 'Reinforced Iron Plate', 'Wire']);
+    expect(namen.filter((n) => n === 'Power Shard')).toHaveLength(1);
   });
 
   it('Zielwechsel setzt den Takt zurück', () => {
