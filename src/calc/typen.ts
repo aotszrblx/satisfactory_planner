@@ -10,6 +10,13 @@ export interface Eingabe {
    * oder Rohstoffe sind, werden ignoriert.
    */
   rezeptAuswahl?: Record<string, string>;
+  /**
+   * Takt in % je Item (Item-ID -> 1 bis 250). Das Item bestimmt die Maschinen, die es herstellen;
+   * der Takt gilt für alle diese Maschinen. Fehlt ein Item, gilt 100 %.
+   */
+  takt?: Record<string, number>;
+  /** true: alle Maschinen eines Items bekommen denselben Takt, statt ganze Maschinen plus eine Restmaschine */
+  gleichmaessig?: boolean;
 }
 
 /** Ein Knoten im Ergebnisbaum: ein Item in einem Zweig. Werte gelten nur für diesen Zweig. */
@@ -24,9 +31,13 @@ export interface Knoten {
   maschine: string | null;
   maschinenExakt: number;
   maschinenAufgerundet: number;
-  /** Takt der letzten Maschine in % (die anderen laufen mit 100 %) */
+  /** Takt der vollen Maschinen in % (Standard 100) */
+  takt: number;
+  /** Takt der letzten Maschine in % (bei ganzer Anzahl gleich `takt`) */
   taktLetzte: number;
   stromMW: number;
+  /** Power-Shards für die Maschinen dieses Zweigs */
+  shards: number;
   kinder: Knoten[];
 }
 
@@ -41,8 +52,14 @@ export interface Position {
   maschine: string;
   maschinenExakt: number;
   maschinenAufgerundet: number;
+  takt: number;
   taktLetzte: number;
   stromMW: number;
+  shards: number;
+  /** Ausbeute einer Maschine bei 100 % (Stück pro Minute), Grundlage für den Takt */
+  proMaschine: number;
+  /** false bei Maschinen ohne einstellbaren Takt */
+  uebertaktbar: boolean;
 }
 
 export interface Menge {
@@ -57,6 +74,7 @@ export interface MaschinenSumme {
   /** Summe der Bruchwerte */
   anzahlExakt: number;
   stromMW: number;
+  shards: number;
 }
 
 export interface Ergebnis {
@@ -67,6 +85,8 @@ export interface Ergebnis {
   rohstoffe: Menge[];
   maschinen: MaschinenSumme[];
   gesamtstromMW: number;
+  /** Power-Shards insgesamt */
+  shards: number;
   /** Nicht verrechnet: Nebenprodukte werden nur ausgewiesen, nicht von Bedarfen abgezogen */
   nebenprodukte: Menge[];
 }

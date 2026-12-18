@@ -134,3 +134,24 @@ th:not(:first-child) {
   color: #555;
   font-style: italic;
 }
+
+.takt table td {
+  vertical-align: middle;
+}
+
+.taktfeld {
+  width: 6rem;
+}
+
+.takt input[type='range'] {
+  width: 8rem;
+}
+
+.warnung.ueber {
+  color: #9a5b00;
+  font-weight: 600;
+}
+
+.takt td.warnung {
+  text-align: left;
+}

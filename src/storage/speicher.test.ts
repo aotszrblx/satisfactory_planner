@@ -40,13 +40,13 @@ function neu(store = new FakeStore()) {
   return { store, sp };
 }
 
-const daten = { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast' }, einkauf: { 'maschine:assembler': 1 } };
+const daten = { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast' }, einkauf: { 'maschine:assembler': 1 }, takt: { computer: 125 }, gleichmaessig: true };
 
 describe('Speichern und Laden', () => {
   it('anlegen und laden', () => {
     const { sp } = neu();
     const p = sp.anlegen('Mein Plan', daten);
-    expect(p).toMatchObject({ schemaVersion: 2, id: 'id1', name: 'Mein Plan', daten });
+    expect(p).toMatchObject({ schemaVersion: 3, id: 'id1', name: 'Mein Plan', daten });
     expect(p.erstellt).toBe(p.geändert);
     expect(sp.laden('id1')).toEqual(p);
   });
@@ -54,7 +54,7 @@ describe('Speichern und Laden', () => {
   it('speichern ändert Daten und Zeitstempel, nicht den Namen', () => {
     const { sp } = neu();
     const p = sp.anlegen('A', daten);
-    const q = sp.speichern(p.id, { zielItem: 'iron-plate', rate: 60, rezeptAuswahl: {}, einkauf: {} });
+    const q = sp.speichern(p.id, { zielItem: 'iron-plate', rate: 60, rezeptAuswahl: {}, einkauf: {}, takt: {}, gleichmaessig: false });
     expect(q.daten.zielItem).toBe('iron-plate');
     expect(q.name).toBe('A');
     expect(q.geändert).toBeGreaterThan(p.geändert);
@@ -211,7 +211,7 @@ describe('Kaputte und unbekannte Daten', () => {
       daten: { zielItem: 'x', rate: 1, rezeptAuswahl: {}, boese: 1 }, zusatz: 'x',
     });
     expect(Object.keys(p).sort()).toEqual(['daten', 'erstellt', 'geändert', 'id', 'name', 'schemaVersion']);
-    expect(Object.keys(p.daten).sort()).toEqual(['einkauf', 'rate', 'rezeptAuswahl', 'zielItem']);
+    expect(Object.keys(p.daten).sort()).toEqual(['einkauf', 'gleichmaessig', 'rate', 'rezeptAuswahl', 'takt', 'zielItem']);
   });
 
   it('__proto__ in der Rezeptauswahl wird verworfen', () => {
@@ -266,10 +266,24 @@ describe('Migration', () => {
   it('die aktuelle Version braucht keine Umwandlung', () => {
     const doc = { schemaVersion: SCHEMA_VERSION, name: 'x' };
     expect(migriere(doc)).toEqual(doc);
-    expect(Object.keys(MIGRATIONEN).map(Number)).toEqual([1]);
+    expect(Object.keys(MIGRATIONEN).map(Number)).toEqual([1, 2]);
   });
 
-  it('Migration 1 auf 2: leerer Einkaufsstand, Rest unverändert, Original bleibt', () => {
+  it('Migration 2 auf 3: Takt leer (alles 100 %), Einkaufsstand bleibt, Original bleibt', () => {
+    const v2 = {
+      schemaVersion: 2, id: 'a', name: 'N', erstellt: 1, geändert: 2,
+      daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: {}, einkauf: { 'maschine:assembler': 2 } },
+    };
+    const kopie = JSON.stringify(v2);
+    expect(liesPlan(v2)).toEqual({
+      ...v2, schemaVersion: 3,
+      daten: { ...v2.daten, takt: {}, gleichmaessig: false },
+    });
+    expect(JSON.stringify(v2)).toBe(kopie);
+    expect(migriere(v2).schemaVersion).toBe(3);
+  });
+
+  it('Migration 1 auf 2 (und weiter auf 3): leerer Einkaufsstand und Takt, Rest unverändert, Original bleibt', () => {
     const v1 = {
       schemaVersion: 1, id: 'alt', name: 'Alter Plan', erstellt: 1, geändert: 2,
       daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast' } },
@@ -277,29 +291,29 @@ describe('Migration', () => {
     const kopie = JSON.stringify(v1);
     const p = liesPlan(v1);
     expect(p).toEqual({
-      ...v1, schemaVersion: 2,
-      daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast' }, einkauf: {} },
+      ...v1, schemaVersion: 3,
+      daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast' }, einkauf: {}, takt: {}, gleichmaessig: false },
     });
     expect(JSON.stringify(v1)).toBe(kopie);
   });
 
-  it('ein bereits gespeicherter Plan der Version 1 lädt weiter und wird beim Speichern zu Version 2', () => {
+  it('ein bereits gespeicherter Plan der Version 1 lädt weiter und wird beim Speichern zu Version 3', () => {
     const { sp, store } = neu();
     store.setItem('satplaner:plan:alt', JSON.stringify({
       schemaVersion: 1, id: 'alt', name: 'Alt', erstellt: 1, geändert: 2,
       daten: { zielItem: 'iron-plate', rate: 60, rezeptAuswahl: {} },
     }));
     expect(sp.liste().plaene.map((p) => p.name)).toEqual(['Alt']);
-    expect(sp.laden('alt').schemaVersion).toBe(2);
+    expect(sp.laden('alt').schemaVersion).toBe(3);
     sp.speichern('alt', { ...sp.laden('alt').daten, einkauf: { 'maschine:smelter': 3 } });
     const roh = JSON.parse(store.getItem('satplaner:plan:alt')!);
-    expect(roh.schemaVersion).toBe(2);
+    expect(roh.schemaVersion).toBe(3);
     expect(roh.daten.einkauf).toEqual({ 'maschine:smelter': 3 });
   });
 
   it('Einkaufsstand: nur ganze Zahlen von 0 bis 1 000 000, bekannte Struktur', () => {
     const mit = (einkauf: unknown) => ({
-      schemaVersion: 2, id: 'a', name: 'N', erstellt: 1, geändert: 2,
+      schemaVersion: 3, id: 'a', name: 'N', erstellt: 1, geändert: 2,
       daten: { zielItem: 'x', rate: 1, rezeptAuswahl: {}, einkauf },
     });
     expect(liesPlan(mit({ 'maschine:a': 3 })).daten.einkauf).toEqual({ 'maschine:a': 3 });

@@ -13,7 +13,7 @@
 import { item as itemNachId, rezept as rezeptNachId, rezepte, maschine as maschineNachId } from '../lib/daten';
 import type { Rezept } from '../lib/typen';
 import { RechenFehler, ZyklusFehler } from './fehler';
-import { aufgerundet, stromFuerAnzahl, taktLetzte } from './strom';
+import { NICHT_UEBERTAKTBAR, planeMaschinen, taktGueltig, TAKT_MAX, TAKT_MIN } from './takt';
 import type { Eingabe, Ergebnis, Knoten, Menge, MaschinenSumme, Position } from './typen';
 
 /** Schutz vor riesigen Bäumen (Zweige werden einzeln ausgeklappt). */
@@ -101,6 +101,16 @@ function menge(r: Rezept, itemId: string): number {
   return r.ausgang.find((z) => z.item === itemId)!.menge;
 }
 
+function takteFuer(eingabe: Eingabe, itemId: string): number {
+  const t = eingabe.takt && Object.hasOwn(eingabe.takt, itemId) ? eingabe.takt[itemId] : 100;
+  if (!taktGueltig(t)) {
+    throw new RechenFehler(
+      `Der Takt für ${name(itemId)} muss zwischen ${TAKT_MIN} und ${TAKT_MAX} % liegen.`,
+    );
+  }
+  return t;
+}
+
 function pruefeEingabe(eingabe: Eingabe): void {
   if (!itemNachId(eingabe.zielItem)) {
     throw new RechenFehler(`Unbekanntes Item: ${eingabe.zielItem}`);
@@ -186,7 +196,7 @@ export function berechne(eingabe: Eingabe): Ergebnis {
     for (const z of r.ausgang) {
       if (z.item !== itemId) nebenprodukt.set(z.item, (nebenprodukt.get(z.item) ?? 0) + lauf * z.menge);
     }
-    positionen.push(position(itemId, r, rate));
+    positionen.push(position(itemId, r, rate, eingabe));
   }
 
   // Schritt 4: Baum
@@ -199,10 +209,10 @@ export function berechne(eingabe: Eingabe): Ergebnis {
     if (!r) {
       return {
         item: itemId, rezept: null, rate, blatt: true, maschine: null,
-        maschinenExakt: 0, maschinenAufgerundet: 0, taktLetzte: 100, stromMW: 0, kinder: [],
+        maschinenExakt: 0, maschinenAufgerundet: 0, takt: 100, taktLetzte: 100, stromMW: 0, shards: 0, kinder: [],
       };
     }
-    const p = position(itemId, r, rate);
+    const p = position(itemId, r, rate, eingabe);
     const lauf = rate / menge(r, itemId);
     return {
       item: itemId,
@@ -212,8 +222,10 @@ export function berechne(eingabe: Eingabe): Ergebnis {
       maschine: p.maschine,
       maschinenExakt: p.maschinenExakt,
       maschinenAufgerundet: p.maschinenAufgerundet,
+      takt: p.takt,
       taktLetzte: p.taktLetzte,
       stromMW: p.stromMW,
+      shards: p.shards,
       kinder: r.eingang.map((z) => baue(z.item, lauf * z.menge)),
     };
   };
@@ -222,10 +234,11 @@ export function berechne(eingabe: Eingabe): Ergebnis {
   // Summen
   const nachMaschine = new Map<string, MaschinenSumme>();
   for (const p of positionen) {
-    const s = nachMaschine.get(p.maschine) ?? { maschine: p.maschine, anzahl: 0, anzahlExakt: 0, stromMW: 0 };
+    const s = nachMaschine.get(p.maschine) ?? { maschine: p.maschine, anzahl: 0, anzahlExakt: 0, stromMW: 0, shards: 0 };
     s.anzahl += p.maschinenAufgerundet;
     s.anzahlExakt += p.maschinenExakt;
     s.stromMW += p.stromMW;
+    s.shards += p.shards;
     nachMaschine.set(p.maschine, s);
   }
   const alsListe = (m: Map<string, number>): Menge[] =>
@@ -240,29 +253,42 @@ export function berechne(eingabe: Eingabe): Ergebnis {
       (maschineNachId(a.maschine)?.name ?? a.maschine).localeCompare(maschineNachId(b.maschine)?.name ?? b.maschine),
     ),
     gesamtstromMW: positionen.reduce((s, p) => s + p.stromMW, 0),
+    shards: positionen.reduce((s, p) => s + p.shards, 0),
     nebenprodukte: alsListe(nebenprodukt),
   };
 }
 
-/** Maschinen und Strom für ein Item bei einer bestimmten Rate. */
-function position(itemId: string, r: Rezept, rate: number): Position {
+/** Maschinen, Strom, Takt und Shards für ein Item bei einer bestimmten Rate. */
+function position(itemId: string, r: Rezept, rate: number, eingabe: Eingabe): Position {
   const maschineId = r.maschinen[0];
   const m = maschineNachId(maschineId);
   if (!m) throw new RechenFehler(`Rezept ${r.id}: unbekannte Maschine ${maschineId}`);
   // Ausbeute einer Maschine bei 100 % Takt: Durchläufe pro Minute × Menge je Durchlauf
   const proMaschine = (60 / r.dauerS) * m.geschwindigkeit * menge(r, itemId);
-  const exakt = rate / proMaschine;
   // Rezepte mit eigenem Verbrauch (Converter, Quantum Encoder ...) gehen vor dem Maschinenwert
   const grundMW = r.verbrauchMW ?? m.verbrauchMW;
+  const uebertaktbar = m.uebertaktbar !== false && !NICHT_UEBERTAKTBAR.has(maschineId);
+  const p = planeMaschinen({
+    rate,
+    proMaschine,
+    grundMW,
+    takt: takteFuer(eingabe, itemId),
+    gleichmaessig: eingabe.gleichmaessig === true,
+    uebertaktbar,
+  });
   return {
     item: itemId,
     rezept: r.id,
     rate,
     maschine: maschineId,
-    maschinenExakt: exakt,
-    maschinenAufgerundet: aufgerundet(exakt),
-    taktLetzte: taktLetzte(exakt),
-    stromMW: stromFuerAnzahl(grundMW, exakt),
+    maschinenExakt: p.anzahlExakt,
+    maschinenAufgerundet: p.anzahl,
+    takt: p.takt,
+    taktLetzte: p.taktLetzte,
+    stromMW: p.stromMW,
+    shards: p.shards,
+    proMaschine,
+    uebertaktbar,
   };
 }
 

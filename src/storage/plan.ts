@@ -8,12 +8,14 @@
 // Versionen:
 //   1  zielItem, rate, rezeptAuswahl
 //   2  neu: einkauf (Stand der Einkaufsliste, Eintrags-ID -> Anzahl)
+//   3  neu: takt (Item-ID -> Takt in %, fehlt = 100) und gleichmaessig (alle Maschinen gleich getaktet)
 //
 // Alles, was von außen kommt (Speicher, Datei, Link), geht durch migriere() und dann durch
 // liesPlan() oder liesEntwurf(). Dabei werden nur bekannte Felder übernommen.
+import { taktGueltig } from '../calc/takt';
 import { SpeicherFehler } from './fehler';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 /** Größenlimit für Dateien und Links (Bytes bzw. Zeichen) */
 export const MAX_GROESSE = 1_000_000;
 const MAX_NAME = 100;
@@ -33,6 +35,10 @@ export interface PlanDaten {
    * Beim Lesen immer gesetzt (ggf. leer), beim Schreiben darf es fehlen.
    */
   einkauf?: Record<string, number>;
+  /** Takt in % je Item (1 bis 250). Fehlt ein Item, gilt 100 %. Beim Lesen immer gesetzt. */
+  takt?: Record<string, number>;
+  /** true: Maschinen eines Items gleichmäßig takten. Beim Lesen immer gesetzt. */
+  gleichmaessig?: boolean;
 }
 
 export interface Plan {
@@ -58,6 +64,8 @@ export type Migration = (roh: Roh) => Roh;
 export const MIGRATIONEN: Record<number, Migration> = {
   // 1 -> 2: Einkaufsliste kommt dazu, alte Pläne starten mit leerem Stand
   1: (roh) => (istObjekt(roh.daten) ? { ...roh, daten: { ...roh.daten, einkauf: {} } } : roh),
+  // 2 -> 3: Takt kommt dazu, alte Pläne laufen mit 100 % und der bisherigen Verteilung
+  2: (roh) => (istObjekt(roh.daten) ? { ...roh, daten: { ...roh.daten, takt: {}, gleichmaessig: false } } : roh),
 };
 
 export function istObjekt(x: unknown): x is Roh {
@@ -65,7 +73,7 @@ export function istObjekt(x: unknown): x is Roh {
 }
 
 export function neueStandardDaten(): PlanDaten {
-  return { zielItem: 'iron-plate', rate: 60, rezeptAuswahl: {}, einkauf: {} };
+  return { zielItem: 'iron-plate', rate: 60, rezeptAuswahl: {}, einkauf: {}, takt: {}, gleichmaessig: false };
 }
 
 /**
@@ -142,7 +150,37 @@ function liesDaten(x: unknown): PlanDaten {
       throw new SpeicherFehler('ungueltig', 'Ein Item der Rezeptauswahl ist ungültig.');
     }
   }
-  return { zielItem, rate, rezeptAuswahl, einkauf: liesEinkauf(x.einkauf) };
+  return {
+    zielItem,
+    rate,
+    rezeptAuswahl,
+    einkauf: liesEinkauf(x.einkauf),
+    takt: liesTakt(x.takt),
+    gleichmaessig: liesGleichmaessig(x.gleichmaessig),
+  };
+}
+
+function liesGleichmaessig(x: unknown): boolean {
+  if (x === undefined || x === null) return false;
+  if (typeof x !== 'boolean') throw new SpeicherFehler('ungueltig', 'Die Taktverteilung ist ungültig.');
+  return x;
+}
+
+/** Takt je Item: Zahlen von 1 bis 250 (%), sonst Fehler. Der Wert 100 wird nicht gespeichert. */
+function liesTakt(x: unknown): Record<string, number> {
+  if (x === undefined || x === null) return {};
+  if (!istObjekt(x)) throw new SpeicherFehler('ungueltig', 'Die Taktwerte sind ungültig.');
+  const eintraege = Object.entries(x);
+  if (eintraege.length > MAX_AUSWAHL) throw new SpeicherFehler('ungueltig', 'Die Taktwerte sind zu zahlreich.');
+  const aus: Record<string, number> = {};
+  for (const [item, t] of eintraege) {
+    if (GEFAEHRLICHE_SCHLUESSEL.has(item)) continue;
+    if (item.length === 0 || item.length > MAX_TEXT || !taktGueltig(t)) {
+      throw new SpeicherFehler('ungueltig', 'Ein Taktwert liegt nicht zwischen 1 und 250 %.');
+    }
+    if (t !== 100) aus[item] = t;
+  }
+  return aus;
 }
 
 /** Stand der Einkaufsliste: nur ganze Zahlen von 0 bis MAX_ANZAHL, sonst Fehler. */

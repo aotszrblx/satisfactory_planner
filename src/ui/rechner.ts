@@ -1,6 +1,7 @@
 import { berechne, rezeptKandidaten, rezeptWaehlbar, standardRezept } from '../calc/rechner';
+import { TAKT_MAX, TAKT_MIN, kleinsterTakt, shardsFuerTakt, taktGueltig } from '../calc/takt';
 import { RechenFehler } from '../calc/fehler';
-import type { Ergebnis, Knoten } from '../calc/typen';
+import type { Ergebnis, Knoten, Position } from '../calc/typen';
 import { item as itemNachId, items, maschine as maschineNachId, rezept as rezeptNachId } from '../lib/daten';
 import type { Rezept } from '../lib/typen';
 import type { PlanDaten } from '../storage/plan';
@@ -38,6 +39,8 @@ export function baueRechner(
   let suche = '';
   let auswahl: Record<string, string> = {};
   let einkauf: Record<string, number> = {};
+  let takt: Record<string, number> = {};
+  let gleichmaessig = false;
 
   // ----- Eingabe (wird nur einmal gebaut, damit Fokus beim Tippen bleibt) -----
   const sucheFeld = el('input', { type: 'search', placeholder: 'Item suchen …', id: 'suche' });
@@ -66,6 +69,7 @@ export function baueRechner(
     ziel = itemListe.value;
     auswahl = {};
     einkauf = {};
+    takt = {};
     geaendert();
   });
   rateFeld.addEventListener('input', () => {
@@ -93,30 +97,169 @@ export function baueRechner(
   fuelleItemListe();
 
   // ----- Ergebnis -----
+  const rechne = (): Ergebnis =>
+    berechne({ zielItem: ziel, rate, rezeptAuswahl: auswahl, takt, gleichmaessig });
+
+  let taktZeilen = new Map<string, TaktZeile>();
+  let sektionen: { takt: HTMLElement; baum: HTMLElement; summen: HTMLElement; einkauf: HTMLElement } | null = null;
+
+  function zeigeFehler(e: unknown): void {
+    const text = e instanceof RechenFehler ? e.message : 'Unerwarteter Fehler bei der Berechnung.';
+    ergebnisBereich.replaceChildren(el('p', { class: 'fehler', role: 'alert' }, text));
+    if (!(e instanceof RechenFehler)) console.error(e);
+    sektionen = null;
+    taktZeilen = new Map();
+  }
+
+  function einkaufsBereich(erg: Ergebnis): HTMLElement {
+    return baueEinkaufsliste({
+      ergebnis: erg,
+      stand: einkauf,
+      beiAenderung: (neu) => {
+        einkauf = neu;
+        beiAenderung();
+      },
+      bestaetige,
+    });
+  }
+
   function zeige(): void {
     let erg: Ergebnis;
     try {
-      erg = berechne({ zielItem: ziel, rate, rezeptAuswahl: auswahl });
+      erg = rechne();
     } catch (e) {
-      const text = e instanceof RechenFehler ? e.message : 'Unerwarteter Fehler bei der Berechnung.';
-      ergebnisBereich.replaceChildren(el('p', { class: 'fehler', role: 'alert' }, text));
-      if (!(e instanceof RechenFehler)) console.error(e);
+      zeigeFehler(e);
       return;
     }
-    ergebnisBereich.replaceChildren(
-      rezeptBereich(erg),
-      el('section', {}, el('h2', {}, 'Ergebnisbaum'), baumKnoten(erg.baum, 0)),
-      summen(erg),
-      baueEinkaufsliste({
-        ergebnis: erg,
-        stand: einkauf,
-        beiAenderung: (neu) => {
-          einkauf = neu;
-          beiAenderung();
+    const taktTeil = baueTaktBereich(erg);
+    taktZeilen = taktTeil.zeilen;
+    sektionen = {
+      takt: taktTeil.element,
+      baum: el('section', {}, el('h2', {}, 'Ergebnisbaum'), baumKnoten(erg.baum, 0)),
+      summen: summen(erg),
+      einkauf: einkaufsBereich(erg),
+    };
+    ergebnisBereich.replaceChildren(rezeptBereich(erg), sektionen.takt, sektionen.baum, sektionen.summen, sektionen.einkauf);
+  }
+
+  /**
+   * Nach einer Taktänderung: Eingabefelder der Takt-Tabelle bleiben stehen (Fokus, Schieber),
+   * alles andere wird neu berechnet und ersetzt.
+   */
+  function zeigeTakt(): void {
+    let erg: Ergebnis;
+    try {
+      erg = rechne();
+    } catch (e) {
+      zeigeFehler(e);
+      return;
+    }
+    const gleich =
+      sektionen !== null &&
+      erg.positionen.length === taktZeilen.size &&
+      erg.positionen.every((p) => taktZeilen.has(p.item));
+    if (!gleich || !sektionen) {
+      zeige();
+      return;
+    }
+    for (const p of erg.positionen) taktZeilen.get(p.item)!.aktualisiere(p);
+    const neu = { baum: el('section', {}, el('h2', {}, 'Ergebnisbaum'), baumKnoten(erg.baum, 0)), summen: summen(erg), einkauf: einkaufsBereich(erg) };
+    sektionen.baum.replaceWith(neu.baum);
+    sektionen.summen.replaceWith(neu.summen);
+    sektionen.einkauf.replaceWith(neu.einkauf);
+    sektionen = { ...sektionen, ...neu };
+  }
+
+  function setzeTakt(item: string, wert: number): void {
+    if (Math.abs(wert - 100) < 1e-9) delete takt[item];
+    else takt[item] = wert;
+    zeigeTakt();
+    beiAenderung();
+  }
+
+  interface TaktZeile {
+    aktualisiere(p: Position): void;
+  }
+
+  function baueTaktBereich(erg: Ergebnis): { element: HTMLElement; zeilen: Map<string, TaktZeile> } {
+    const zeilen = new Map<string, TaktZeile>();
+    const gleichBox = el('input', { type: 'checkbox', checked: gleichmaessig, id: 'gleichmaessig' });
+    gleichBox.addEventListener('change', () => {
+      gleichmaessig = gleichBox.checked;
+      zeigeTakt();
+      beiAenderung();
+    });
+    const koerper = el('tbody');
+    for (const p of erg.positionen) {
+      const feld = el('input', { type: 'number', min: String(TAKT_MIN), max: String(TAKT_MAX), step: 'any', class: 'taktfeld', ariaLabel: `Takt ${itemName(p.item)} in Prozent` });
+      const schieber = el('input', { type: 'range', min: String(TAKT_MIN), max: String(TAKT_MAX), step: '1', ariaLabel: `Takt ${itemName(p.item)}` });
+      const knopf = el('button', { type: 'button' }, 'Volle Maschinen');
+      knopf.title = 'Kleinster Takt, bei dem die aufgerundete Maschinenanzahl noch genügt';
+      const anzahl = el('td');
+      const warnung = el('td', { class: 'warnung' });
+      const strom = el('td');
+      let aktuell: Position = p;
+
+      feld.addEventListener('input', () => {
+        const v = feld.valueAsNumber;
+        if (taktGueltig(v)) {
+          feld.removeAttribute('aria-invalid');
+          setzeTakt(p.item, v);
+        } else {
+          feld.setAttribute('aria-invalid', 'true');
+          warnung.textContent = `Der Takt muss zwischen ${TAKT_MIN} und ${TAKT_MAX} % liegen.`;
+        }
+      });
+      feld.addEventListener('change', () => {
+        feld.removeAttribute('aria-invalid');
+        feld.value = String(takt[p.item] ?? 100);
+        zeilen.get(p.item)!.aktualisiere(aktuell);
+      });
+      schieber.addEventListener('input', () => setzeTakt(p.item, Number(schieber.value)));
+      knopf.addEventListener('click', () =>
+        setzeTakt(p.item, kleinsterTakt(aktuell.rate, aktuell.proMaschine, aktuell.maschinenAufgerundet)),
+      );
+
+      const zeile: TaktZeile = {
+        aktualisiere(q) {
+          aktuell = q;
+          const eingestellt = takt[q.item] ?? 100;
+          if (document.activeElement !== feld) feld.value = String(Math.round(eingestellt * 1e4) / 1e4);
+          if (document.activeElement !== schieber) schieber.value = String(eingestellt);
+          feld.disabled = schieber.disabled = !q.uebertaktbar;
+          knopf.disabled = !q.uebertaktbar || gleichmaessig;
+          anzahl.textContent =
+            `${fmt(q.maschinenExakt)} → ${q.maschinenAufgerundet}` +
+            (q.taktLetzte !== q.takt ? ` (letzte bei ${fmt(q.taktLetzte)} %)` : '');
+          strom.textContent = `${fmt(q.stromMW)} MW`;
+          if (!q.uebertaktbar) {
+            warnung.textContent = 'Kein einstellbarer Takt, läuft mit 100 %.';
+          } else if (q.takt > 100) {
+            warnung.textContent = `Übertaktet: ${shardsFuerTakt(q.takt)} Power-Shard(s) je Maschine, zusammen ${q.shards}.`;
+          } else if (q.shards > 0) {
+            warnung.textContent = `Power-Shards nötig: ${q.shards}.`;
+          } else {
+            warnung.textContent = '';
+          }
+          warnung.classList.toggle('ueber', q.shards > 0);
         },
-        bestaetige,
-      }),
+      };
+      zeilen.set(p.item, zeile);
+      koerper.append(
+        el('tr', {}, el('td', {}, itemName(p.item)), el('td', {}, maschinenName(p.maschine)), anzahl,
+          el('td', {}, feld, ' %'), el('td', {}, schieber), el('td', {}, knopf), strom, warnung),
+      );
+      zeile.aktualisiere(p);
+    }
+    const element = el('section', { class: 'takt' },
+      el('h2', {}, 'Takt'),
+      el('p', {}, 'Der Takt gilt für alle Maschinen, die das Item herstellen. Über 100 % brauchen Power-Shards (bis 150 %: 1, bis 200 %: 2, bis 250 %: 3 je Maschine).'),
+      el('label', {}, gleichBox, ' gleichmäßig verteilen (alle Maschinen eines Items gleich getaktet)'),
+      el('table', {},
+        el('thead', {}, el('tr', {}, ...['Item', 'Maschine', 'Anzahl', 'Takt', '', '', 'Strom', 'Hinweis'].map((t) => el('th', {}, t)))),
+        koerper),
     );
+    return { element, zeilen };
   }
 
   // Rezepte je Item mit Schaltern. Pro Item ist genau ein Rezept aktiv.
@@ -164,7 +307,9 @@ export function baueRechner(
     const kopf =
       `${itemName(k.item)} · ${fmt(k.rate)}/min · ` +
       `${maschinenName(k.maschine!)} ×${fmt(k.maschinenExakt)} → ${k.maschinenAufgerundet}` +
-      (k.maschinenAufgerundet !== k.maschinenExakt ? ` (letzte bei ${fmt(k.taktLetzte)} %)` : '') +
+      (k.takt !== 100 ? ` bei ${fmt(k.takt)} %` : '') +
+      (k.taktLetzte !== k.takt ? ` (letzte bei ${fmt(k.taktLetzte)} %)` : '') +
+      (k.shards > 0 ? ` · ${k.shards} Power-Shard(s)` : '') +
       ` · ${fmt(k.stromMW)} MW`;
     const d = el('details', { open: tiefe < 2 }, el('summary', {}, kopf));
     const rezept = rezeptNachId(k.rezept!);
@@ -187,10 +332,10 @@ export function baueRechner(
       tabelle(['Rohstoff', 'pro Minute'], erg.rohstoffe.map((m) => [itemName(m.item), fmt(m.rate)])),
       el('h3', {}, 'Maschinen und Strom'),
       tabelle(
-        ['Maschine', 'Anzahl', 'Exakt', 'Strom (MW)'],
+        ['Maschine', 'Anzahl', 'Exakt', 'Strom (MW)', 'Power-Shards'],
         [
-          ...erg.maschinen.map((m) => [maschinenName(m.maschine), String(m.anzahl), fmt(m.anzahlExakt), fmt(m.stromMW)]),
-          ['Gesamt', String(erg.maschinen.reduce((s, m) => s + m.anzahl, 0)), '', fmt(erg.gesamtstromMW)],
+          ...erg.maschinen.map((m) => [maschinenName(m.maschine), String(m.anzahl), fmt(m.anzahlExakt), fmt(m.stromMW), String(m.shards)]),
+          ['Gesamt', String(erg.maschinen.reduce((s, m) => s + m.anzahl, 0)), '', fmt(erg.gesamtstromMW), String(erg.shards)],
         ],
       ),
       el('h3', {}, 'Nebenprodukte pro Minute (nicht verrechnet)'),
@@ -206,12 +351,14 @@ export function baueRechner(
   zeige();
 
   return {
-    lese: () => ({ zielItem: ziel, rate, rezeptAuswahl: { ...auswahl }, einkauf: { ...einkauf } }),
+    lese: () => ({ zielItem: ziel, rate, rezeptAuswahl: { ...auswahl }, einkauf: { ...einkauf }, takt: { ...takt }, gleichmaessig }),
     setze(daten) {
       ziel = daten.zielItem;
       rate = daten.rate;
       auswahl = { ...daten.rezeptAuswahl };
       einkauf = { ...daten.einkauf };
+      takt = { ...daten.takt };
+      gleichmaessig = daten.gleichmaessig === true;
       suche = '';
       sucheFeld.value = '';
       rateFeld.value = String(rate);
