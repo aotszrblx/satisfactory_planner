@@ -178,6 +178,8 @@ export function erstellePlanSpeicher(optionen: Optionen = {}) {
       rate: daten.rate,
       rezeptAuswahl: { ...daten.rezeptAuswahl },
       einkauf: { ...daten.einkauf },
+      takt: { ...daten.takt },
+      gleichmaessig: daten.gleichmaessig === true,
     };
   }
 

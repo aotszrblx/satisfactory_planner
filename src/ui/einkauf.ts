@@ -91,7 +91,7 @@ export function baueEinkaufsliste(opt: EinkaufOptionen): HTMLElement {
   bereich.append(el('p', {}, balken, ' ', balkenText, ' ', alleZuruecksetzen));
   if (!hatBaukosten()) {
     bereich.append(
-      el('p', { class: 'hinweis' }, 'In den Daten sind keine Baukosten enthalten. Die Liste zeigt deshalb nur die Maschinen, kein Baumaterial.'),
+      el('p', { class: 'hinweis' }, 'In den Daten sind keine Baukosten enthalten. Die Liste zeigt deshalb nur die Maschinen (und Power-Shards für übertaktete Maschinen), kein weiteres Baumaterial.'),
     );
   }
   for (const [titel, liste] of gruppen) {

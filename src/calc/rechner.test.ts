@@ -63,8 +63,8 @@ describe('Eisenplatte: 60/min', () => {
   it('3 Constructor + 3 Smelter, alle voll ausgelastet', () => {
     // Platte: 2 je 6 s = 20/min je Constructor -> 3; Barren: 90/min, 30/min je Smelter -> 3
     expect(erg.maschinen).toEqual([
-      { maschine: 'constructor', anzahl: 3, anzahlExakt: 3, stromMW: 12 },
-      { maschine: 'smelter', anzahl: 3, anzahlExakt: 3, stromMW: 12 },
+      { maschine: 'constructor', anzahl: 3, anzahlExakt: 3, stromMW: 12, shards: 0 },
+      { maschine: 'smelter', anzahl: 3, anzahlExakt: 3, stromMW: 12, shards: 0 },
     ]);
     expect(erg.gesamtstromMW).toBeCloseTo(24, 9);
     expect(erg.nebenprodukte).toEqual([]);

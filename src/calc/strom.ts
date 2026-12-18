@@ -6,13 +6,14 @@
 //
 // Verteilung bei einer gebrochenen Maschinenanzahl n: floor(n) Maschinen laufen mit
 // 100 %, die letzte mit dem Rest als Takt (n = 2,5 -> zwei mit 100 %, eine mit 50 %).
+// Mit eigenem Takt je Item (Übertaktung) siehe takt.ts, das nutzt dieselbe Formel.
 
 export const TAKT_EXPONENT = 1.321928;
 
 const EPS = 1e-9;
 
 /** Rundet Rechenrauschen weg: 2,9999999999 gilt als 3. */
-function glatt(n: number): number {
+export function glatt(n: number): number {
   const r = Math.round(n);
   return Math.abs(n - r) < EPS ? r : n;
 }

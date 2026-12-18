@@ -33,6 +33,9 @@ export function hatBaukosten(baukosten: Baukosten = baukostenAusDaten()): boolea
   return Object.keys(baukosten).length > 0;
 }
 
+/** Item-ID der Power-Shards in den Spieldaten */
+export const SHARD_ITEM = 'power-shard';
+
 const KATEGORIE_REIHE: Record<Kategorie, number> = { maschinen: 0, materialien: 1 };
 
 /**
@@ -40,7 +43,7 @@ const KATEGORIE_REIHE: Record<Kategorie, number> = { maschinen: 0, materialien: 
  * aller Maschinen, gleiche Items zusammengefasst. Sortiert nach Kategorie, dann Name.
  */
 export function berechneEinkauf(
-  ergebnis: Pick<Ergebnis, 'maschinen'>,
+  ergebnis: Pick<Ergebnis, 'maschinen'> & Partial<Pick<Ergebnis, 'shards'>>,
   baukosten: Baukosten = baukostenAusDaten(),
 ): Eintrag[] {
   const liste: Eintrag[] = [];
@@ -58,6 +61,10 @@ export function berechneEinkauf(
     for (const z of (Object.hasOwn(baukosten, m.maschine) ? baukosten[m.maschine] : [])) {
       material.set(z.item, (material.get(z.item) ?? 0) + z.menge * m.anzahl);
     }
+  }
+  // Power-Shards für übertaktete Maschinen (siehe takt.ts)
+  if ((ergebnis.shards ?? 0) > 0) {
+    material.set(SHARD_ITEM, (material.get(SHARD_ITEM) ?? 0) + ergebnis.shards!);
   }
   for (const [item, menge] of material) {
     liste.push({

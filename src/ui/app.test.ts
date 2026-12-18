@@ -282,7 +282,7 @@ describe('Einkaufsliste', () => {
     start();
     aendereZaehler('Smelter', '2');
     await klick('Export');
-    expect(JSON.parse(downloads[0].inhalt)).toMatchObject({ schemaVersion: 2, daten: { einkauf: { 'maschine:smelter': 2 } } });
+    expect(JSON.parse(downloads[0].inhalt)).toMatchObject({ schemaVersion: 3, daten: { einkauf: { 'maschine:smelter': 2 } } });
   });
 
   it('Import einer alten Datei (Version 1) lädt mit leerem Stand', async () => {
@@ -298,6 +298,111 @@ describe('Einkaufsliste', () => {
     await vi.waitFor(() => expect(planNamen()).toContain('Alt'));
     expect(zaehler('Smelter').max).toBe('6');
     expect(fortschrittText()).toBe('0 von 12 (0 %)');
+  });
+});
+
+describe('Takt', () => {
+  const taktZeile = (item: string) =>
+    [...wurzel.querySelectorAll<HTMLTableRowElement>('.takt tbody tr')].find((z) => z.cells[0].textContent === item)!;
+  const taktFeld = (item: string) => taktZeile(item).querySelector<HTMLInputElement>('input[type=number]')!;
+  const schieber = (item: string) => taktZeile(item).querySelector<HTMLInputElement>('input[type=range]')!;
+  const setzeTakt = (item: string, wert: string) => {
+    const f = taktFeld(item);
+    f.value = wert;
+    f.dispatchEvent(new Event('input'));
+  };
+  const summenZeile = (name: string) =>
+    [...wurzel.querySelectorAll<HTMLTableRowElement>('table tr')].find((z) => z.cells[0]?.textContent === name)!;
+
+  it('zeigt je Item eine Zeile mit 100 % und ohne Warnung', () => {
+    start();
+    expect([...wurzel.querySelectorAll('.takt tbody tr')].map((z) => (z as HTMLTableRowElement).cells[0].textContent)).toEqual(['Iron Plate', 'Iron Ingot']);
+    expect(taktFeld('Iron Plate').value).toBe('100');
+    expect(schieber('Iron Plate').value).toBe('100');
+    expect(taktZeile('Iron Plate').cells[7].textContent).toBe('');
+  });
+
+  it('Übertakten zeigt Warnung mit Shard-Zahl, Strom und Shards in den Summen', () => {
+    start();
+    setzeTakt('Iron Plate', '150');
+    // 60/min bei 30/min je Constructor -> 2 Maschinen mit je 1 Shard
+    expect(taktZeile('Iron Plate').cells[7].textContent).toBe('Übertaktet: 1 Power-Shard(s) je Maschine, zusammen 2.');
+    expect(taktZeile('Iron Plate').cells[2].textContent).toBe('2 → 2');
+    expect(summenZeile('Gesamt').cells[4].textContent).toBe('2');
+    expect(summenZeile('Constructor').cells[3].textContent).toBe('13,67'); // 2 × 4 MW × 1,7091
+  });
+
+  it('Eingabefeld bleibt beim Tippen dasselbe Element (Fokus bleibt)', () => {
+    start();
+    const vorher = taktFeld('Iron Plate');
+    setzeTakt('Iron Plate', '120');
+    setzeTakt('Iron Plate', '125');
+    expect(taktFeld('Iron Plate')).toBe(vorher);
+  });
+
+  it('Schieber und Feld sind verbunden', () => {
+    start();
+    const s = schieber('Iron Plate');
+    s.value = '200';
+    s.dispatchEvent(new Event('input'));
+    expect(taktFeld('Iron Plate').value).toBe('200');
+    expect(taktZeile('Iron Plate').cells[7].textContent).toMatch(/2 Power-Shard/);
+  });
+
+  it('ungültige Werte werden nicht übernommen und erklärt', () => {
+    start();
+    setzeTakt('Iron Plate', '300');
+    expect(taktFeld('Iron Plate').getAttribute('aria-invalid')).toBe('true');
+    expect(taktZeile('Iron Plate').cells[7].textContent).toMatch(/zwischen 1 und 250/);
+    expect(summenZeile('Gesamt').cells[4].textContent).toBe('0');
+    taktFeld('Iron Plate').dispatchEvent(new Event('change')); // Verlassen des Felds stellt den alten Wert her
+    expect(taktFeld('Iron Plate').value).toBe('100');
+    expect(taktFeld('Iron Plate').hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('„Volle Maschinen“ setzt den kleinsten Takt für die aufgerundete Anzahl', () => {
+    start();
+    setzeRate('50'); // 2,5 Constructor -> 3 Maschinen
+    expect(taktZeile('Iron Plate').cells[2].textContent).toMatch(/2,5 → 3 \(letzte bei 50 %\)/);
+    taktZeile('Iron Plate').querySelector('button')!.click();
+    expect(taktFeld('Iron Plate').value).toBe('83,3333'.replace(',', '.'));
+    expect(taktZeile('Iron Plate').cells[2].textContent).toBe('3 → 3');
+  });
+
+  it('gleichmäßig verteilen: alle Maschinen laufen gleich', () => {
+    start();
+    setzeRate('50');
+    const box = wurzel.querySelector<HTMLInputElement>('#gleichmaessig')!;
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+    expect(taktZeile('Iron Plate').cells[2].textContent).toBe('2,5 → 3');
+  });
+
+  it('Takt wird im Plan gespeichert, überlebt den Neustart und steckt im Export', async () => {
+    start();
+    setzeTakt('Iron Plate', '150');
+    await vi.advanceTimersByTimeAsync(600);
+    expect(store.plaene()[0].daten.takt).toEqual({ 'iron-plate': 150 });
+    await klick('Export');
+    expect(JSON.parse(downloads[0].inhalt).daten.takt).toEqual({ 'iron-plate': 150 });
+    start();
+    expect(taktFeld('Iron Plate').value).toBe('150');
+  });
+
+  it('Power-Shards erscheinen in der Einkaufsliste', () => {
+    start();
+    setzeTakt('Iron Plate', '200');
+    const namen = [...wurzel.querySelectorAll<HTMLTableRowElement>('.einkaufstabelle tr')].map((z) => z.cells[1].textContent);
+    expect(namen).toEqual(['Constructor', 'Smelter', 'Power Shard']);
+  });
+
+  it('Zielwechsel setzt den Takt zurück', () => {
+    start();
+    setzeTakt('Iron Plate', '150');
+    const liste = wurzel.querySelector<HTMLSelectElement>('#zielitem')!;
+    liste.value = 'iron-rod';
+    liste.dispatchEvent(new Event('change'));
+    expect(taktFeld('Iron Rod').value).toBe('100');
   });
 });
 

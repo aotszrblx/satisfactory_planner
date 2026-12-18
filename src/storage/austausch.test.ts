@@ -4,8 +4,8 @@ import { SpeicherFehler } from './fehler';
 import { MAX_GROESSE, type Plan } from './plan';
 
 const plan: Plan = {
-  schemaVersion: 2, id: 'a1', name: 'Mein Plan: Ärger & Eisen', erstellt: 1, geändert: 2,
-  daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast', plastic: 'plastic-recycled' }, einkauf: { 'maschine:smelter': 2 } },
+  schemaVersion: 3, id: 'a1', name: 'Mein Plan: Ärger & Eisen', erstellt: 1, geändert: 2,
+  daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast', plastic: 'plastic-recycled' }, einkauf: { 'maschine:smelter': 2 }, takt: { computer: 150 }, gleichmaessig: true },
 };
 
 /** base64url ohne Node-Typen */
@@ -84,7 +84,7 @@ describe('Export und Import (Datei)', () => {
     const e = liesEntwurfAusText(
       JSON.stringify({ schemaVersion: 1, name: 'x', id: 'fremd', geändert: 5, boese: '<script>', daten: { zielItem: 'a', rate: 1, rezeptAuswahl: {}, x: 1 } }),
     );
-    expect(e).toEqual({ name: 'x', daten: { zielItem: 'a', rate: 1, rezeptAuswahl: {}, einkauf: {} } });
+    expect(e).toEqual({ name: 'x', daten: { zielItem: 'a', rate: 1, rezeptAuswahl: {}, einkauf: {}, takt: {}, gleichmaessig: false } });
   });
 });
 
@@ -94,11 +94,11 @@ describe('Alte Dateien und Links (Version 1)', () => {
     daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast' } },
   };
 
-  it('alte Importdatei lädt und bekommt einen leeren Einkaufsstand', () => {
+  it('alte Importdatei lädt und bekommt leeren Einkaufsstand und Takt 100 %', () => {
     const e = liesEntwurfAusText(JSON.stringify(v1, null, 2));
     expect(e).toEqual({
       name: 'Alter Export',
-      daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast' }, einkauf: {} },
+      daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast' }, einkauf: {}, takt: {}, gleichmaessig: false },
     });
   });
 
@@ -116,8 +116,31 @@ describe('Alte Dateien und Links (Version 1)', () => {
     expect((await entwurfAusHash(await planZuHash(mitStand))).daten.einkauf).toEqual(stand);
   });
 
+  it('Takt und Verteilung reisen mit Datei und Link', async () => {
+    expect(liesEntwurfAusText(exportiere(plan).inhalt).daten).toMatchObject({ takt: { computer: 150 }, gleichmaessig: true });
+    expect((await entwurfAusHash(await planZuHash(plan))).daten).toMatchObject({ takt: { computer: 150 }, gleichmaessig: true });
+  });
+
+  it('alte Datei der Version 2 (mit Einkauf, ohne Takt) lädt', () => {
+    const v2 = { schemaVersion: 2, name: 'V2', daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: {}, einkauf: { 'maschine:assembler': 2 } } };
+    expect(liesEntwurfAusText(JSON.stringify(v2)).daten).toEqual({
+      zielItem: 'computer', rate: 5, rezeptAuswahl: {}, einkauf: { 'maschine:assembler': 2 }, takt: {}, gleichmaessig: false,
+    });
+  });
+
+  it('ungültiger Takt in einer Datei wird abgelehnt', () => {
+    for (const takt of [{ a: 0 }, { a: 0.5 }, { a: 251 }, { a: 'x' }, { a: null }, { a: NaN }, [], 'x']) {
+      const doc = { schemaVersion: 3, name: 'x', daten: { zielItem: 'a', rate: 1, takt } };
+      expect(() => liesEntwurfAusText(JSON.stringify(doc)), JSON.stringify(takt)).toThrow(SpeicherFehler);
+    }
+    const ok = { schemaVersion: 3, name: 'x', daten: { zielItem: 'a', rate: 1, takt: { a: 1, b: 250, c: 100, d: 66.6667 }, gleichmaessig: true } };
+    expect(liesEntwurfAusText(JSON.stringify(ok)).daten.takt).toEqual({ a: 1, b: 250, d: 66.6667 }); // 100 entfällt
+    const falsch = { schemaVersion: 3, name: 'x', daten: { zielItem: 'a', rate: 1, gleichmaessig: 'ja' } };
+    expect(() => liesEntwurfAusText(JSON.stringify(falsch))).toThrow(SpeicherFehler);
+  });
+
   it('kaputter Einkaufsstand in einer Datei wird abgelehnt', () => {
-    const kaputt = { ...v1, schemaVersion: 2, daten: { ...v1.daten, einkauf: { a: -4 } } };
+    const kaputt = { ...v1, schemaVersion: 3, daten: { ...v1.daten, einkauf: { a: -4 } } };
     expect(() => liesEntwurfAusText(JSON.stringify(kaputt))).toThrow(SpeicherFehler);
   });
 });

@@ -47,6 +47,8 @@ export interface Maschine {
   erzeugungMW: number;
   /** true, wenn der Verbrauch je Rezept schwankt (siehe Rezept.verbrauchMW) */
   stromVariabel: boolean;
+  /** false, wenn die Maschine keinen einstellbaren Takt hat. Fehlt das Feld, gilt true (siehe calc/takt.ts). */
+  uebertaktbar?: boolean;
   /**
    * Baukosten je Maschine. Fehlt in den aktuellen Daten (src/data/maschinen.json),
    * die Einkaufsliste zeigt dann nur die Maschinen.
