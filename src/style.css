@@ -5,7 +5,76 @@ body {
   line-height: 1.4;
 }
 
-.itemliste {
-  columns: 14rem;
-  padding-left: 1.2rem;
+.rechner {
+  display: grid;
+  grid-template-columns: minmax(14rem, 20rem) 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 50rem) {
+  .rechner {
+    grid-template-columns: 1fr;
+  }
+}
+
+.eingabe label {
+  display: block;
+  margin-top: 0.6rem;
+  font-weight: 600;
+}
+
+.eingabe input,
+.eingabe select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.eingabe button {
+  margin-top: 0.8rem;
+}
+
+.fehler {
+  color: #b00020;
+  font-weight: 600;
+}
+
+fieldset {
+  margin: 0.5rem 0;
+}
+
+fieldset label {
+  display: block;
+}
+
+.gesperrt {
+  color: #777;
+}
+
+details > details,
+details > .blatt,
+details > .rezept {
+  margin-left: 1.2rem;
+}
+
+.rezept {
+  color: #555;
+  font-size: 0.9rem;
+}
+
+table {
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+
+th,
+td {
+  border: 1px solid #ccc;
+  padding: 0.2rem 0.6rem;
+  text-align: left;
+}
+
+td:not(:first-child),
+th:not(:first-child) {
+  text-align: right;
 }
