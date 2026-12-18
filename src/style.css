@@ -1,0 +1,11 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 1rem;
+  line-height: 1.4;
+}
+
+.itemliste {
+  columns: 14rem;
+  padding-left: 1.2rem;
+}

@@ -1,0 +1,13 @@
+{
+ "spielversion": "1.2",
+ "quelle": "FactorioLab, public/data/sfy/data.json (MIT-Lizenz)",
+ "quelleRepo": "https://github.com/factoriolab/factoriolab",
+ "quellCommit": "56c8475341e6b0d5cf60af71a476f1e172160730",
+ "abgeglichenMit": "Spiel 1.2.4.1 (Build 513885), laut Pull Request #2008 im Quell-Repo",
+ "anzahl": {
+  "items": 179,
+  "rezepte": 296,
+  "alternativrezepte": 127,
+  "maschinen": 19
+ }
+}

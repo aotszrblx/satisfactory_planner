@@ -1,0 +1,154 @@
+[
+ {
+  "id": "water-extractor",
+  "name": "Water Extractor",
+  "geschwindigkeit": 2,
+  "verbrauchMW": 20,
+  "erzeugungMW": 0,
+  "stromVariabel": false
+ },
+ {
+  "id": "oil-extractor",
+  "name": "Oil Extractor",
+  "geschwindigkeit": 2,
+  "verbrauchMW": 40,
+  "erzeugungMW": 0,
+  "stromVariabel": false
+ },
+ {
+  "id": "resource-well-extractor",
+  "name": "Resource Well Extractor",
+  "geschwindigkeit": 1,
+  "verbrauchMW": 0,
+  "erzeugungMW": 0,
+  "stromVariabel": false
+ },
+ {
+  "id": "constructor",
+  "name": "Constructor",
+  "geschwindigkeit": 1,
+  "verbrauchMW": 4,
+  "erzeugungMW": 0,
+  "stromVariabel": false
+ },
+ {
+  "id": "assembler",
+  "name": "Assembler",
+  "geschwindigkeit": 1,
+  "verbrauchMW": 15,
+  "erzeugungMW": 0,
+  "stromVariabel": false
+ },
+ {
+  "id": "manufacturer",
+  "name": "Manufacturer",
+  "geschwindigkeit": 1,
+  "verbrauchMW": 55,
+  "erzeugungMW": 0,
+  "stromVariabel": false
+ },
+ {
+  "id": "packager",
+  "name": "Packager",
+  "geschwindigkeit": 1,
+  "verbrauchMW": 10,
+  "erzeugungMW": 0,
+  "stromVariabel": false
+ },
+ {
+  "id": "refinery",
+  "name": "Refinery",
+  "geschwindigkeit": 1,
+  "verbrauchMW": 30,
+  "erzeugungMW": 0,
+  "stromVariabel": false
+ },
+ {
+  "id": "blender",
+  "name": "Blender",
+  "geschwindigkeit": 1,
+  "verbrauchMW": 75,
+  "erzeugungMW": 0,
+  "stromVariabel": false
+ },
+ {
+  "id": "particle-accelerator",
+  "name": "Particle Accelerator",
+  "geschwindigkeit": 1,
+  "verbrauchMW": 0,
+  "erzeugungMW": 0,
+  "stromVariabel": true
+ },
+ {
+  "id": "miner-mk1",
+  "name": "Miner Mk.1",
+  "geschwindigkeit": 1,
+  "verbrauchMW": 5,
+  "erzeugungMW": 0,
+  "stromVariabel": false
+ },
+ {
+  "id": "miner-mk2",
+  "name": "Miner Mk.2",
+  "geschwindigkeit": 2,
+  "verbrauchMW": 15,
+  "erzeugungMW": 0,
+  "stromVariabel": false
+ },
+ {
+  "id": "miner-mk3",
+  "name": "Miner Mk.3",
+  "geschwindigkeit": 4,
+  "verbrauchMW": 45,
+  "erzeugungMW": 0,
+  "stromVariabel": false
+ },
+ {
+  "id": "smelter",
+  "name": "Smelter",
+  "geschwindigkeit": 1,
+  "verbrauchMW": 4,
+  "erzeugungMW": 0,
+  "stromVariabel": false
+ },
+ {
+  "id": "foundry",
+  "name": "Foundry",
+  "geschwindigkeit": 1,
+  "verbrauchMW": 16,
+  "erzeugungMW": 0,
+  "stromVariabel": false
+ },
+ {
+  "id": "nuclear-power-plant",
+  "name": "Nuclear Power Plant",
+  "geschwindigkeit": 1,
+  "verbrauchMW": 0,
+  "erzeugungMW": 2500,
+  "stromVariabel": false
+ },
+ {
+  "id": "converter",
+  "name": "Converter",
+  "geschwindigkeit": 1,
+  "verbrauchMW": 250,
+  "erzeugungMW": 0,
+  "stromVariabel": true
+ },
+ {
+  "id": "quantum-encoder",
+  "name": "Quantum Encoder",
+  "geschwindigkeit": 1,
+  "verbrauchMW": 1000,
+  "erzeugungMW": 0,
+  "stromVariabel": true
+ },
+ {
+  "id": "space-elevator",
+  "name": "Space Elevator",
+  "geschwindigkeit": 1,
+  "verbrauchMW": 0,
+  "erzeugungMW": 0,
+  "stromVariabel": false
+ }
+]
