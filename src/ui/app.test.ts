@@ -282,7 +282,7 @@ describe('Einkaufsliste', () => {
     start();
     aendereZaehler('Smelter', '2');
     await klick('Export');
-    expect(JSON.parse(downloads[0].inhalt)).toMatchObject({ schemaVersion: 4, daten: { einkauf: { 'maschine:smelter': 2 } } });
+    expect(JSON.parse(downloads[0].inhalt)).toMatchObject({ schemaVersion: 5, daten: { einkauf: { 'maschine:smelter': 2 } } });
   });
 
   it('Import einer alten Datei (Version 1) lädt mit leerem Stand', async () => {
@@ -552,7 +552,7 @@ describe('Fabriken', () => {
   it('ein nicht berechenbarer Plan wird gemeldet und lässt die anderen stehen', async () => {
     start();
     store.setItem('satplaner:plan:kaputtitem', JSON.stringify({
-      schemaVersion: 4, id: 'kaputtitem', name: 'Unbekannt', erstellt: 1, geändert: 2,
+      schemaVersion: 5, id: 'kaputtitem', name: 'Unbekannt', erstellt: 1, geändert: 2,
       daten: { zielItem: 'gibt-es-nicht', rate: 1, rezeptAuswahl: {} },
     }));
     await zurAnsicht('reiter-fabriken');

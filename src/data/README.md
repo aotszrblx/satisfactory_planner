@@ -48,3 +48,14 @@ node scripts/daten-bauen.mjs <pfad>/data.json <pfad>/defaults.json <quell-commit
 ```
 
 Danach `meta.json`-Angaben und diese Datei (Commit, Datum) prüfen, `npm test` ausführen.
+
+## Maschinenmaße (`masse.json`)
+
+Grundfläche je Maschinentyp in Metern (`breite` = x, `tiefe` = y bei Drehung 0). Die Schlüssel sind die Maschinen-IDs aus `maschinen.json`.
+
+- Quelle: Satisfactory-Wiki (satisfactory.wiki.gg), jeweils die Infobox der Maschinenseite, Felder `size_width` (Breite) und `size_length` (Tiefe). Gelesen am 2026-12-18, Spielstand 1.2. Die Höhe wird nicht gebraucht.
+- Maße mit Nachkommastelle (Water Extractor: 19,5 m) bleiben so stehen. Der Layout-Planer rundet auf ganze Meter auf.
+- Der Resource Well Extractor hat nur 4 × 4 m (Satellit). Der große Resource Well Pressurizer (20 × 20 m, 150 MW) ist in den Maschinendaten nicht enthalten und fehlt deshalb auch hier.
+- Alle drei Miner-Stufen sind gleich groß (6 × 14 m).
+- Ein Maschinentyp ohne Eintrag bekommt im Planer das Standardmaß 10 × 10 m mit Hinweis.
+- Die Maße sind von Hand aus dem Wiki übernommen und nicht gegen die Spieldateien geprüft.

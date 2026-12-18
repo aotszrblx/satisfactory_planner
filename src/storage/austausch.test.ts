@@ -4,8 +4,8 @@ import { SpeicherFehler } from './fehler';
 import { MAX_GROESSE, type Plan } from './plan';
 
 const plan: Plan = {
-  schemaVersion: 4, id: 'a1', name: 'Mein Plan: Ärger & Eisen', erstellt: 1, geändert: 2,
-  daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast', plastic: 'plastic-recycled' }, einkauf: { 'maschine:smelter': 2 }, takt: { computer: 150 }, gleichmaessig: true, extern: ['iron-ingot'] },
+  schemaVersion: 5, id: 'a1', name: 'Mein Plan: Ärger & Eisen', erstellt: 1, geändert: 2,
+  daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast', plastic: 'plastic-recycled' }, einkauf: { 'maschine:smelter': 2 }, takt: { computer: 150 }, gleichmaessig: true, extern: ['iron-ingot'], layout: { platzierungen: [{ id: 'computer#0', maschine: 'manufacturer', x: 0, y: 2, drehung: 90 }], bandTier: 3, manuell: true } },
 };
 
 /** base64url ohne Node-Typen */
@@ -84,7 +84,7 @@ describe('Export und Import (Datei)', () => {
     const e = liesEntwurfAusText(
       JSON.stringify({ schemaVersion: 1, name: 'x', id: 'fremd', geändert: 5, boese: '<script>', daten: { zielItem: 'a', rate: 1, rezeptAuswahl: {}, x: 1 } }),
     );
-    expect(e).toEqual({ name: 'x', daten: { zielItem: 'a', rate: 1, rezeptAuswahl: {}, einkauf: {}, takt: {}, gleichmaessig: false, extern: [] } });
+    expect(e).toEqual({ name: 'x', daten: { zielItem: 'a', rate: 1, rezeptAuswahl: {}, einkauf: {}, takt: {}, gleichmaessig: false, extern: [], layout: { platzierungen: [], bandTier: 1, manuell: false } } });
   });
 });
 
@@ -98,7 +98,7 @@ describe('Alte Dateien und Links (Version 1)', () => {
     const e = liesEntwurfAusText(JSON.stringify(v1, null, 2));
     expect(e).toEqual({
       name: 'Alter Export',
-      daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast' }, einkauf: {}, takt: {}, gleichmaessig: false, extern: [] },
+      daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast' }, einkauf: {}, takt: {}, gleichmaessig: false, extern: [], layout: { platzierungen: [], bandTier: 1, manuell: false } },
     });
   });
 
@@ -124,7 +124,7 @@ describe('Alte Dateien und Links (Version 1)', () => {
   it('alte Datei der Version 2 (mit Einkauf, ohne Takt) lädt', () => {
     const v2 = { schemaVersion: 2, name: 'V2', daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: {}, einkauf: { 'maschine:assembler': 2 } } };
     expect(liesEntwurfAusText(JSON.stringify(v2)).daten).toEqual({
-      zielItem: 'computer', rate: 5, rezeptAuswahl: {}, einkauf: { 'maschine:assembler': 2 }, takt: {}, gleichmaessig: false, extern: [],
+      zielItem: 'computer', rate: 5, rezeptAuswahl: {}, einkauf: { 'maschine:assembler': 2 }, takt: {}, gleichmaessig: false, extern: [], layout: { platzierungen: [], bandTier: 1, manuell: false },
     });
   });
 

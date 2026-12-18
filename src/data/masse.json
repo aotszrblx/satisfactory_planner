@@ -1,0 +1,21 @@
+{
+ "constructor": { "breite": 8, "tiefe": 10 },
+ "assembler": { "breite": 9, "tiefe": 16 },
+ "manufacturer": { "breite": 18, "tiefe": 20 },
+ "smelter": { "breite": 5, "tiefe": 10 },
+ "foundry": { "breite": 10, "tiefe": 10 },
+ "refinery": { "breite": 10, "tiefe": 22 },
+ "packager": { "breite": 8, "tiefe": 8 },
+ "blender": { "breite": 18, "tiefe": 16 },
+ "particle-accelerator": { "breite": 24, "tiefe": 38 },
+ "converter": { "breite": 16, "tiefe": 16 },
+ "quantum-encoder": { "breite": 22, "tiefe": 50 },
+ "miner-mk1": { "breite": 6, "tiefe": 14 },
+ "miner-mk2": { "breite": 6, "tiefe": 14 },
+ "miner-mk3": { "breite": 6, "tiefe": 14 },
+ "water-extractor": { "breite": 20, "tiefe": 19.5 },
+ "oil-extractor": { "breite": 8, "tiefe": 14 },
+ "resource-well-extractor": { "breite": 4, "tiefe": 4 },
+ "nuclear-power-plant": { "breite": 36, "tiefe": 43 },
+ "space-elevator": { "breite": 48, "tiefe": 54 }
+}

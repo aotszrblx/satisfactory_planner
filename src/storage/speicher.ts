@@ -181,6 +181,9 @@ export function erstellePlanSpeicher(optionen: Optionen = {}) {
       takt: { ...daten.takt },
       gleichmaessig: daten.gleichmaessig === true,
       extern: [...(daten.extern ?? [])],
+      layout: daten.layout
+        ? { ...daten.layout, platzierungen: daten.layout.platzierungen.map((p) => ({ ...p })) }
+        : { platzierungen: [], bandTier: 1, manuell: false },
     };
   }
 

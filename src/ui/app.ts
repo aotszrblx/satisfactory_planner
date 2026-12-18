@@ -13,6 +13,7 @@ import { type Entwurf, MAX_GROESSE, type Plan, neueStandardDaten } from '../stor
 import { type KeyValueStore, type PlanSpeicher, erstellePlanSpeicher } from '../storage/speicher';
 import { erstelleFabrikAuswahl, type FabrikAuswahl } from '../storage/fabriken';
 import { baueFabriken } from './fabriken';
+import { baueLayout } from './layout';
 import { el } from './dom';
 import { baueRechner } from './rechner';
 
@@ -98,9 +99,12 @@ export function starteApp(wurzel: HTMLElement, optionen: AppOptionen = {}): void
   const fabrikWurzel = el('section', { class: 'fabriken' });
   fabrikWurzel.hidden = true;
   const reiterRechner = el('button', { type: 'button', id: 'reiter-rechner' }, 'Rechner');
+  const layoutWurzel = el('section', { class: 'layoutansicht' });
+  layoutWurzel.hidden = true;
+  const reiterLayout = el('button', { type: 'button', id: 'reiter-layout' }, 'Layout');
   const reiterFabriken = el('button', { type: 'button', id: 'reiter-fabriken' }, 'Fabriken');
-  const reiter = el('nav', { class: 'reiter', ariaLabel: 'Ansicht' }, reiterRechner, reiterFabriken);
-  wurzel.append(meldung, reiter, planleiste, linkFeld, vorschau, rechnerWurzel, fabrikWurzel);
+  const reiter = el('nav', { class: 'reiter', ariaLabel: 'Ansicht' }, reiterRechner, reiterLayout, reiterFabriken);
+  wurzel.append(meldung, reiter, planleiste, linkFeld, vorschau, rechnerWurzel, layoutWurzel, fabrikWurzel);
 
   const rechner = baueRechner(rechnerWurzel, () => geaendert(), dialoge.bestaetige);
 
@@ -125,6 +129,12 @@ export function starteApp(wurzel: HTMLElement, optionen: AppOptionen = {}): void
     fabrikAuswahl = null;
   }
   const fabrikenAnsicht = baueFabriken(fabrikWurzel, { speicher, auswahl: fabrikAuswahl });
+
+  const layoutAnsicht = baueLayout(layoutWurzel, {
+    lese: () => rechner.lese(),
+    speichere: (l) => rechner.setzeLayout(l),
+    bestaetige: dialoge.bestaetige,
+  });
 
   let aktuell: Plan | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -334,19 +344,24 @@ export function starteApp(wurzel: HTMLElement, optionen: AppOptionen = {}): void
   }
 
   // ----- Ansichten -----
-  function zeigeAnsicht(fabriken: boolean): void {
+  type Ansicht = 'rechner' | 'layout' | 'fabriken';
+  function zeigeAnsicht(ansicht: Ansicht): void {
     // Vor dem Wechsel offene Änderungen schreiben, die Übersicht liest aus dem Speicher
-    if (fabriken) sichere();
-    planleiste.hidden = fabriken || !speicher;
-    rechnerWurzel.hidden = fabriken;
-    fabrikWurzel.hidden = !fabriken;
-    reiterRechner.setAttribute('aria-pressed', String(!fabriken));
-    reiterFabriken.setAttribute('aria-pressed', String(fabriken));
-    if (fabriken) fabrikenAnsicht.zeige();
+    if (ansicht === 'fabriken') sichere();
+    planleiste.hidden = ansicht === 'fabriken' || !speicher;
+    rechnerWurzel.hidden = ansicht !== 'rechner';
+    layoutWurzel.hidden = ansicht !== 'layout';
+    fabrikWurzel.hidden = ansicht !== 'fabriken';
+    reiterRechner.setAttribute('aria-pressed', String(ansicht === 'rechner'));
+    reiterLayout.setAttribute('aria-pressed', String(ansicht === 'layout'));
+    reiterFabriken.setAttribute('aria-pressed', String(ansicht === 'fabriken'));
+    if (ansicht === 'layout') layoutAnsicht.zeige();
+    if (ansicht === 'fabriken') fabrikenAnsicht.zeige();
   }
-  reiterRechner.addEventListener('click', () => zeigeAnsicht(false));
-  reiterFabriken.addEventListener('click', () => zeigeAnsicht(true));
-  zeigeAnsicht(false);
+  reiterRechner.addEventListener('click', () => zeigeAnsicht('rechner'));
+  reiterLayout.addEventListener('click', () => zeigeAnsicht('layout'));
+  reiterFabriken.addEventListener('click', () => zeigeAnsicht('fabriken'));
+  zeigeAnsicht('rechner');
 
   // ----- Verdrahtung -----
   planAuswahl.addEventListener('change', () => {

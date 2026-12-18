@@ -4,6 +4,7 @@ import { RechenFehler } from '../calc/fehler';
 import type { Ergebnis, Knoten, Position } from '../calc/typen';
 import { item as itemNachId, items, maschine as maschineNachId, rezept as rezeptNachId } from '../lib/daten';
 import type { Rezept } from '../lib/typen';
+import { type Layout, leeresLayout } from '../layout/typen';
 import type { PlanDaten } from '../storage/plan';
 import { el, fmt } from './dom';
 import { baueEinkaufsliste } from './einkauf';
@@ -26,6 +27,8 @@ export interface RechnerSteuerung {
   lese(): PlanDaten;
   /** Setzt die Eingaben von außen (z. B. beim Planwechsel). Löst `beiAenderung` nicht aus. */
   setze(daten: PlanDaten): void;
+  /** Übernimmt ein geändertes Layout (aus der Layout-Ansicht) und meldet die Änderung (Autospeichern). */
+  setzeLayout(layout: Layout): void;
 }
 
 /** `beiAenderung` wird aufgerufen, wenn der Nutzer etwas ändert. */
@@ -42,6 +45,7 @@ export function baueRechner(
   let takt: Record<string, number> = {};
   let gleichmaessig = false;
   let extern: string[] = [];
+  let layout: Layout = leeresLayout();
 
   // ----- Eingabe (wird nur einmal gebaut, damit Fokus beim Tippen bleibt) -----
   const sucheFeld = el('input', { type: 'search', placeholder: 'Item suchen …', id: 'suche' });
@@ -72,6 +76,7 @@ export function baueRechner(
     einkauf = {};
     takt = {};
     extern = [];
+    layout = { ...leeresLayout(), bandTier: layout.bandTier };
     geaendert();
   });
   rateFeld.addEventListener('input', () => {
@@ -367,7 +372,7 @@ export function baueRechner(
   zeige();
 
   return {
-    lese: () => ({ zielItem: ziel, rate, rezeptAuswahl: { ...auswahl }, einkauf: { ...einkauf }, takt: { ...takt }, gleichmaessig, extern: [...extern] }),
+    lese: () => ({ zielItem: ziel, rate, rezeptAuswahl: { ...auswahl }, einkauf: { ...einkauf }, takt: { ...takt }, gleichmaessig, extern: [...extern], layout: { ...layout, platzierungen: layout.platzierungen.map((p) => ({ ...p })) } }),
     setze(daten) {
       ziel = daten.zielItem;
       rate = daten.rate;
@@ -376,11 +381,16 @@ export function baueRechner(
       takt = { ...daten.takt };
       gleichmaessig = daten.gleichmaessig === true;
       extern = [...(daten.extern ?? [])];
+      layout = daten.layout ? { ...daten.layout, platzierungen: daten.layout.platzierungen.map((p) => ({ ...p })) } : leeresLayout();
       suche = '';
       sucheFeld.value = '';
       rateFeld.value = String(rate);
       fuelleItemListe();
       zeige();
+    },
+    setzeLayout(neu) {
+      layout = { ...neu, platzierungen: neu.platzierungen.map((p) => ({ ...p })) };
+      beiAenderung();
     },
   };
 }

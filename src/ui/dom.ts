@@ -21,3 +21,17 @@ const zahl = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
 export function fmt(n: number): string {
   return zahl.format(Math.round(n * 1e6) / 1e6);
 }
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** SVG-Element mit Attributen (alles als Text gesetzt) und Kindern. */
+export function sv<K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  attribute: Record<string, string | number> = {},
+  ...kinder: (string | Node)[]
+): SVGElementTagNameMap[K] {
+  const e = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attribute)) e.setAttribute(k, String(v));
+  e.append(...kinder);
+  return e;
+}
