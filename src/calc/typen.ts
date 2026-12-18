@@ -17,6 +17,11 @@ export interface Eingabe {
   takt?: Record<string, number>;
   /** true: alle Maschinen eines Items bekommen denselben Takt, statt ganze Maschinen plus eine Restmaschine */
   gleichmaessig?: boolean;
+  /**
+   * Items, die von außen bezogen werden (z. B. aus einer anderen Fabrik): Sie werden im Baum zu
+   * Blättern, ihr Bedarf steht in `externBezug`. Das Zielitem selbst und Rohstoffe sind davon unberührt.
+   */
+  extern?: string[];
 }
 
 /** Ein Knoten im Ergebnisbaum: ein Item in einem Zweig. Werte gelten nur für diesen Zweig. */
@@ -26,8 +31,10 @@ export interface Knoten {
   rezept: string | null;
   /** Benötigte Rate in diesem Zweig */
   rate: number;
-  /** true bei Blättern: wird nicht hergestellt, sondern gebraucht (Rohstoff) */
+  /** true bei Blättern: wird nicht hergestellt, sondern gebraucht (Rohstoff oder extern) */
   blatt: boolean;
+  /** true bei Blättern, die nur wegen der Option `extern` Blätter sind */
+  extern: boolean;
   maschine: string | null;
   maschinenExakt: number;
   maschinenAufgerundet: number;
@@ -82,7 +89,10 @@ export interface Ergebnis {
   baum: Knoten;
   /** Alle hergestellten Items, Zielitem zuerst, sonst in Abhängigkeitsreihenfolge */
   positionen: Position[];
+  /** Bedarf an Rohstoffen und Items ohne Rezept */
   rohstoffe: Menge[];
+  /** Bedarf an extern bezogenen Items (siehe Eingabe.extern) */
+  externBezug: Menge[];
   maschinen: MaschinenSumme[];
   gesamtstromMW: number;
   /** Power-Shards insgesamt */

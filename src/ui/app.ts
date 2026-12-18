@@ -11,6 +11,8 @@ import {
 import { SpeicherFehler } from '../storage/fehler';
 import { type Entwurf, MAX_GROESSE, type Plan, neueStandardDaten } from '../storage/plan';
 import { type KeyValueStore, type PlanSpeicher, erstellePlanSpeicher } from '../storage/speicher';
+import { erstelleFabrikAuswahl, type FabrikAuswahl } from '../storage/fabriken';
+import { baueFabriken } from './fabriken';
 import { el } from './dom';
 import { baueRechner } from './rechner';
 
@@ -93,7 +95,12 @@ export function starteApp(wurzel: HTMLElement, optionen: AppOptionen = {}): void
   );
 
   const rechnerWurzel = el('main', { class: 'rechner' });
-  wurzel.append(meldung, planleiste, linkFeld, vorschau, rechnerWurzel);
+  const fabrikWurzel = el('section', { class: 'fabriken' });
+  fabrikWurzel.hidden = true;
+  const reiterRechner = el('button', { type: 'button', id: 'reiter-rechner' }, 'Rechner');
+  const reiterFabriken = el('button', { type: 'button', id: 'reiter-fabriken' }, 'Fabriken');
+  const reiter = el('nav', { class: 'reiter', ariaLabel: 'Ansicht' }, reiterRechner, reiterFabriken);
+  wurzel.append(meldung, reiter, planleiste, linkFeld, vorschau, rechnerWurzel, fabrikWurzel);
 
   const rechner = baueRechner(rechnerWurzel, () => geaendert(), dialoge.bestaetige);
 
@@ -110,6 +117,14 @@ export function starteApp(wurzel: HTMLElement, optionen: AppOptionen = {}): void
     zeigeMeldung(fehlerText(e), true);
     planleiste.hidden = true;
   }
+
+  let fabrikAuswahl: FabrikAuswahl | null = null;
+  try {
+    fabrikAuswahl = speicher ? erstelleFabrikAuswahl(optionen.store ?? undefined) : null;
+  } catch {
+    fabrikAuswahl = null;
+  }
+  const fabrikenAnsicht = baueFabriken(fabrikWurzel, { speicher, auswahl: fabrikAuswahl });
 
   let aktuell: Plan | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -317,6 +332,21 @@ export function starteApp(wurzel: HTMLElement, optionen: AppOptionen = {}): void
       zeigeMeldung(`Der Link konnte nicht geöffnet werden. ${fehlerText(e)}`, true);
     }
   }
+
+  // ----- Ansichten -----
+  function zeigeAnsicht(fabriken: boolean): void {
+    // Vor dem Wechsel offene Änderungen schreiben, die Übersicht liest aus dem Speicher
+    if (fabriken) sichere();
+    planleiste.hidden = fabriken || !speicher;
+    rechnerWurzel.hidden = fabriken;
+    fabrikWurzel.hidden = !fabriken;
+    reiterRechner.setAttribute('aria-pressed', String(!fabriken));
+    reiterFabriken.setAttribute('aria-pressed', String(fabriken));
+    if (fabriken) fabrikenAnsicht.zeige();
+  }
+  reiterRechner.addEventListener('click', () => zeigeAnsicht(false));
+  reiterFabriken.addEventListener('click', () => zeigeAnsicht(true));
+  zeigeAnsicht(false);
 
   // ----- Verdrahtung -----
   planAuswahl.addEventListener('change', () => {
