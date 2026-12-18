@@ -1,0 +1,243 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { planZuHash } from '../storage/austausch';
+import type { KeyValueStore } from '../storage/speicher';
+import { type Dialoge, starteApp } from './app';
+
+class MemStore implements KeyValueStore {
+  daten = new Map<string, string>();
+  get length() {
+    return this.daten.size;
+  }
+  key(i: number) {
+    return [...this.daten.keys()][i] ?? null;
+  }
+  getItem(k: string) {
+    return this.daten.get(k) ?? null;
+  }
+  setItem(k: string, v: string) {
+    this.daten.set(k, v);
+  }
+  removeItem(k: string) {
+    this.daten.delete(k);
+  }
+  plaene() {
+    return [...this.daten].filter(([k]) => k.startsWith('satplaner:plan:')).map(([, v]) => JSON.parse(v));
+  }
+}
+
+let wurzel: HTMLElement;
+let store: MemStore;
+let antworten: { frage: (string | null)[]; ja: boolean };
+let downloads: { name: string; inhalt: string }[];
+
+const dialoge: Dialoge = {
+  frage: () => antworten.frage.shift() ?? null,
+  bestaetige: () => antworten.ja,
+};
+
+function start(s: KeyValueStore = store) {
+  document.body.innerHTML = '';
+  wurzel = document.createElement('div');
+  document.body.append(wurzel);
+  starteApp(wurzel, { store: s, dialoge, download: (name, inhalt) => downloads.push({ name, inhalt }) });
+}
+
+const knopf = (text: string) => [...wurzel.querySelectorAll('button')].find((b) => b.textContent === text)!;
+const klick = async (text: string) => {
+  knopf(text).click();
+  await vi.advanceTimersByTimeAsync(0);
+};
+const auswahl = () => wurzel.querySelector<HTMLSelectElement>('#plan')!;
+const planNamen = () => [...auswahl().options].map((o) => o.textContent);
+const setzeRate = (wert: string) => {
+  const r = wurzel.querySelector<HTMLInputElement>('#rate')!;
+  r.value = wert;
+  r.dispatchEvent(new Event('input'));
+};
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  store = new MemStore();
+  antworten = { frage: [], ja: true };
+  downloads = [];
+  history.replaceState(null, '', '/');
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('Planverwaltung', () => {
+  it('legt beim ersten Start „Plan 1“ an', () => {
+    start();
+    expect(planNamen()).toEqual(['Plan 1']);
+    expect(store.plaene()).toHaveLength(1);
+  });
+
+  it('speichert Änderungen automatisch nach ca. 500 ms, nicht früher', async () => {
+    start();
+    setzeRate('45');
+    expect(store.plaene()[0].daten.rate).toBe(60);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(store.plaene()[0].daten.rate).toBe(60);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(store.plaene()[0].daten.rate).toBe(45);
+    expect(wurzel.querySelector('.speicherstatus')!.textContent).toBe('Gespeichert');
+  });
+
+  it('merkt sich den Plan über einen Neustart', async () => {
+    start();
+    setzeRate('45');
+    await vi.advanceTimersByTimeAsync(600);
+    start();
+    expect(wurzel.querySelector<HTMLInputElement>('#rate')!.value).toBe('45');
+  });
+
+  it('ungültige Rate wird nicht gespeichert', async () => {
+    start();
+    setzeRate('');
+    await vi.advanceTimersByTimeAsync(600);
+    expect(store.plaene()[0].daten.rate).toBe(60);
+    expect(wurzel.querySelector('.speicherstatus')!.textContent).toMatch(/ungültige Rate/);
+  });
+
+  it('Neu, Umbenennen, Duplizieren, Löschen', async () => {
+    start();
+    antworten.frage = ['Eisen'];
+    await klick('Neu');
+    expect(planNamen()).toEqual(['Eisen', 'Plan 1']);
+    antworten.frage = ['Eisen pur'];
+    await klick('Umbenennen');
+    expect(planNamen()).toEqual(['Eisen pur', 'Plan 1']);
+    await klick('Duplizieren');
+    expect(planNamen()).toEqual(['Eisen pur', 'Eisen pur (Kopie)', 'Plan 1']);
+    antworten.ja = false;
+    await klick('Löschen');
+    expect(store.plaene()).toHaveLength(3); // Rückfrage verneint
+    antworten.ja = true;
+    await klick('Löschen');
+    expect(planNamen()).toEqual(['Eisen pur', 'Plan 1']);
+  });
+
+  it('Abbruch im Namensdialog ändert nichts', async () => {
+    start();
+    antworten.frage = [null];
+    await klick('Neu');
+    expect(planNamen()).toEqual(['Plan 1']);
+  });
+
+  it('der letzte Plan lässt sich löschen, es entsteht ein neuer leerer', async () => {
+    start();
+    await klick('Löschen');
+    expect(planNamen()).toEqual(['Plan 1']);
+    expect(store.plaene()).toHaveLength(1);
+  });
+
+  it('Wechsel zwischen Plänen lädt deren Daten und sichert den alten zuerst', async () => {
+    start();
+    antworten.frage = ['Zweiter'];
+    await klick('Neu');
+    setzeRate('7');
+    auswahl().selectedIndex = 0; // „Plan 1“ (alphabetisch vor „Zweiter“)
+    auswahl().dispatchEvent(new Event('change'));
+    expect(wurzel.querySelector<HTMLInputElement>('#rate')!.value).toBe('60');
+    expect(store.plaene().find((p) => p.name === 'Zweiter').daten.rate).toBe(7);
+  });
+
+  it('Namen mit HTML werden als Text angezeigt', async () => {
+    start();
+    antworten.frage = ['<img src=x onerror=alert(1)>'];
+    await klick('Neu');
+    expect(wurzel.querySelector('img')).toBeNull();
+    expect(planNamen()).toContain('<img src=x onerror=alert(1)>');
+  });
+});
+
+describe('Kaputte Daten und fehlender Speicher', () => {
+  it('kaputte Pläne werden übersprungen, gemeldet und nicht gelöscht', () => {
+    store.setItem('satplaner:plan:kaputt', '{kaputt');
+    store.setItem('satplaner:plan:neu', JSON.stringify({ schemaVersion: 9 }));
+    start();
+    expect(planNamen()).toEqual(['Plan 1']);
+    const text = wurzel.querySelector('.meldung')!.textContent!;
+    expect(text).toMatch(/2 gespeicherte/);
+    expect(text).toMatch(/neueren Version/);
+    expect(store.getItem('satplaner:plan:kaputt')).toBe('{kaputt');
+    expect(store.getItem('satplaner:plan:neu')).toContain('9');
+  });
+
+  it('Speicher gesperrt: klare Meldung, der Rechner läuft trotzdem', () => {
+    const gesperrt: KeyValueStore = {
+      length: 0,
+      key: () => null,
+      getItem: () => {
+        throw new Error('gesperrt');
+      },
+      setItem: () => {
+        throw new Error('gesperrt');
+      },
+      removeItem: () => {},
+    };
+    start(gesperrt);
+    expect(wurzel.querySelector('.meldung')!.textContent).toMatch(/nicht (verfügbar|beschrieben)|lässt sich nicht/);
+    expect(wurzel.querySelector('.rechner details')).not.toBeNull();
+  });
+
+  it('Speicher voll beim Autospeichern: Meldung, App läuft weiter', async () => {
+    start();
+    store.setItem = () => {
+      const e = new Error('voll');
+      e.name = 'QuotaExceededError';
+      throw e;
+    };
+    setzeRate('5');
+    await vi.advanceTimersByTimeAsync(600);
+    expect(wurzel.querySelector('.meldung')!.textContent).toMatch(/voll/);
+    expect(wurzel.querySelector('.speicherstatus')!.textContent).toBe('Nicht gespeichert');
+  });
+});
+
+describe('Export', () => {
+  it('lädt den aktuellen Plan inklusive offener Änderungen herunter', async () => {
+    start();
+    setzeRate('12');
+    await klick('Export');
+    expect(downloads).toHaveLength(1);
+    expect(downloads[0].name).toBe('Plan-1.plan.json');
+    expect(JSON.parse(downloads[0].inhalt).daten.rate).toBe(12);
+  });
+});
+
+describe('Link', () => {
+  it('zeigt eine Vorschau und speichert erst auf Knopfdruck', async () => {
+    vi.useRealTimers(); // CompressionStream braucht echte Zeit
+    start();
+    const hash = await planZuHash({
+      name: 'Geteilt',
+      daten: { zielItem: 'computer', rate: 3, rezeptAuswahl: { screw: 'screw-cast' } },
+    });
+    location.hash = '#' + hash;
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await vi.waitFor(() => expect(wurzel.querySelector('.vorschau')!.hasAttribute('hidden')).toBe(false));
+    const v = wurzel.querySelector('.vorschau')!.textContent!;
+    expect(v).toContain('Geteilt');
+    expect(v).toContain('Computer');
+    expect(planNamen()).toEqual(['Plan 1']); // noch nichts gespeichert
+    expect(store.plaene()).toHaveLength(1);
+    knopf('Als neuen Plan speichern').click();
+    expect(planNamen()).toEqual(['Geteilt', 'Plan 1']);
+    expect(wurzel.querySelector<HTMLInputElement>('#rate')!.value).toBe('3');
+    expect(location.hash).toBe('');
+    expect(wurzel.querySelector('.vorschau')!.hasAttribute('hidden')).toBe(true);
+  });
+
+  it('beschädigter Link zeigt eine Meldung und speichert nichts', async () => {
+    vi.useRealTimers();
+    start();
+    location.hash = '#plan=zKAPUTT';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await vi.waitFor(() => expect(wurzel.querySelector('.meldung')!.textContent).toMatch(/Link konnte nicht/));
+    expect(store.plaene()).toHaveLength(1);
+  });
+});

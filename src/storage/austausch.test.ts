@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vitest';
+import { entwurfAusHash, exportiere, istPlanHash, liesEntwurfAusText, planZuHash } from './austausch';
+import { SpeicherFehler } from './fehler';
+import { MAX_GROESSE, type Plan } from './plan';
+
+const plan: Plan = {
+  schemaVersion: 1, id: 'a1', name: 'Mein Plan: Ärger & Eisen', erstellt: 1, geändert: 2,
+  daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast', plastic: 'plastic-recycled' } },
+};
+
+/** base64url ohne Node-Typen */
+const b64u = (daten: string | ArrayBuffer): string => {
+  const b = typeof daten === 'string' ? new TextEncoder().encode(daten) : new Uint8Array(daten);
+  let s = '';
+  b.forEach((x) => (s += String.fromCharCode(x)));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+
+const art = async (f: () => unknown) => {
+  try {
+    await f();
+  } catch (e) {
+    return e instanceof SpeicherFehler ? e.art : 'anderer Fehler: ' + String(e);
+  }
+  return 'kein Fehler';
+};
+
+describe('Export und Import (Datei)', () => {
+  it('Roundtrip: exportierte Datei lässt sich wieder lesen', () => {
+    const { dateiname, inhalt } = exportiere(plan);
+    expect(dateiname).toMatch(/^[A-Za-z0-9_.-]+\.plan\.json$/);
+    expect(liesEntwurfAusText(inhalt)).toEqual({ name: plan.name, daten: plan.daten });
+  });
+
+  it('Dateiname ist auch bei seltsamem Namen harmlos', () => {
+    const n = exportiere({ ...plan, name: '../../etc/passwd<>:"|?*' }).dateiname;
+    expect(n).not.toMatch(/[\\/<>:"|?*]/);
+    expect(exportiere({ ...plan, name: '日本語' }).dateiname).toBe('plan.plan.json');
+  });
+
+  it('kaputtes JSON', () => {
+    expect(() => liesEntwurfAusText('{nicht json')).toThrow(/gültige JSON/);
+    expect(() => liesEntwurfAusText('')).toThrow(SpeicherFehler);
+  });
+
+  it('falscher Aufbau', () => {
+    for (const x of ['[]', 'null', '42', '"text"', '{}', '{"schemaVersion":1}', '{"schemaVersion":1,"name":"x"}']) {
+      expect(() => liesEntwurfAusText(x), x).toThrow(SpeicherFehler);
+    }
+  });
+
+  it('falsche Typen in den Daten', () => {
+    const mit = (daten: unknown) => JSON.stringify({ schemaVersion: 1, name: 'x', daten });
+    for (const daten of [
+      { zielItem: 1, rate: 1 },
+      { zielItem: 'a', rate: '1' },
+      { zielItem: 'a', rate: null },
+      { zielItem: 'a', rate: 1e12 },
+      { zielItem: 'a', rate: 1, rezeptAuswahl: [] },
+      { zielItem: 'a', rate: 1, rezeptAuswahl: { a: { b: 1 } } },
+      { zielItem: 'a'.repeat(101), rate: 1 },
+    ]) {
+      expect(() => liesEntwurfAusText(mit(daten)), JSON.stringify(daten)).toThrow(SpeicherFehler);
+    }
+  });
+
+  it('übergroße Datei wird abgelehnt, bevor sie gelesen wird', async () => {
+    const gross = JSON.stringify({ schemaVersion: 1, name: 'x', daten: { zielItem: 'a', rate: 1 }, fuell: 'x'.repeat(MAX_GROESSE) });
+    expect(await art(() => liesEntwurfAusText(gross))).toBe('zu-gross');
+  });
+
+  it('Datei mit zu viel Rezeptauswahl wird abgelehnt', () => {
+    const auswahl = Object.fromEntries(Array.from({ length: 501 }, (_, i) => [`i${i}`, 'r']));
+    expect(() =>
+      liesEntwurfAusText(JSON.stringify({ schemaVersion: 1, name: 'x', daten: { zielItem: 'a', rate: 1, rezeptAuswahl: auswahl } })),
+    ).toThrow(/zu groß/);
+  });
+
+  it('neuere Version wird mit klarer Meldung abgelehnt', async () => {
+    expect(await art(() => liesEntwurfAusText('{"schemaVersion":7,"name":"x","daten":{}}'))).toBe('neuer');
+  });
+
+  it('fremde Felder werden nicht übernommen', () => {
+    const e = liesEntwurfAusText(
+      JSON.stringify({ schemaVersion: 1, name: 'x', id: 'fremd', geändert: 5, boese: '<script>', daten: { zielItem: 'a', rate: 1, rezeptAuswahl: {}, x: 1 } }),
+    );
+    expect(e).toEqual({ name: 'x', daten: { zielItem: 'a', rate: 1, rezeptAuswahl: {} } });
+  });
+});
+
+describe('Link', () => {
+  it('Roundtrip mit Sonderzeichen im Namen', async () => {
+    const hash = await planZuHash(plan);
+    expect(istPlanHash(hash)).toBe(true);
+    expect(istPlanHash('#' + hash)).toBe(true);
+    expect(hash).toMatch(/^plan=[zr][A-Za-z0-9_-]+$/); // base64url: kein +, / oder =
+    expect(await entwurfAusHash('#' + hash)).toEqual({ name: plan.name, daten: plan.daten });
+  });
+
+  it('Link ist kürzer als der unkomprimierte Plan', async () => {
+    const gross = { ...plan, daten: { ...plan.daten, rezeptAuswahl: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`item-${i}`, `rezept-${i}`])) } };
+    const hash = await planZuHash(gross);
+    expect(hash.length).toBeLessThan(JSON.stringify(gross).length);
+    expect(await entwurfAusHash(hash)).toEqual({ name: gross.name, daten: gross.daten });
+  });
+
+  it('unkomprimierte Ersatzform "r" wird gelesen', async () => {
+    const nutzlast = JSON.stringify({ schemaVersion: 1, name: 'R', daten: { zielItem: 'a', rate: 2, rezeptAuswahl: {} } });
+    const b64 = b64u(nutzlast);
+    expect((await entwurfAusHash(`plan=r${b64}`)).name).toBe('R');
+  });
+
+  it('kaputte Links', async () => {
+    for (const h of ['plan=', 'plan=zAAAA', 'plan=z***', 'plan=q123', 'plan=r!!', 'plan=rAAAA', 'anderes=1']) {
+      expect(await art(() => entwurfAusHash(h)), h).toBe('ungueltig');
+    }
+  });
+
+  it('Link mit gültigem Inhalt, aber falschem Aufbau wird wie Import geprüft', async () => {
+    const b64 = b64u(JSON.stringify({ schemaVersion: 1, name: 'x', daten: { zielItem: 1, rate: 1 } }));
+    expect(await art(() => entwurfAusHash(`plan=r${b64}`))).toBe('ungueltig');
+  });
+
+  it('Entpack-Bombe wird gestoppt', async () => {
+    const bombe = await new Response(
+      new Blob([new Uint8Array(5_000_000)]).stream().pipeThrough(new CompressionStream('deflate-raw')),
+    ).arrayBuffer();
+    expect(bombe.byteLength).toBeLessThan(20_000);
+    expect(await art(() => entwurfAusHash(`plan=z${b64u(bombe)}`))).toBe('zu-gross');
+  });
+
+  it('zu langer Link', async () => {
+    expect(await art(() => entwurfAusHash('plan=r' + 'A'.repeat(MAX_GROESSE + 1)))).toBe('zu-gross');
+  });
+});

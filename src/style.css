@@ -78,3 +78,41 @@ td:not(:first-child),
 th:not(:first-child) {
   text-align: right;
 }
+
+.planleiste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0.5rem 0 1rem;
+}
+
+.planleiste select {
+  min-width: 10rem;
+  max-width: 100%;
+}
+
+.speicherstatus {
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.meldung:empty {
+  display: none;
+}
+
+.linkfeld {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 1rem;
+}
+
+.vorschau {
+  border: 2px solid #888;
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.vorschau button {
+  margin-right: 0.5rem;
+}
