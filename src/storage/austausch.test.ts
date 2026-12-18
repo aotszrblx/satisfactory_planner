@@ -4,8 +4,8 @@ import { SpeicherFehler } from './fehler';
 import { MAX_GROESSE, type Plan } from './plan';
 
 const plan: Plan = {
-  schemaVersion: 1, id: 'a1', name: 'Mein Plan: Ärger & Eisen', erstellt: 1, geändert: 2,
-  daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast', plastic: 'plastic-recycled' } },
+  schemaVersion: 2, id: 'a1', name: 'Mein Plan: Ärger & Eisen', erstellt: 1, geändert: 2,
+  daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast', plastic: 'plastic-recycled' }, einkauf: { 'maschine:smelter': 2 } },
 };
 
 /** base64url ohne Node-Typen */
@@ -84,7 +84,41 @@ describe('Export und Import (Datei)', () => {
     const e = liesEntwurfAusText(
       JSON.stringify({ schemaVersion: 1, name: 'x', id: 'fremd', geändert: 5, boese: '<script>', daten: { zielItem: 'a', rate: 1, rezeptAuswahl: {}, x: 1 } }),
     );
-    expect(e).toEqual({ name: 'x', daten: { zielItem: 'a', rate: 1, rezeptAuswahl: {} } });
+    expect(e).toEqual({ name: 'x', daten: { zielItem: 'a', rate: 1, rezeptAuswahl: {}, einkauf: {} } });
+  });
+});
+
+describe('Alte Dateien und Links (Version 1)', () => {
+  const v1 = {
+    schemaVersion: 1, id: 'alt', name: 'Alter Export', erstellt: 1, geändert: 2,
+    daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast' } },
+  };
+
+  it('alte Importdatei lädt und bekommt einen leeren Einkaufsstand', () => {
+    const e = liesEntwurfAusText(JSON.stringify(v1, null, 2));
+    expect(e).toEqual({
+      name: 'Alter Export',
+      daten: { zielItem: 'computer', rate: 5, rezeptAuswahl: { screw: 'screw-cast' }, einkauf: {} },
+    });
+  });
+
+  it('alter Link (Version 1, unkomprimiert) lädt', async () => {
+    const nutzlast = JSON.stringify({ schemaVersion: 1, name: v1.name, daten: v1.daten });
+    const e = await entwurfAusHash(`plan=r${b64u(nutzlast)}`);
+    expect(e.daten.einkauf).toEqual({});
+    expect(e.daten.zielItem).toBe('computer');
+  });
+
+  it('der Stand der Einkaufsliste reist mit Datei und Link', async () => {
+    const stand = { 'maschine:smelter': 2 };
+    const mitStand = { ...plan, daten: { ...plan.daten, einkauf: stand } };
+    expect(liesEntwurfAusText(exportiere(mitStand).inhalt).daten.einkauf).toEqual(stand);
+    expect((await entwurfAusHash(await planZuHash(mitStand))).daten.einkauf).toEqual(stand);
+  });
+
+  it('kaputter Einkaufsstand in einer Datei wird abgelehnt', () => {
+    const kaputt = { ...v1, schemaVersion: 2, daten: { ...v1.daten, einkauf: { a: -4 } } };
+    expect(() => liesEntwurfAusText(JSON.stringify(kaputt))).toThrow(SpeicherFehler);
   });
 });
 

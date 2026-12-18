@@ -95,7 +95,7 @@ export function starteApp(wurzel: HTMLElement, optionen: AppOptionen = {}): void
   const rechnerWurzel = el('main', { class: 'rechner' });
   wurzel.append(meldung, planleiste, linkFeld, vorschau, rechnerWurzel);
 
-  const rechner = baueRechner(rechnerWurzel, () => geaendert());
+  const rechner = baueRechner(rechnerWurzel, () => geaendert(), dialoge.bestaetige);
 
   function zeigeMeldung(text: string, fehler = false): void {
     meldung.textContent = text;
