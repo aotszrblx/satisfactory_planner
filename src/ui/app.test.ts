@@ -700,4 +700,67 @@ describe('Top-Bar und ...-Menü', () => {
     punkte[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
     expect(document.activeElement).toBe(punkte[0]);
   });
+
+  describe('Tastatur im ...-Menü', () => {
+    const taste = (ziel: Element, key: string) => {
+      const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      ziel.dispatchEvent(e);
+      return e;
+    };
+    const punkte = () => [...menue().querySelectorAll<HTMLButtonElement>('button[role=menuitem]')];
+
+    it('Öffnen setzt den Fokus auf den ersten Punkt', () => {
+      start();
+      menuKnopf().click();
+      expect(document.activeElement).toBe(punkte()[0]);
+    });
+
+    it('Home und End springen auf ersten und letzten Punkt', () => {
+      start();
+      menuKnopf().click();
+      const p = punkte();
+      const end = taste(p[0], 'End');
+      expect(end.defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(p[p.length - 1]);
+      p[2].focus();
+      const home = taste(p[2], 'Home');
+      expect(home.defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(p[0]);
+    });
+
+    it('zyklisch: ArrowUp vom ersten springt auf den letzten, ArrowDown vom letzten auf den ersten', () => {
+      start();
+      menuKnopf().click();
+      const p = punkte();
+      taste(p[0], 'ArrowUp');
+      expect(document.activeElement).toBe(p[p.length - 1]);
+      taste(p[p.length - 1], 'ArrowDown');
+      expect(document.activeElement).toBe(p[0]);
+    });
+
+    it('Escape schließt, gibt den Fokus an den Knopf und setzt aria-expanded=false', () => {
+      start();
+      menuKnopf().click();
+      taste(document.activeElement!, 'Escape');
+      expect(menue().hidden).toBe(true);
+      expect(menuKnopf().getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(menuKnopf());
+    });
+
+    it('Klick auf einen Punkt führt die Aktion aus (Tastatur-Enter löst im Browser genau diesen Klick aus)', async () => {
+      start();
+      menuKnopf().click();
+      punkte().find((b) => b.textContent === 'Duplizieren')!.focus();
+      await klick('Duplizieren');
+      expect(planNamen()).toHaveLength(2);
+      expect(menue().hidden).toBe(true);
+    });
+
+    it('Tab schließt das Menü', () => {
+      start();
+      menuKnopf().click();
+      taste(punkte()[0], 'Tab');
+      expect(menue().hidden).toBe(true);
+    });
+  });
 });

@@ -134,6 +134,12 @@ export function starteApp(wurzel: HTMLElement, optionen: AppOptionen = {}): void
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       punkte[(i - 1 + punkte.length) % punkte.length].focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      punkte[0].focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      punkte[punkte.length - 1].focus();
     } else if (e.key === 'Tab') {
       schliesseMenue();
     }
