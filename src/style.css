@@ -731,6 +731,50 @@ th:not(:first-child) {
   font-size: 0.9rem;
 }
 
+.layoutlegende {
+  margin: var(--a2) 0;
+  color: var(--text-leise);
+  font-size: 0.9rem;
+}
+
+.layoutlegende[hidden] {
+  display: none;
+}
+
+.layoutlegende summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.layoutlegende summary:focus-visible {
+  outline: 3px solid var(--fokus);
+}
+
+.legendeliste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--a2) var(--a3);
+  margin: var(--a2) 0 0;
+  padding: var(--a2) var(--a3);
+  list-style: none;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-klein);
+}
+
+.legendeliste li {
+  display: flex;
+  align-items: center;
+  gap: var(--a2);
+}
+
+.legende-zeichen {
+  flex: none;
+}
+
+.legende-zeichen .band polyline {
+  stroke-width: 3;
+}
+
 .layoutinfo {
   font-weight: 600;
 }
