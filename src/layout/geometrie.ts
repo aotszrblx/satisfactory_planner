@@ -89,3 +89,8 @@ export function flaeche(platzierungen: Platzierung[]): Flaeche {
     foundationsY: fy,
   };
 }
+
+/** Rundet auf das nächste Vielfache von 8 m auf (Raster des Auto-Layouts). */
+export function auf8(n: number): number {
+  return Math.ceil(n / FOUNDATION - 1e-9) * FOUNDATION + 0; // + 0 vermeidet -0
+}

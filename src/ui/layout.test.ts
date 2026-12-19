@@ -58,14 +58,14 @@ const box = (id: string) => {
   return { x: Number(r.getAttribute('x')), y: Number(r.getAttribute('y')), b: Number(r.getAttribute('width')), t: Number(r.getAttribute('height')) };
 };
 const zoom = () => Number(/scale\(([\d.]+)\)/.exec(svg().querySelector('g')!.parentElement!.querySelector('g[transform]')!.getAttribute('transform')!)![1]);
-const maus = (ziel: Element, typ: string, x: number, y: number) =>
-  ziel.dispatchEvent(new MouseEvent(typ, { bubbles: true, clientX: x, clientY: y }));
-/** Zieht eine Maschine um (dx, dy) Meter */
-const ziehe = (id: string, dx: number, dy: number) => {
+const maus = (ziel: Element, typ: string, x: number, y: number, shiftKey = false) =>
+  ziel.dispatchEvent(new MouseEvent(typ, { bubbles: true, clientX: x, clientY: y, shiftKey }));
+/** Zieht eine Maschine um (dx, dy) Meter; mit `fein` (Umschalt) auf 1 m genau */
+const ziehe = (id: string, dx: number, dy: number, fein = false) => {
   const z = zoom();
   maus(gruppe(id).querySelector('rect')!, 'pointerdown', 100, 100);
-  maus(svg(), 'pointermove', 100 + dx * z, 100 + dy * z);
-  maus(svg(), 'pointerup', 100 + dx * z, 100 + dy * z);
+  maus(svg(), 'pointermove', 100 + dx * z, 100 + dy * z, fein);
+  maus(svg(), 'pointerup', 100 + dx * z, 100 + dy * z, fein);
 };
 const setze = (id: string, wert: string) => {
   const f = wurzel.querySelector<HTMLInputElement | HTMLSelectElement>(id)!;
@@ -108,8 +108,11 @@ describe('Layout-Ansicht', () => {
   it('zeichnet ein Raster mit feinen und kräftigen Linien', async () => {
     start();
     await oeffne();
-    expect(svg().querySelector('#raster1 path')).not.toBeNull();
-    expect(svg().querySelector('#raster8 path')).not.toBeNull();
+    // 8-m-Linien immer, 1-m-Linien erst bei starkem Zoom
+    expect(svg().querySelector('.raster-stark')).not.toBeNull();
+    expect(svg().querySelector('.raster-fein')).toBeNull();
+    for (let i = 0; i < 12 && !svg().querySelector('.raster-fein'); i++) knopf('+').click();
+    expect(svg().querySelector('.raster-fein')).not.toBeNull();
   });
 
   it('der erste Vorschlag wird gespeichert, ist aber noch nicht „manuell“', async () => {
@@ -121,20 +124,24 @@ describe('Layout-Ansicht', () => {
     expect(l.manuell).toBe(false);
   });
 
-  it('Ziehen rastet auf ganze Meter ein, markiert das Layout als manuell und speichert', async () => {
+  it('Ziehen rastet auf 8 m ein (Umschalt: 1 m), markiert das Layout als manuell und speichert', async () => {
     start();
     await oeffne();
     const id = gruppen()[0].getAttribute('data-id')!;
     const vorher = box(id);
-    ziehe(id, 5, 3);
+    ziehe(id, 11, 16);
     const nachher = box(id);
-    expect(nachher.x - vorher.x).toBe(5);
-    expect(nachher.y - vorher.y).toBe(3);
+    expect(nachher.x - vorher.x).toBe(8); // 11 m -> nächstes 8-m-Raster
+    expect(nachher.y - vorher.y).toBe(16);
+    expect(nachher.x % 8).toBe(0);
+    ziehe(id, 5, 3, true);
+    expect(box(id).x - nachher.x).toBe(5);
+    expect(box(id).y - nachher.y).toBe(3);
     await vi.advanceTimersByTimeAsync(600);
     const l = gespeichert();
     expect(l.manuell).toBe(true);
     const p = l.platzierungen.find((q: { id: string }) => q.id === id);
-    expect(p.x).toBe(nachher.x);
+    expect(p.x).toBe(box(id).x);
     expect(Number.isInteger(p.x) && Number.isInteger(p.y)).toBe(true);
   });
 
@@ -197,11 +204,11 @@ describe('Layout-Ansicht', () => {
     await oeffne();
     const id = gruppen()[0].getAttribute('data-id')!;
     const vorher = box(id);
-    ziehe(id, 7, 0);
+    ziehe(id, 8, 0);
     ja = false;
     knopf('Vorschlag neu berechnen').click();
     expect(fragen).toHaveLength(1);
-    expect(box(id).x).toBe(vorher.x + 7);
+    expect(box(id).x).toBe(vorher.x + 8);
     ja = true;
     knopf('Vorschlag neu berechnen').click();
     expect(fragen).toHaveLength(2);
@@ -222,12 +229,13 @@ describe('Layout-Ansicht', () => {
     await oeffne();
     const id = gruppen()[0].getAttribute('data-id')!;
     const vorher = box(id);
-    ziehe(id, 6, 2);
+    ziehe(id, 8, 16);
+    ziehe(id, 6, 2, true);
     await vi.advanceTimersByTimeAsync(600);
     start();
     await oeffne();
-    expect(box(id).x).toBe(vorher.x + 6);
-    expect(box(id).y).toBe(vorher.y + 2);
+    expect(box(id).x).toBe(vorher.x + 14);
+    expect(box(id).y).toBe(vorher.y + 18);
   });
 
   it('Planänderung: verschobene Maschinen bleiben, neue kommen dazu', async () => {
@@ -236,7 +244,7 @@ describe('Layout-Ansicht', () => {
     const id = gruppen()[0].getAttribute('data-id')!;
     const vorher = box(id);
     const anzahlVorher = gruppen().length;
-    ziehe(id, 0, 100);
+    ziehe(id, 0, 96);
     wurzel.querySelector<HTMLButtonElement>('#reiter-rechner')!.click();
     const r = wurzel.querySelector<HTMLInputElement>('#rate')!;
     r.value = '600';
@@ -244,16 +252,32 @@ describe('Layout-Ansicht', () => {
     await oeffne();
     expect(gruppen().length).toBeGreaterThan(anzahlVorher);
     expect(box(id).x).toBe(vorher.x);
-    expect(box(id).y).toBe(vorher.y + 100);
+    expect(box(id).y).toBe(vorher.y + 96);
     expect(svg().querySelector('.ueberlappt')).toBeNull();
   });
 
-  it('Bandwarnung: Mk.1 reicht für 90/min nicht, Mk.2 schon', async () => {
+  /** Plan mit übertakteten Maschinen: Eisenplatte 100/min bei 250 % Takt, ein Band je Maschine > 60/min. */
+  const ueberlastPlan = () => {
+    setze('#rate', '100');
+    setze('input[aria-label="Takt Iron Ingot in Prozent"]', '250');
+    setze('input[aria-label="Takt Iron Plate in Prozent"]', '250');
+  };
+
+  it('Bandwarnung: Mk.1 reicht nicht, Mk.2 schon; Markierung direkt am Band', async () => {
     start();
+    ueberlastPlan();
     await oeffne();
     const hinweise = () => wurzel.querySelector('.layouthinweise')!.textContent!;
     expect(hinweise()).toMatch(/Bandkapazität überschritten/);
     expect(svg().querySelector('.band.ueberlastet')).not.toBeNull();
+    // "!"-Etikett mit Hintergrund am Band, kein loser Text
+    const etikett = svg().querySelector('.bandetikett.ueberlastet')!;
+    expect(etikett.querySelector('.warnzeichen')!.textContent).toBe('!');
+    expect(etikett.querySelectorAll('rect.etikett-hg').length).toBe(2);
+    // Zeichnung und Warnliste zählen gleich
+    const n = svg().querySelectorAll('.band.ueberlastet').length;
+    expect(wurzel.querySelectorAll('.bandwarnung li')).toHaveLength(n);
+    expect(Number(Number(svg().querySelector('.band.ueberlastet polyline')!.getAttribute('stroke-width')))).toBeGreaterThan(0.5);
     bandWahl('2');
     expect(hinweise()).not.toMatch(/Bandkapazität überschritten/);
     expect(svg().querySelector('.band.ueberlastet')).toBeNull();
@@ -262,11 +286,47 @@ describe('Layout-Ansicht', () => {
     expect(gespeichert().manuell).toBe(false);
   });
 
-  it('Bänder sind mit Item und Rate beschriftet', async () => {
+  it('Bänder tragen die Rate als Etikett, das Item steht im Tooltip', async () => {
     start();
     await oeffne();
-    const texte = [...svg().querySelectorAll('.bandtext')].map((t) => t.textContent!);
-    expect(texte.some((t) => /Iron Ingot 90\/min/.test(t))).toBe(true);
+    const etiketten = [...svg().querySelectorAll('.bandetikett')];
+    expect(etiketten.length).toBeGreaterThan(2);
+    expect(etiketten.some((e) => /^\d+(,\d+)?\/min$/.test(e.querySelector('.bandtext')!.textContent!))).toBe(true);
+    expect(etiketten.some((e) => /Iron Ingot: \d/.test(e.querySelector('title')!.textContent!))).toBe(true);
+    // Zufuhr von außen: Item-Name am Einspeisepunkt
+    expect(svg().textContent).toContain('Iron Ore');
+  });
+
+  it('Maschinen sind nach Typ eingefärbt und tragen Ports', async () => {
+    start();
+    await oeffne();
+    const fuellung = (id: string) => gruppe(id).querySelector('rect')!.getAttribute('fill')!;
+    for (const g of gruppen()) expect(fuellung(g.getAttribute('data-id')!)).toMatch(/^#[0-9a-f]{6}$/);
+    expect(svg().querySelectorAll('.port-ein').length).toBeGreaterThan(0);
+    expect(svg().querySelectorAll('.port-aus')).toHaveLength(gruppen().length);
+  });
+
+  it('alter Plan im Format von main (manuell, 1-m-Positionen) lädt unverändert', async () => {
+    start();
+    await oeffne();
+    await vi.advanceTimersByTimeAsync(600);
+    const roh = [...store.daten].find(([k]) => k.startsWith('satplaner:plan:'))!;
+    const plan = JSON.parse(roh[1]);
+    const alt = {
+      bandTier: 2,
+      manuell: true,
+      platzierungen: plan.daten.layout.platzierungen.map((q: { id: string }, i: number) => ({ ...q, x: 3 + i * 13, y: 5 + i * 7, drehung: i % 2 ? 90 : 0 })),
+    };
+    plan.daten.layout = alt;
+    store.setItem(roh[0], JSON.stringify(plan));
+    start();
+    await oeffne();
+    for (const q of alt.platzierungen) {
+      const b = box(q.id);
+      expect([b.x, b.y]).toEqual([q.x, q.y]);
+    }
+    await vi.advanceTimersByTimeAsync(600);
+    expect(gespeichert()).toEqual(alt);
   });
 
   it('Maximalhöhe bricht Spalten um', async () => {

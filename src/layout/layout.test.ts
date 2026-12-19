@@ -3,7 +3,10 @@ import { maschinen } from '../lib/daten';
 import { berechne } from '../calc/rechner';
 import type { Eingabe } from '../calc/typen';
 import { gleicheAb, gleichePlatzierungen } from './abgleich';
-import { BAND_KAPAZITAET, fluesse, kapazitaet, verbindungen } from './baender';
+import { BAND_KAPAZITAET, bewerte, fluesse, kapazitaet, verbindungen, verteile } from './baender';
+import { maschinenFarbe } from './farben';
+import { maschinenPorts, portsAllerMaschinen } from './ports';
+import { etikettPunkt, route } from './routing';
 import { FOUNDATION, flaeche, rechteck, ueberlappen, ueberlappungen } from './geometrie';
 import { abmessung, masseFuer } from './masse';
 import type { Layout, Platzierung } from './typen';
@@ -109,7 +112,7 @@ describe('Vorschlag', () => {
     expect(x('cable')).toBeLessThan(x('computer'));
   });
 
-  it('Gassen: zwischen den Spalten mindestens 4 m', () => {
+  it('Gassen: zwischen den Spalten mindestens 8 m', () => {
     const erg = berechne({ zielItem: 'computer', rate: 50 });
     const l = schlageVor(erg);
     const stufe = new Map(instanzen(erg).map((i) => [i.id, i.stufe]));
@@ -238,21 +241,31 @@ describe('Förderbänder', () => {
     expect(f).toContainEqual({ von: null, nach: 'iron-ingot', item: 'iron-ore', rate: 90, fluessig: false });
   });
 
+  /** Eisenplatte 100/min, Barren und Platten bei 250 % Takt: je ein Band mit 75/min zwischen Maschinen. */
+  const heiss = () => berechne({ zielItem: 'iron-plate', rate: 100, takt: { 'iron-ingot': 250, 'iron-plate': 250 } });
+
   it('Warnung, wenn die Rate die Kapazität des Bandes übersteigt', () => {
-    const erg = berechne({ zielItem: 'iron-plate', rate: 60 });
+    const erg = heiss();
     const l = schlageVor(erg);
     const mk1 = verbindungen(erg, l, 1);
-    expect(mk1.map((v) => v.ueberlastet)).toEqual([true, true]); // 90 > 60
-    expect(mk1[0]).toMatchObject({ kapazitaet: 60, baenderNoetig: 2, rate: 90 });
-    const mk2 = verbindungen(erg, l, 2);
-    expect(mk2.map((v) => v.ueberlastet)).toEqual([false, false]); // 90 <= 120
-    expect(mk2[0].baenderNoetig).toBe(1);
+    expect(mk1.some((v) => v.ueberlastet)).toBe(true);
+    for (const v of mk1) expect(v.ueberlastet, `${v.item} ${v.rate}`).toBe(v.rate > 60 + 1e-9);
+    const zu = mk1.find((v) => v.ueberlastet)!;
+    expect(zu).toMatchObject({ kapazitaet: 60, baenderNoetig: 2 });
+    expect(verbindungen(erg, l, 2).some((v) => v.ueberlastet)).toBe(false); // 75 <= 120
   });
 
   it('genau die Kapazität ist noch erlaubt', () => {
-    const erg = berechne({ zielItem: 'iron-plate', rate: 40 }); // 60 Barren/min
+    const erg = berechne({ zielItem: 'iron-plate', rate: 40, takt: { 'iron-ingot': 200, 'iron-plate': 200 } }); // 60 Barren/min je Band
     const v = verbindungen(erg, schlageVor(erg), 1);
-    expect(v[0]).toMatchObject({ rate: 60, ueberlastet: false, baenderNoetig: 1 });
+    expect(v.some((x) => Math.abs(x.rate - 60) < 1e-9)).toBe(true);
+    expect(v.every((x) => !x.ueberlastet)).toBe(true);
+  });
+
+  it('Überlast: Zeichnung und Warnliste nutzen dieselbe Bewertung', () => {
+    expect(bewerte(60, false, 1)).toEqual({ kapazitaet: 60, baenderNoetig: 1, ueberlastet: false });
+    expect(bewerte(60.5, false, 1)).toMatchObject({ ueberlastet: true, baenderNoetig: 2 });
+    expect(bewerte(5000, true, 1)).toEqual({ kapazitaet: null, baenderNoetig: null, ueberlastet: false });
   });
 
   it('Flüssigkeiten werden ohne Bandprüfung gezeigt', () => {
@@ -262,9 +275,10 @@ describe('Förderbänder', () => {
     expect(oel).toMatchObject({ fluessig: true, kapazitaet: null, baenderNoetig: null, ueberlastet: false });
   });
 
-  it('Linien sind rechtwinklig und laufen von der liefernden zur abnehmenden Gruppe', () => {
+  it('Linien sind rechtwinklig und laufen von Port zu Port', () => {
     const erg = berechne({ zielItem: 'computer', rate: 5 });
     const l = schlageVor(erg);
+    const ports = portsAllerMaschinen(erg.positionen, l);
     const v = verbindungen(erg, l, 3);
     expect(v.length).toBeGreaterThan(5);
     for (const verb of v) {
@@ -273,12 +287,222 @@ describe('Förderbänder', () => {
         const b = verb.punkte[i];
         expect(a.x === b.x || a.y === b.y, `${verb.item}→${verb.nach}`).toBe(true);
       }
-      const ziel = l.filter((q) => q.id.startsWith(verb.nach + '#')).map(rechteck);
-      expect(verb.punkte[verb.punkte.length - 1].x).toBe(Math.min(...ziel.map((r) => r.x)));
+      const ende = verb.punkte[verb.punkte.length - 1];
+      const ein = ports.get(verb.nachId)!.eingaenge.find((e) => e.item === verb.item)!;
+      expect(ende).toEqual({ x: ein.x, y: ein.y });
+      const start = verb.punkte[0];
+      if (verb.vonId) {
+        const aus = ports.get(verb.vonId)!.ausgang;
+        expect(start).toEqual({ x: aus.x, y: aus.y });
+      } else {
+        expect(start.x).toBeLessThan(Math.min(...l.map((q) => q.x)));
+        expect(verb.einspeisung).toEqual(start);
+      }
     }
-    // Zufuhr von außen beginnt links vom Layout
-    const roh = v.find((x) => x.von === null)!;
-    expect(roh.punkte[0].x).toBeLessThan(0);
+  });
+
+  it('Bänder laufen nicht durch fremde Maschinen', () => {
+    for (const e of [{ zielItem: 'computer', rate: 5 }, { zielItem: 'computer', rate: 20 }, { zielItem: 'supercomputer', rate: 2 }]) {
+      const erg = berechne(e);
+      const l = schlageVor(erg);
+      const rects = l.map((q) => ({ id: q.id, r: rechteck(q) }));
+      for (const verb of verbindungen(erg, l, 1)) {
+        for (let i = 1; i < verb.punkte.length; i++) {
+          const a = verb.punkte[i - 1], b = verb.punkte[i];
+          const seg = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), b: Math.abs(b.x - a.x), t: Math.abs(b.y - a.y) };
+          for (const m of rects) {
+            if (m.id === verb.vonId || m.id === verb.nachId) continue;
+            // Berühren der Kante zählt nicht, Eindringen in die Fläche schon
+            const drin = seg.x < m.r.x + m.r.b && m.r.x < seg.x + seg.b && seg.y < m.r.y + m.r.t && m.r.y < seg.y + seg.t;
+            expect(drin, `${verb.item} ${verb.vonId}→${verb.nachId} durch ${m.id}`).toBe(false);
+          }
+        }
+      }
+    }
+  });
+
+  it('Verbindungen sind deterministisch', () => {
+    const erg = berechne({ zielItem: 'computer', rate: 20 });
+    const l = schlageVor(erg);
+    expect(JSON.stringify(verbindungen(erg, l, 1))).toBe(JSON.stringify(verbindungen(erg, l, 1)));
+  });
+
+  it('Summe der Raten je Fluss entspricht der Flussrate; Maschinen werden gleichmäßig bedient', () => {
+    for (const e of [{ zielItem: 'computer', rate: 20 }, { zielItem: 'iron-plate', rate: 100 }, { zielItem: 'plastic', rate: 60 }]) {
+      const erg = berechne(e);
+      const v = verbindungen(erg, schlageVor(erg), 2);
+      for (const f of fluesse(erg)) {
+        const summe = v.filter((x) => x.von === f.von && x.nach === f.nach && x.item === f.item).reduce((s, x) => s + x.rate, 0);
+        expect(summe, `${f.item} → ${f.nach}`).toBeCloseTo(f.rate, 6);
+      }
+    }
+    // 3 Lieferer auf 2 Abnehmer: jeder Lieferer gibt 1/3, jeder Abnehmer bekommt 1/2
+    const t = verteile(3, 2);
+    for (let i = 0; i < 3; i++) expect(t.filter(([a]) => a === i).reduce((s, x) => s + x[2], 0)).toBeCloseTo(1 / 3);
+    for (let j = 0; j < 2; j++) expect(t.filter(([, b]) => b === j).reduce((s, x) => s + x[2], 0)).toBeCloseTo(1 / 2);
+  });
+
+  it('sehr großer Plan: Rückfall auf Z-Wege, weiterhin rechtwinklig', () => {
+    const erg = berechne({ zielItem: 'computer', rate: 100 });
+    const l = schlageVor(erg);
+    const v = verbindungen(erg, l, 1, { schnell: true });
+    for (const verb of v) for (let i = 1; i < verb.punkte.length; i++) expect(verb.punkte[i - 1].x === verb.punkte[i].x || verb.punkte[i - 1].y === verb.punkte[i].y).toBe(true);
+  });
+});
+
+describe('Ports', () => {
+  const m = p('x#0', 'constructor', 16, 24); // 8 × 10
+  it('Drehung 0: Eingänge links gleichmäßig verteilt, Ausgang mittig rechts, ganze Meter', () => {
+    const q = maschinenPorts(m, ['a', 'b']);
+    expect(q.eingaenge.map((e) => [e.x, e.y])).toEqual([[16, 24 + 3], [16, 24 + 7]]);
+    expect(q.eingaenge.map((e) => e.item)).toEqual(['a', 'b']);
+    expect(q.ausgang).toMatchObject({ x: 24, y: 29, aus: { dx: 1, dy: 0 } });
+    expect(q.eingaenge[0].aus).toEqual({ dx: -1, dy: 0 });
+  });
+
+  it('Drehung 90: Eingänge oben, Ausgang unten (Maschine dann 10 × 8)', () => {
+    const q = maschinenPorts({ ...m, drehung: 90 }, ['a', 'b', 'c']);
+    expect(q.eingaenge.every((e) => e.y === 24)).toBe(true);
+    expect(q.eingaenge.map((e) => e.x)).toEqual([16 + 3, 16 + 5, 16 + 8]);
+    expect(q.ausgang).toMatchObject({ x: 21, y: 32, aus: { dx: 0, dy: 1 } });
+  });
+
+  it('alle Ports liegen auf ganzen Metern auf der Kante der Maschine', () => {
+    for (const d of [0, 90] as const) {
+      for (const maschine of ['constructor', 'assembler', 'manufacturer', 'smelter', 'water-extractor']) {
+        const q = maschinenPorts(p('x#0', maschine, 8, 8, d), ['a', 'b', 'c', 'd']);
+        const r = rechteck(p('x#0', maschine, 8, 8, d));
+        for (const e of [...q.eingaenge, q.ausgang]) {
+          expect(Number.isInteger(e.x) && Number.isInteger(e.y)).toBe(true);
+          const aufKante = e.x === r.x || e.x === r.x + r.b || e.y === r.y || e.y === r.y + r.t;
+          expect(aufKante).toBe(true);
+        }
+        expect(new Set(q.eingaenge.map((e) => `${e.x},${e.y}`)).size).toBe(4);
+      }
+    }
+  });
+
+  it('je Eingangs-Item des Rezepts ein Port, nichts davon steht im Layout', () => {
+    const erg = berechne({ zielItem: 'computer', rate: 5 });
+    const l = schlageVor(erg);
+    const alle = portsAllerMaschinen(erg.positionen, l);
+    expect(alle.get('computer#0')!.eingaenge.map((e) => e.item).sort()).toEqual(['circuit-board', 'cable', 'plastic'].sort());
+    expect(Object.keys(l[0]).sort()).toEqual(['drehung', 'id', 'maschine', 'x', 'y']);
+  });
+});
+
+describe('Routing', () => {
+  const ost = { dx: 1, dy: 0 };
+  const west = { dx: -1, dy: 0 };
+
+  it('einfacher Weg: rechtwinklig, Start und Ende an den Ports', () => {
+    const w = route({ x: 0, y: 0 }, ost, { x: 30, y: 12 }, west, []);
+    expect(w[0]).toEqual({ x: 0, y: 0 });
+    expect(w[w.length - 1]).toEqual({ x: 30, y: 12 });
+    for (let i = 1; i < w.length; i++) expect(w[i - 1].x === w[i].x || w[i - 1].y === w[i].y).toBe(true);
+  });
+
+  it('umgeht eine Maschine im Weg', () => {
+    const wand = { x: 10, y: -20, b: 8, t: 40 };
+    const w = route({ x: 0, y: 0 }, ost, { x: 30, y: 0 }, west, [wand]);
+    for (let i = 1; i < w.length; i++) {
+      const a = w[i - 1], b = w[i];
+      const seg = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), b: Math.abs(b.x - a.x), t: Math.abs(b.y - a.y) };
+      expect(seg.x <= wand.x + wand.b && wand.x <= seg.x + seg.b && seg.y <= wand.y + wand.t && wand.y <= seg.y + seg.t).toBe(false);
+    }
+  });
+
+  it('deterministisch', () => {
+    const h = [{ x: 10, y: -5, b: 8, t: 20 }];
+    const a = route({ x: 0, y: 0 }, ost, { x: 30, y: 4 }, west, h);
+    expect(route({ x: 0, y: 0 }, ost, { x: 30, y: 4 }, west, h)).toEqual(a);
+  });
+
+  it('wenige Kurven: gerade Verbindung bleibt eine Gerade', () => {
+    expect(route({ x: 0, y: 5 }, ost, { x: 30, y: 5 }, west, [])).toEqual([{ x: 0, y: 5 }, { x: 30, y: 5 }]);
+  });
+
+  it('parallele Bänder in derselben Gasse laufen versetzt, nicht übereinander', () => {
+    const belegt = new Set<string>();
+    const a = route({ x: 0, y: 0 }, ost, { x: 20, y: 16 }, west, [], { belegt });
+    const b = route({ x: 0, y: 2 }, ost, { x: 20, y: 18 }, west, [], { belegt });
+    const kanten = (w: { x: number; y: number }[]) => {
+      const aus = new Set<string>();
+      for (let i = 1; i < w.length; i++) {
+        const sx = Math.sign(w[i].x - w[i - 1].x), sy = Math.sign(w[i].y - w[i - 1].y);
+        for (let x = w[i - 1].x, y = w[i - 1].y; x !== w[i].x || y !== w[i].y; x += sx, y += sy) aus.add(`${x},${y}>${x + sx},${y + sy}`);
+      }
+      return aus;
+    };
+    const ka = kanten(a);
+    expect([...kanten(b)].filter((k) => ka.has(k))).toEqual([]);
+  });
+
+  it('Mitte des längsten Abschnitts trägt das Etikett', () => {
+    expect(etikettPunkt([{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 20 }])).toEqual({ x: 4, y: 10 });
+  });
+});
+
+describe('Farben', () => {
+  it('feste Farben je Maschinentyp, Rest neutral grau, keine hsl-Werte', () => {
+    const typen = ['constructor', 'assembler', 'manufacturer', 'smelter', 'foundry', 'refinery', 'packager', 'blender'];
+    expect(new Set(typen.map((t) => maschinenFarbe(t).fuell)).size).toBe(typen.length);
+    expect(maschinenFarbe('miner-mk1')).toEqual(maschinenFarbe('miner-mk3'));
+    expect(maschinenFarbe('erfunden')).toEqual(maschinenFarbe('toString'));
+    for (const t of [...typen, 'erfunden']) expect(maschinenFarbe(t).fuell).toMatch(/^#[0-9a-f]{6}$/);
+    for (const m of maschinen) expect(maschinenFarbe(m.id).fuell).toMatch(/^#[0-9a-f]{6}$/);
+  });
+});
+
+describe('8-m-Raster im Auto-Layout', () => {
+  it.each(PLAENE)('%s: Spalten und Zeilen auf 8-m-Vielfachen, ohne Überlappung', (_n, e) => {
+    const l = schlageVor(berechne(e));
+    for (const q of l) {
+      expect(q.x % 8, q.id).toBe(0);
+      expect(q.y % 8, q.id).toBe(0);
+    }
+    expect(ueberlappungen(l).size).toBe(0);
+  });
+
+  it('Gasse mindestens 8 m und Vielfaches von 8; Stufen von links nach rechts', () => {
+    expect(GASSE).toBeGreaterThanOrEqual(8);
+    expect(GASSE % 8).toBe(0);
+    const erg = berechne({ zielItem: 'computer', rate: 20 });
+    const l = schlageVor(erg);
+    const stufe = new Map(instanzen(erg).map((i) => [i.id, i.stufe]));
+    for (const a of l) {
+      for (const b of l) {
+        if (stufe.get(a.id)! < stufe.get(b.id)!) expect(rechteck(a).x + rechteck(a).b + GASSE).toBeLessThanOrEqual(rechteck(b).x);
+      }
+    }
+  });
+
+  it('echte Fläche bleibt wie in den Maßen, nur der Abstand rundet auf', () => {
+    const l = schlageVor(berechne({ zielItem: 'iron-plate', rate: 60 }));
+    const k = l.filter((q) => q.maschine === 'constructor');
+    expect(rechteck(k[0])).toMatchObject({ b: 8, t: 10 });
+    expect(k[1].y - k[0].y).toBe(16);
+  });
+
+  it('weniger Kreuzungen: Maschinen stehen nach der mittleren Höhe ihrer Zulieferer', () => {
+    const erg = berechne({ zielItem: 'computer', rate: 20 });
+    const l = schlageVor(erg);
+    const mitte = (item: string) => {
+      const r = l.filter((q) => q.id.startsWith(item + '#')).map((q) => rechteck(q).y + rechteck(q).t / 2);
+      return r.reduce((a, b) => a + b, 0) / r.length;
+    };
+    // Kabel wird aus Draht gemacht: liegt nicht höher als nötig relativ zum Zulieferer
+    const spalte = (item: string) => rechteck(l.find((q) => q.id.startsWith(item + '#'))!).x;
+    expect(spalte('cable')).toBeGreaterThan(spalte('wire'));
+    expect(Math.abs(mitte('cable') - mitte('wire'))).toBeLessThan(150);
+  });
+
+  it('manuell verschobene Pläne bleiben unverändert (Positionen im 1-m-Raster)', () => {
+    const erg = berechne({ zielItem: 'computer', rate: 5 });
+    const alt: Layout = { bandTier: 1, manuell: true, platzierungen: instanzen(erg).map((i, k) => p(i.id, i.maschine, 3 + k * 17, 5 + k * 3)) };
+    const l = gleicheAb(erg, alt);
+    expect(l.platzierungen).toEqual(alt.platzierungen);
+    expect(l.manuell).toBe(true);
   });
 });
 

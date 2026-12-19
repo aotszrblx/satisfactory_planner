@@ -639,37 +639,59 @@ th:not(:first-child) {
   outline: 3px solid var(--fokus);
 }
 
-.raster-fein {
+.raster-fein,
+.raster-stark {
   fill: none;
-  stroke: #1d232c;
-  stroke-width: 0.04;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.raster-fein {
+  stroke: #1f2630;
+  stroke-width: 1px;
 }
 
 .raster-stark {
-  fill: none;
-  stroke: #343d4b;
-  stroke-width: 0.1;
+  stroke: #3b475c;
+  stroke-width: 1.2px;
 }
 
 .layout-svg .maschine {
   cursor: move;
 }
 
-.maschinentext,
-.bandtext {
+.maschinentext {
   pointer-events: none;
-  fill: #111;
+  fill: #ffffff;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.4);
+  stroke-width: 0.25;
 }
 
 .bandtext {
+  pointer-events: none;
   paint-order: stroke;
   fill: #f1f3f6;
   stroke: #0f1217;
-  stroke-width: 0.35;
+  stroke-width: 0.3;
+}
+
+.port {
+  stroke: #0f1217;
+  stroke-width: 0.25;
+}
+
+.port-ein {
+  fill: #7fd0ff;
+}
+
+.port-aus {
+  fill: #f59e0b;
 }
 
 .band polyline {
-  stroke: #7fb0d0;
+  stroke: #8fb8d6;
+  stroke-linecap: round;
   pointer-events: none;
 }
 
@@ -680,10 +702,25 @@ th:not(:first-child) {
 
 .band.ueberlastet polyline {
   stroke: var(--fehler);
-  stroke-width: 0.8;
 }
 
-.band.ueberlastet .bandtext {
+.etikett-hg {
+  fill: #151a21;
+  stroke: #4a5463;
+  stroke-width: 0.12;
+  pointer-events: none;
+}
+
+.bandetikett.ueberlastet .etikett-hg {
+  stroke: var(--fehler);
+}
+
+.bandetikett .warn-hg {
+  fill: #3a1519;
+  stroke: var(--fehler);
+}
+
+.bandtext.warnzeichen {
   fill: var(--fehler);
   font-weight: 700;
 }
