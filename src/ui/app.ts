@@ -31,6 +31,8 @@ export interface AppOptionen {
   verzoegerung?: number;
   /** Lädt eine Datei herunter */
   download?: (dateiname: string, inhalt: string) => void;
+  /** Container (z. B. Kopfleiste), in den die Tab-Navigation gesetzt wird; sonst steht sie im Inhalt */
+  reiterZiel?: HTMLElement;
 }
 
 const browserDialoge: Dialoge = {
@@ -104,7 +106,12 @@ export function starteApp(wurzel: HTMLElement, optionen: AppOptionen = {}): void
   const reiterLayout = el('button', { type: 'button', id: 'reiter-layout' }, 'Layout');
   const reiterFabriken = el('button', { type: 'button', id: 'reiter-fabriken' }, 'Fabriken');
   const reiter = el('nav', { class: 'reiter', ariaLabel: 'Ansicht' }, reiterRechner, reiterLayout, reiterFabriken);
-  wurzel.append(meldung, reiter, planleiste, linkFeld, vorschau, rechnerWurzel, layoutWurzel, fabrikWurzel);
+  if (optionen.reiterZiel) {
+    optionen.reiterZiel.append(reiter);
+    wurzel.append(meldung, planleiste, linkFeld, vorschau, rechnerWurzel, layoutWurzel, fabrikWurzel);
+  } else {
+    wurzel.append(meldung, reiter, planleiste, linkFeld, vorschau, rechnerWurzel, layoutWurzel, fabrikWurzel);
+  }
 
   const rechner = baueRechner(rechnerWurzel, () => geaendert(), dialoge.bestaetige);
 

@@ -48,17 +48,12 @@ body {
   font-size: 1rem;
   line-height: 1.5;
   margin: 0;
-  padding: var(--a4);
+  padding: 0;
   color: var(--text);
   background: var(--bg);
   background-image: radial-gradient(circle at 20% -10%, rgba(245, 158, 11, 0.08), transparent 45%);
   background-attachment: fixed;
   min-height: 100vh;
-}
-
-#app {
-  max-width: 90rem;
-  margin: 0 auto;
 }
 
 /* Das hidden-Attribut muss auch Elemente mit eigenem display-Wert (z. B. .rechner) verstecken */
@@ -498,9 +493,7 @@ th:not(:first-child) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--a2);
-  margin: 0 0 var(--a3);
-  padding-bottom: var(--a3);
-  border-bottom: 1px solid var(--rand);
+  margin: 0;
 }
 
 .reiter button {
@@ -658,4 +651,88 @@ th:not(:first-child) {
 .bandwarnung summary {
   cursor: pointer;
   font-weight: 600;
+}
+
+/* ----- Kopfleiste und Seitenrahmen ----- */
+.kopfleiste {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1.5rem;
+  padding: 0.6rem 1rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--rand);
+  box-shadow: var(--schatten);
+}
+
+.kopfleiste h1 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.inhalt {
+  box-sizing: border-box;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.datenstand {
+  margin-top: 0;
+  color: var(--text-leise);
+  font-size: 0.9rem;
+}
+
+/* ----- Schmale Bildschirme ----- */
+@media (max-width: 37.5rem) {
+  .kopfleiste {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .kopfleiste h1 {
+    font-size: 1.1rem;
+    width: 100%;
+  }
+
+  .kopf-navigation,
+  .reiter {
+    width: 100%;
+  }
+
+  .reiter button {
+    flex: 1 1 auto;
+  }
+
+  .inhalt {
+    padding: 0.75rem;
+  }
+
+  .rechner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rechner > *,
+  fieldset {
+    min-width: 0;
+  }
+
+  .planleiste button,
+  .layoutleiste button {
+    flex: 1 1 auto;
+  }
+
+  .planleiste select {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
 }
