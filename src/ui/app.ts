@@ -33,6 +33,8 @@ export interface AppOptionen {
   download?: (dateiname: string, inhalt: string) => void;
   /** Container (z. B. Kopfleiste), in den die Tab-Navigation gesetzt wird; sonst steht sie im Inhalt */
   reiterZiel?: HTMLElement;
+  /** Container (z. B. Kopfleiste), in den die Planleiste mit dem ...-Menü gesetzt wird; sonst steht sie im Inhalt */
+  planZiel?: HTMLElement;
 }
 
 const browserDialoge: Dialoge = {
@@ -83,18 +85,75 @@ export function starteApp(wurzel: HTMLElement, optionen: AppOptionen = {}): void
   const vorschau = el('section', { class: 'vorschau' });
   vorschau.hidden = true;
 
+  // ... -Menü: Umbenennen, Duplizieren, Löschen, Export, Import, Link kopieren
+  const menuKnopf = el('button', { type: 'button', id: 'menuknopf', class: 'menuknopf' }, '…');
+  menuKnopf.setAttribute('aria-haspopup', 'menu');
+  menuKnopf.setAttribute('aria-expanded', 'false');
+  menuKnopf.setAttribute('aria-label', 'Weitere Aktionen');
+  menuKnopf.setAttribute('aria-controls', 'planmenue');
+  const menue = el('div', { class: 'menue', id: 'planmenue' });
+  menue.setAttribute('role', 'menu');
+  menue.setAttribute('aria-label', 'Weitere Aktionen');
+  menue.hidden = true;
+  const menuePunkt = (text: string, aktion: () => void | Promise<void>) => {
+    const b = knopf(text, async () => {
+      schliesseMenue(true);
+      await aktion();
+    });
+    b.setAttribute('role', 'menuitem');
+    return b;
+  };
+  menue.append(
+    menuePunkt('Umbenennen', () => umbenennen()),
+    menuePunkt('Duplizieren', () => duplizieren()),
+    menuePunkt('Löschen', () => loeschen()),
+    menuePunkt('Export', () => exportDatei()),
+    menuePunkt('Import', () => dateiFeld.click()),
+    menuePunkt('Link kopieren', () => linkKopieren()),
+  );
+  const menuePunkte = () => [...menue.querySelectorAll<HTMLButtonElement>('button')];
+
+  function schliesseMenue(fokus = false): void {
+    const warOffen = !menue.hidden;
+    menue.hidden = true;
+    menuKnopf.setAttribute('aria-expanded', 'false');
+    if (fokus && warOffen) menuKnopf.focus();
+  }
+  function oeffneMenue(): void {
+    menue.hidden = false;
+    menuKnopf.setAttribute('aria-expanded', 'true');
+    menuePunkte()[0]?.focus();
+  }
+  menuKnopf.addEventListener('click', () => (menue.hidden ? oeffneMenue() : schliesseMenue(true)));
+  menue.addEventListener('keydown', (e) => {
+    const punkte = menuePunkte();
+    const i = punkte.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      punkte[(i + 1) % punkte.length].focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      punkte[(i - 1 + punkte.length) % punkte.length].focus();
+    } else if (e.key === 'Tab') {
+      schliesseMenue();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menue.hidden) {
+      e.preventDefault();
+      schliesseMenue(true);
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (!menue.hidden && !menue.contains(e.target as Node) && e.target !== menuKnopf) schliesseMenue();
+  });
+
   const planleiste = el('section', { class: 'planleiste' },
-    el('label', { htmlFor: 'plan' }, 'Plan: '),
     planAuswahl,
     knopf('Neu', () => neuerPlan()),
-    knopf('Umbenennen', () => umbenennen()),
-    knopf('Duplizieren', () => duplizieren()),
-    knopf('Löschen', () => loeschen()),
-    knopf('Export', () => exportDatei()),
-    knopf('Import', () => dateiFeld.click()),
-    knopf('Link kopieren', () => linkKopieren()),
-    dateiFeld,
     status,
+    el('div', { class: 'menuwrap' }, menuKnopf, menue),
+    dateiFeld,
   );
 
   const rechnerWurzel = el('main', { class: 'rechner' });
@@ -106,12 +165,13 @@ export function starteApp(wurzel: HTMLElement, optionen: AppOptionen = {}): void
   const reiterLayout = el('button', { type: 'button', id: 'reiter-layout' }, 'Layout');
   const reiterFabriken = el('button', { type: 'button', id: 'reiter-fabriken' }, 'Fabriken');
   const reiter = el('nav', { class: 'reiter', ariaLabel: 'Ansicht' }, reiterRechner, reiterLayout, reiterFabriken);
-  if (optionen.reiterZiel) {
-    optionen.reiterZiel.append(reiter);
-    wurzel.append(meldung, planleiste, linkFeld, vorschau, rechnerWurzel, layoutWurzel, fabrikWurzel);
-  } else {
-    wurzel.append(meldung, reiter, planleiste, linkFeld, vorschau, rechnerWurzel, layoutWurzel, fabrikWurzel);
-  }
+  const inhaltTeile = [meldung, linkFeld, vorschau, rechnerWurzel, layoutWurzel, fabrikWurzel];
+  const kopfTeile: HTMLElement[] = [];
+  if (optionen.reiterZiel) optionen.reiterZiel.append(reiter);
+  else kopfTeile.push(reiter);
+  if (optionen.planZiel) optionen.planZiel.append(planleiste);
+  else kopfTeile.push(planleiste);
+  wurzel.append(...kopfTeile, ...inhaltTeile);
 
   const rechner = baueRechner(rechnerWurzel, () => geaendert(), dialoge.bestaetige);
 
@@ -356,6 +416,7 @@ export function starteApp(wurzel: HTMLElement, optionen: AppOptionen = {}): void
     // Vor dem Wechsel offene Änderungen schreiben, die Übersicht liest aus dem Speicher
     if (ansicht === 'fabriken') sichere();
     planleiste.hidden = ansicht === 'fabriken' || !speicher;
+    schliesseMenue();
     rechnerWurzel.hidden = ansicht !== 'rechner';
     layoutWurzel.hidden = ansicht !== 'layout';
     fabrikWurzel.hidden = ansicht !== 'fabriken';

@@ -39,7 +39,6 @@ export function baueRechner(
 ): RechnerSteuerung {
   let ziel = 'computer';
   let rate = 10;
-  let suche = '';
   let auswahl: Record<string, string> = {};
   let einkauf: Record<string, number> = {};
   let takt: Record<string, number> = {};
@@ -48,37 +47,122 @@ export function baueRechner(
   let layout: Layout = leeresLayout();
 
   // ----- Eingabe (wird nur einmal gebaut, damit Fokus beim Tippen bleibt) -----
-  const sucheFeld = el('input', { type: 'search', placeholder: 'Item suchen …', id: 'suche' });
-  const itemListe = el('select', { size: 8, id: 'zielitem' });
+  const comboFeld = el('input', { type: 'text', id: 'zielitem', class: 'combofeld', placeholder: 'Item suchen …', autocomplete: 'off', spellcheck: false });
+  comboFeld.setAttribute('role', 'combobox');
+  comboFeld.setAttribute('aria-autocomplete', 'list');
+  comboFeld.setAttribute('aria-expanded', 'false');
+  comboFeld.setAttribute('aria-controls', 'zielitem-liste');
+  const comboListe = el('ul', { id: 'zielitem-liste', class: 'comboliste' });
+  comboListe.setAttribute('role', 'listbox');
+  comboListe.setAttribute('aria-label', 'Items');
+  comboListe.hidden = true;
+  const combo = el('div', { class: 'combo' }, comboFeld, comboListe);
   const rateFeld = el('input', { type: 'number', min: '0', step: 'any', value: String(rate), id: 'rate' });
   const zuruecksetzen = el('button', { type: 'button' }, 'Rezeptauswahl zurücksetzen');
   const ergebnisBereich = el('div', { class: 'ergebnis' });
 
-  function fuelleItemListe(): void {
-    const q = suche.trim().toLowerCase();
-    const treffer = zielItems.filter((i) => !q || i.name.toLowerCase().includes(q) || i.id.includes(q));
-    itemListe.replaceChildren(
-      ...treffer.map((i) => el('option', { value: i.id, selected: i.id === ziel }, i.name)),
+  // ----- Combobox für das Ziel-Item -----
+  let comboOffen = false;
+  let comboTreffer: typeof zielItems = [];
+  let comboAktiv = 0;
+
+  const zielName = () => zielItems.find((i) => i.id === ziel)?.name ?? itemName(ziel);
+
+  function zeichneCombo(): void {
+    comboListe.replaceChildren(
+      ...comboTreffer.map((i, n) => {
+        const o = el('li', { id: `zielopt-${i.id}`, class: 'comboeintrag' }, i.name);
+        o.setAttribute('role', 'option');
+        o.setAttribute('aria-selected', String(i.id === ziel));
+        o.classList.toggle('aktiv', n === comboAktiv);
+        o.addEventListener('mousedown', (e) => e.preventDefault()); // Fokus bleibt im Feld
+        o.addEventListener('click', () => waehleZiel(i.id));
+        return o;
+      }),
     );
+    const aktiv = comboTreffer[comboAktiv];
+    if (aktiv) comboFeld.setAttribute('aria-activedescendant', `zielopt-${aktiv.id}`);
+    else comboFeld.removeAttribute('aria-activedescendant');
+    comboListe.children[comboAktiv]?.scrollIntoView?.({ block: 'nearest' });
   }
 
-  sucheFeld.addEventListener('input', () => {
-    suche = sucheFeld.value;
-    fuelleItemListe();
+  function filtereCombo(anfrage: string): void {
+    const q = anfrage.trim().toLowerCase();
+    comboTreffer = zielItems.filter((i) => !q || i.name.toLowerCase().includes(q) || i.id.includes(q));
+    comboAktiv = 0;
+    if (!q) comboAktiv = Math.max(0, comboTreffer.findIndex((i) => i.id === ziel));
+    zeichneCombo();
+  }
+
+  function oeffneCombo(anfrage = ''): void {
+    comboOffen = true;
+    comboListe.hidden = false;
+    comboFeld.setAttribute('aria-expanded', 'true');
+    filtereCombo(anfrage);
+  }
+
+  function schliesseCombo(): void {
+    comboOffen = false;
+    comboListe.hidden = true;
+    comboFeld.setAttribute('aria-expanded', 'false');
+    comboFeld.removeAttribute('aria-activedescendant');
+    comboFeld.value = zielName();
+  }
+
+  function waehleZiel(id: string): void {
+    const geaendertZiel = id !== ziel;
+    if (geaendertZiel) {
+      ziel = id;
+      auswahl = {};
+      einkauf = {};
+      takt = {};
+      extern = [];
+      layout = { ...leeresLayout(), bandTier: layout.bandTier };
+    }
+    schliesseCombo();
+    if (geaendertZiel) geaendert();
+  }
+
+  comboFeld.addEventListener('focus', () => comboFeld.select());
+  comboFeld.addEventListener('click', () => {
+    if (!comboOffen) oeffneCombo();
   });
+  comboFeld.addEventListener('input', () => oeffneCombo(comboFeld.value));
+  comboFeld.addEventListener('blur', () => {
+    if (comboOffen) schliesseCombo();
+  });
+  comboFeld.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!comboOffen) {
+        oeffneCombo();
+        return;
+      }
+      const n = comboTreffer.length;
+      if (n === 0) return;
+      comboAktiv = (comboAktiv + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+      zeichneCombo();
+    } else if (e.key === 'Enter') {
+      if (comboOffen) {
+        e.preventDefault();
+        const t = comboTreffer[comboAktiv];
+        if (t) waehleZiel(t.id);
+      }
+    } else if (e.key === 'Escape') {
+      if (comboOffen) {
+        e.preventDefault();
+        schliesseCombo();
+      }
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (comboOffen && !combo.contains(e.target as Node)) schliesseCombo();
+  });
+
   const geaendert = () => {
     zeige();
     beiAenderung();
   };
-  itemListe.addEventListener('change', () => {
-    ziel = itemListe.value;
-    auswahl = {};
-    einkauf = {};
-    takt = {};
-    extern = [];
-    layout = { ...leeresLayout(), bandTier: layout.bandTier };
-    geaendert();
-  });
   rateFeld.addEventListener('input', () => {
     rate = rateFeld.valueAsNumber;
     geaendert();
@@ -91,17 +175,15 @@ export function baueRechner(
   wurzel.append(
     el('section', { class: 'eingabe' },
       el('h2', {}, 'Ziel'),
-      el('label', { htmlFor: 'suche' }, 'Suche'),
-      sucheFeld,
       el('label', { htmlFor: 'zielitem' }, 'Item'),
-      itemListe,
+      combo,
       el('label', { htmlFor: 'rate' }, 'Rate pro Minute'),
       rateFeld,
       zuruecksetzen,
     ),
     ergebnisBereich,
   );
-  fuelleItemListe();
+  comboFeld.value = zielName();
 
   // ----- Ergebnis -----
   const rechne = (): Ergebnis =>
@@ -184,6 +266,12 @@ export function baueRechner(
     beiAenderung();
   }
 
+  function shardBadge(text: string, erklaerung: string): HTMLElement {
+    const b = el('span', { class: 'badge shards', title: erklaerung }, text);
+    b.setAttribute('aria-label', erklaerung);
+    return b;
+  }
+
   interface TaktZeile {
     aktualisiere(p: Position): void;
   }
@@ -202,9 +290,9 @@ export function baueRechner(
       const schieber = el('input', { type: 'range', min: String(TAKT_MIN), max: String(TAKT_MAX), step: '1', ariaLabel: `Takt ${itemName(p.item)}` });
       const knopf = el('button', { type: 'button' }, 'Volle Maschinen');
       knopf.title = 'Kleinster Takt, bei dem die aufgerundete Maschinenanzahl noch genügt';
-      const anzahl = el('td');
+      const anzahl = el('td', { class: 'zahl' });
       const warnung = el('td', { class: 'warnung' });
-      const strom = el('td');
+      const strom = el('td', { class: 'zahl' });
       let aktuell: Position = p;
 
       feld.addEventListener('input', () => {
@@ -214,7 +302,7 @@ export function baueRechner(
           setzeTakt(p.item, v);
         } else {
           feld.setAttribute('aria-invalid', 'true');
-          warnung.textContent = `Der Takt muss zwischen ${TAKT_MIN} und ${TAKT_MAX} % liegen.`;
+          warnung.replaceChildren(`Der Takt muss zwischen ${TAKT_MIN} und ${TAKT_MAX} % liegen.`);
         }
       });
       feld.addEventListener('change', () => {
@@ -240,13 +328,14 @@ export function baueRechner(
             (q.taktLetzte !== q.takt ? ` (letzte bei ${fmt(q.taktLetzte)} %)` : '');
           strom.textContent = `${fmt(q.stromMW)} MW`;
           if (!q.uebertaktbar) {
-            warnung.textContent = 'Kein einstellbarer Takt, läuft mit 100 %.';
+            warnung.replaceChildren('Kein einstellbarer Takt, läuft mit 100 %.');
           } else if (q.takt > 100) {
-            warnung.textContent = `Übertaktet: ${shardsFuerTakt(q.takt)} Power-Shard(s) je Maschine, zusammen ${q.shards}.`;
+            const n = shardsFuerTakt(q.takt);
+            warnung.replaceChildren(shardBadge(`${n}×`, `Übertaktet: ${n} Power-Shard(s) je Maschine, zusammen ${q.shards}.`));
           } else if (q.shards > 0) {
-            warnung.textContent = `Power-Shards nötig: ${q.shards}.`;
+            warnung.replaceChildren(shardBadge(`${q.shards}×`, `Power-Shards nötig: ${q.shards}.`));
           } else {
-            warnung.textContent = '';
+            warnung.replaceChildren();
           }
           warnung.classList.toggle('ueber', q.shards > 0);
         },
@@ -254,7 +343,7 @@ export function baueRechner(
       zeilen.set(p.item, zeile);
       koerper.append(
         el('tr', {}, el('td', {}, itemName(p.item)), el('td', {}, maschinenName(p.maschine)), anzahl,
-          el('td', {}, feld, ' %'), el('td', {}, schieber), el('td', {}, knopf), strom, warnung),
+          el('td', {}, el('span', { class: 'prozent' }, feld, ' %')), el('td', {}, schieber), el('td', {}, knopf), strom, warnung),
       );
       zeile.aktualisiere(p);
     }
@@ -263,7 +352,7 @@ export function baueRechner(
       el('p', {}, 'Der Takt gilt für alle Maschinen, die das Item herstellen. Über 100 % brauchen Power-Shards (bis 150 %: 1, bis 200 %: 2, bis 250 %: 3 je Maschine).'),
       el('label', {}, gleichBox, ' gleichmäßig verteilen (alle Maschinen eines Items gleich getaktet)'),
       el('table', {},
-        el('thead', {}, el('tr', {}, ...['Item', 'Maschine', 'Anzahl', 'Takt', '', '', 'Strom', 'Hinweis'].map((t) => el('th', {}, t)))),
+        el('thead', {}, el('tr', {}, ...['Item', 'Maschine', 'Anzahl', 'Takt', 'Regler', 'Aktion', 'Strom', 'Hinweis'].map((t) => el('th', {}, t)))),
         koerper),
     );
     return { element, zeilen };
@@ -291,8 +380,13 @@ export function baueRechner(
           else auswahl[id] = r.id;
           geaendert();
         });
-        const text = `${r.name}${r.alternativ ? ' (Alternativ)' : ''}: ${rezeptText(r)}`;
-        const zeile = el('label', { class: w.waehlbar ? '' : 'gesperrt' }, schalter, ' ', text);
+        const text = `${r.name}: ${rezeptText(r)}`;
+        const zeile = el('label', { class: w.waehlbar ? '' : 'gesperrt' }, schalter, ' ');
+        if (r.alternativ) {
+          const alt = el('span', { class: 'badge alt', title: 'Alternativrezept' }, 'Alt');
+          zeile.append(alt, ' ');
+        }
+        zeile.append(text);
         if (!w.waehlbar) {
           zeile.title = w.grund;
           zeile.append(el('em', {}, ' – nicht wählbar (Kreis)'));
@@ -342,7 +436,7 @@ export function baueRechner(
   function tabelle(kopf: string[], zeilen: string[][]): HTMLElement {
     return el('table', {},
       el('thead', {}, el('tr', {}, ...kopf.map((t) => el('th', {}, t)))),
-      el('tbody', {}, ...zeilen.map((z) => el('tr', {}, ...z.map((t) => el('td', {}, t))))),
+      el('tbody', {}, ...zeilen.map((z) => el('tr', {}, ...z.map((t, n) => el('td', n > 0 ? { class: 'zahl' } : {}, t))))),
     );
   }
 
@@ -382,10 +476,8 @@ export function baueRechner(
       gleichmaessig = daten.gleichmaessig === true;
       extern = [...(daten.extern ?? [])];
       layout = daten.layout ? { ...daten.layout, platzierungen: daten.layout.platzierungen.map((p) => ({ ...p })) } : leeresLayout();
-      suche = '';
-      sucheFeld.value = '';
       rateFeld.value = String(rate);
-      fuelleItemListe();
+      schliesseCombo();
       zeige();
     },
     setzeLayout(neu) {
