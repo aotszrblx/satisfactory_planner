@@ -17,7 +17,7 @@
   --ok: #4ade80;
   --warn: #fbbf24;
   --fehler: #ff6b6b;
-  --fokus: #60a5fa;
+  --fokus: #fa9549; /* Orange (= --akzent-hell), auf dunklem Grund gut sichtbar */
 
   /* Abstände */
   --a1: 0.25rem;

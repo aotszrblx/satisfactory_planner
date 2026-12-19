@@ -96,6 +96,83 @@ describe('Rechner-Oberfläche (Rauchtest)', () => {
     expect(feld(w).value).toBe('Computer');
   });
 
+  describe('Tastatur in der Ziel-Combobox', () => {
+    const aktiveOption = (w: HTMLElement) => optionen(w).find((o) => o.id === feld(w).getAttribute('aria-activedescendant'));
+
+    it('ArrowUp vom ersten Treffer springt auf den letzten, aria-activedescendant folgt', () => {
+      const w = starte();
+      tippe(w, 'iron');
+      // Die Liste wird bei jedem Schritt neu gezeichnet: Einträge jedes Mal neu holen
+      const n = optionen(w).length;
+      expect(n).toBeGreaterThan(1);
+      expect(aktiveOption(w)).toBe(optionen(w)[0]);
+      taste(w, 'ArrowUp');
+      expect(aktiveOption(w)).toBe(optionen(w)[n - 1]);
+      expect(optionen(w)[n - 1].classList.contains('aktiv')).toBe(true);
+      taste(w, 'ArrowDown');
+      expect(aktiveOption(w)).toBe(optionen(w)[0]);
+    });
+
+    it('Enter wählt den aktiven Treffer und schließt', () => {
+      const w = starte();
+      tippe(w, 'iron');
+      taste(w, 'ArrowDown');
+      const name = aktiveOption(w)!.textContent!;
+      taste(w, 'Enter');
+      expect(feld(w).value).toBe(name);
+      expect(feld(w).getAttribute('aria-expanded')).toBe('false');
+      expect(w.querySelector('summary')!.textContent).toContain(name);
+    });
+
+    it('Enter bei geschlossener Liste ändert nichts', () => {
+      const w = starte();
+      const summe = w.textContent;
+      taste(w, 'Enter');
+      expect(feld(w).value).toBe('Computer');
+      expect(feld(w).getAttribute('aria-expanded')).toBe('false');
+      expect(w.textContent).toBe(summe);
+    });
+
+    it('Enter ohne Treffer ändert das Ziel nicht', () => {
+      const w = starte();
+      tippe(w, 'xyzxyz');
+      expect(optionen(w)).toHaveLength(0);
+      taste(w, 'Enter');
+      expect(w.querySelector('summary')!.textContent).toContain('Computer');
+    });
+
+    it('ArrowDown/ArrowUp ohne Treffer bricht nicht ab', () => {
+      const w = starte();
+      tippe(w, 'xyzxyz');
+      expect(() => {
+        taste(w, 'ArrowDown');
+        taste(w, 'ArrowUp');
+      }).not.toThrow();
+      expect(feld(w).hasAttribute('aria-activedescendant')).toBe(false);
+      expect(feld(w).getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('Escape schließt, der Fokus bleibt im Feld', () => {
+      const w = starte();
+      feld(w).focus();
+      tippe(w, 'iron');
+      taste(w, 'Escape');
+      expect(feld(w).getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(feld(w));
+    });
+
+    it('Home und End werden nicht abgefangen (Cursor im Textfeld)', () => {
+      const w = starte();
+      tippe(w, 'iron');
+      for (const key of ['Home', 'End']) {
+        const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+        feld(w).dispatchEvent(e);
+        expect(e.defaultPrevented).toBe(false);
+      }
+      expect(feld(w).getAttribute('aria-expanded')).toBe('true');
+    });
+  });
+
   it('Klick daneben schließt die Liste', () => {
     const w = starte();
     tippe(w, 'screw');
