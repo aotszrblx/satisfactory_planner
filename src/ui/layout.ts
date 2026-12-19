@@ -8,7 +8,7 @@ import { gleichePlatzierungen, gleicheAb } from '../layout/abgleich';
 import { BAND_TIERS, kapazitaet, verbindungen, type Verbindung } from '../layout/baender';
 import { maschinenFarbe, UEBERLAPPT } from '../layout/farben';
 import { itemVonId, portsAllerMaschinen } from '../layout/ports';
-import { flaeche, rechteck, ueberlappungen, umschliessend } from '../layout/geometrie';
+import { FOUNDATION, belegtePlatten, flaeche, rechteck, ueberlappungen, umschliessend } from '../layout/geometrie';
 import { masseFuer, STANDARD_MASS } from '../layout/masse';
 import type { Layout, Platzierung } from '../layout/typen';
 import { leeresLayout } from '../layout/typen';
@@ -45,7 +45,9 @@ function kuerze(text: string, max: number): string {
 
 /** Ab diesem Zoom (Pixel pro Meter) werden auch die 1-m-Linien gezeichnet. */
 const FEIN_AB_ZOOM = 12;
-const RASTER = 8;
+const RASTER = FOUNDATION;
+/** Ab dieser Plattengröße in Pixeln zeichnen wir Schachbrett und Fugen; kleiner nur flache Tönung (gegen Moiré). */
+const PLATTE_MIN_PX = 4;
 
 type Zieh =
   | { art: 'maschine'; id: string; px: number; py: number; x0: number; y0: number; bewegt: boolean }
@@ -241,7 +243,30 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
       return d.join('');
     };
     if (zoom >= FEIN_AB_ZOOM) welt.append(sv('path', { d: linien(1, true), class: 'raster-fein' }));
-    if (zoom * RASTER >= 8) welt.append(sv('path', { d: linien(RASTER, false), class: 'raster-stark' }));
+    // Bodenplatten: ein Pattern (16 × 16 m = 2 × 2 Platten, Schachbrett) und ein einziges Rechteck über den sichtbaren Bereich
+    const plattenGross = zoom * RASTER >= PLATTE_MIN_PX;
+    if (plattenGross) {
+      const d2 = RASTER * 2;
+      const muster = sv('pattern', { id: 'bodenplatten', patternUnits: 'userSpaceOnUse', x: '0', y: '0', width: String(d2), height: String(d2) });
+      muster.append(
+        sv('rect', { x: '0', y: '0', width: String(d2), height: String(d2), class: 'platte-a' }),
+        sv('rect', { x: '0', y: '0', width: String(RASTER), height: String(RASTER), class: 'platte-b' }),
+        sv('rect', { x: String(RASTER), y: String(RASTER), width: String(RASTER), height: String(RASTER), class: 'platte-b' }),
+      );
+      welt.append(sv('defs', {}));
+      welt.lastElementChild!.append(muster);
+    }
+    welt.append(sv('rect', {
+      x: String(sichtbar.x0), y: String(sichtbar.y0), width: String(sichtbar.b), height: String(sichtbar.h),
+      class: plattenGross ? 'bodenplatten' : 'bodenplatten bodenplatten-flach',
+      ...(plattenGross ? { fill: 'url(#bodenplatten)' } : {}),
+    }));
+    // Belegte Platten (von mindestens einer Maschine überdeckt) etwas heller
+    for (const schluessel of belegtePlatten(platz)) {
+      const [px, py] = schluessel.split(',').map(Number);
+      welt.append(sv('rect', { x: String(px * RASTER), y: String(py * RASTER), width: String(RASTER), height: String(RASTER), class: 'platte-belegt' }));
+    }
+    if (plattenGross) welt.append(sv('path', { d: linien(RASTER, false), class: 'raster-stark' }));
 
     welt.append(...zeichneInhalt(platz, kollision, auswahl));
     kinder.push(welt);
