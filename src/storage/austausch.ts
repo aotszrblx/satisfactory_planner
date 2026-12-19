@@ -11,14 +11,20 @@ const LINK_PRAEFIX = 'plan=';
 
 // ---------- Datei ----------
 
-/** Dateiname und Inhalt für den Download eines Plans. */
-export function exportiere(plan: Plan): { dateiname: string; inhalt: string } {
-  const basis =
-    plan.name
+/** Macht aus einem Namen einen Dateinamen-Anfang: nur A-Za-z0-9_-, Rand-Striche weg, sonst `fallback`. */
+export function dateiBasis(name: string, fallback: string): string {
+  return (
+    name
       .normalize('NFKD')
       .replace(/[^A-Za-z0-9_-]+/g, '-')
       .replace(/^-+|-+$/g, '')
-      .slice(0, 50) || 'plan';
+      .slice(0, 50) || fallback
+  );
+}
+
+/** Dateiname und Inhalt für den Download eines Plans. */
+export function exportiere(plan: Plan): { dateiname: string; inhalt: string } {
+  const basis = dateiBasis(plan.name, 'plan');
   return { dateiname: `${basis}.plan.json`, inhalt: JSON.stringify(plan, null, 2) };
 }
 
