@@ -6,6 +6,8 @@ import type { Ergebnis } from '../calc/typen';
 import { item as itemNachId, maschine as maschineNachId } from '../lib/daten';
 import { gleichePlatzierungen, gleicheAb } from '../layout/abgleich';
 import { BAND_TIERS, kapazitaet, verbindungen, type Verbindung } from '../layout/baender';
+import { maschinenFarbe, UEBERLAPPT } from '../layout/farben';
+import { itemVonId, portsAllerMaschinen } from '../layout/ports';
 import { flaeche, rechteck, ueberlappungen, umschliessend } from '../layout/geometrie';
 import { masseFuer, STANDARD_MASS } from '../layout/masse';
 import type { Layout, Platzierung } from '../layout/typen';
@@ -28,16 +30,17 @@ const MAX_ZOOM = 60;
 const itemName = (id: string) => itemNachId(id)?.name ?? id;
 const maschinenName = (id: string) => maschineNachId(id)?.name ?? id;
 
-/** Gleiche Maschinentypen bekommen immer dieselbe Farbe. */
-function farbe(maschine: string): { fuell: string; rand: string } {
-  let h = 0;
-  for (let i = 0; i < maschine.length; i++) h = (h * 31 + maschine.charCodeAt(i)) % 360;
-  return { fuell: `hsl(${h} 60% 82%)`, rand: `hsl(${h} 45% 30%)` };
+const idItem = itemVonId;
+
+/** Kürzt Text auf höchstens `max` Zeichen (mit …). */
+function kuerze(text: string, max: number): string {
+  const m = Math.max(1, Math.floor(max));
+  return text.length <= m ? text : m <= 1 ? '…' : `${text.slice(0, m - 1)}…`;
 }
 
-function idItem(id: string): string {
-  return id.slice(0, id.lastIndexOf('#'));
-}
+/** Ab diesem Zoom (Pixel pro Meter) werden auch die 1-m-Linien gezeichnet. */
+const FEIN_AB_ZOOM = 12;
+const RASTER = 8;
 
 type Zieh =
   | { art: 'maschine'; id: string; px: number; py: number; x0: number; y0: number; bewegt: boolean }
@@ -74,7 +77,7 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
   const info = el('p', { class: 'layoutinfo' });
   const svg = sv('svg', { class: 'layout-svg', tabindex: '0', role: 'img', 'aria-label': 'Layout der Fabrik auf dem Raster' });
   svg.style.touchAction = 'none';
-  const hilfe = el('p', { class: 'layouthilfe' }, 'Maschinen ziehen rastet auf 1 m ein. Leeren Bereich ziehen verschiebt die Ansicht, Mausrad zoomt. Pfeiltasten verschieben die Auswahl um 1 m (mit Umschalt 8 m), R dreht.');
+  const hilfe = el('p', { class: 'layouthilfe' }, 'Maschinen ziehen rastet auf 8 m ein, mit gedrückter Umschalttaste auf 1 m. Leeren Bereich ziehen verschiebt die Ansicht, Mausrad zoomt. Pfeiltasten verschieben die Auswahl um 1 m (mit Umschalt 8 m), R dreht.');
   wurzel.append(el('h2', {}, 'Layout'), meldung, werkzeug, svg, info, hinweise, hilfe);
 
   // ----- Zustand -----
@@ -138,50 +141,59 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
     zoomeUm(faktor, g.b / 2, g.h / 2);
   }
 
+  // Wege zu suchen kostet Zeit: Ergebnis merken, solange Plan, Platzierungen und Band gleich sind.
+  // Beim Ziehen gibt es nur schnelle Z-Wege, nach dem Loslassen die vollständige Suche.
+  let baenderMerk: { schluessel: string; liste: Verbindung[] } | null = null;
+  function baender(): Verbindung[] {
+    if (!ergebnis) return [];
+    const schnell = zieh?.art === 'maschine' && zieh.bewegt;
+    const schluessel = `${schnell}|${layout.bandTier}|${ergebnis.positionen.map((q) => `${q.item}:${q.rezept}:${q.rate}`).join(',')}|${layout.platzierungen.map((q) => `${q.id}:${q.maschine}:${q.x}:${q.y}:${q.drehung}`).join(',')}`;
+    if (baenderMerk?.schluessel !== schluessel) {
+      baenderMerk = { schluessel, liste: verbindungen(ergebnis, layout.platzierungen, layout.bandTier, { schnell }) };
+    }
+    return baenderMerk.liste;
+  }
+
   function zeichne(): void {
     const g = groesse();
+    const pad = Math.ceil(200 / zoom); // Reserve rundum, falls die Fläche beim Zeichnen noch nicht fertig bemessen war
     const sichtbar = {
-      x0: Math.floor(-ox / zoom) - 1,
-      y0: Math.floor(-oy / zoom) - 1,
-      b: Math.ceil(g.b / zoom) + 3,
-      h: Math.ceil(g.h / zoom) + 3,
+      x0: Math.floor(-ox / zoom) - 1 - pad,
+      y0: Math.floor(-oy / zoom) - 1 - pad,
+      b: Math.ceil(g.b / zoom) + 3 + 2 * pad,
+      h: Math.ceil(g.h / zoom) + 3 + 2 * pad,
     };
     const platz = layout.platzierungen;
     const kollision = ueberlappungen(platz);
 
     const kinder: SVGElement[] = [];
-    const defs = sv(
-      'defs',
-      {},
-      sv('pattern', { id: 'raster1', width: 1, height: 1, patternUnits: 'userSpaceOnUse' }, sv('path', { d: 'M 1 0 L 0 0 0 1', class: 'raster-fein' })),
-      sv('pattern', { id: 'raster8', width: 8, height: 8, patternUnits: 'userSpaceOnUse' }, sv('path', { d: 'M 8 0 L 0 0 0 8', class: 'raster-stark' })),
-    );
-    kinder.push(defs);
-
     const welt = sv('g', { transform: `translate(${ox} ${oy}) scale(${zoom})` });
-    // Raster nur über den sichtbaren Bereich, an ganzen 8-m-Schritten ausgerichtet
-    const rx = Math.floor(sichtbar.x0 / 8) * 8;
-    const ry = Math.floor(sichtbar.y0 / 8) * 8;
-    if (zoom >= 3) welt.append(sv('rect', { x: rx, y: ry, width: sichtbar.b + 16, height: sichtbar.h + 16, fill: 'url(#raster1)', class: 'raster' }));
-    welt.append(sv('rect', { x: rx, y: ry, width: sichtbar.b + 16, height: sichtbar.h + 16, fill: 'url(#raster8)', class: 'raster' }));
+    // Raster als Linien über den sichtbaren Bereich, immer 8-m-Schritte; 1-m-Linien nur bei starkem Zoom
+    const linien = (schritt: number, ueberspringe8: boolean): string => {
+      const d: string[] = [];
+      const x1 = sichtbar.x0 + sichtbar.b, y1 = sichtbar.y0 + sichtbar.h;
+      for (let x = Math.floor(sichtbar.x0 / schritt) * schritt; x <= x1; x += schritt) if (!(ueberspringe8 && x % RASTER === 0)) d.push(`M${x} ${sichtbar.y0}V${y1}`);
+      for (let y = Math.floor(sichtbar.y0 / schritt) * schritt; y <= y1; y += schritt) if (!(ueberspringe8 && y % RASTER === 0)) d.push(`M${sichtbar.x0} ${y}H${x1}`);
+      return d.join('');
+    };
+    if (zoom >= FEIN_AB_ZOOM) welt.append(sv('path', { d: linien(1, true), class: 'raster-fein' }));
+    if (zoom * RASTER >= 8) welt.append(sv('path', { d: linien(RASTER, false), class: 'raster-stark' }));
 
-    // Bänder unter den Maschinen
+    // Bänder unter den Maschinen, Etiketten über allem
+    const etiketten: SVGElement[] = [];
     if (ergebnis) {
-      const bandListe = verbindungen(ergebnis, platz, layout.bandTier);
-      const zaehler = new Map<string, number>();
-      const anzahl = new Map<string, number>();
-      for (const v of bandListe) anzahl.set(v.nach, (anzahl.get(v.nach) ?? 0) + 1);
-      for (const v of bandListe) {
-        const k = zaehler.get(v.nach) ?? 0;
-        zaehler.set(v.nach, k + 1);
-        welt.append(zeichneBand(v, (k - ((anzahl.get(v.nach) ?? 1) - 1) / 2) * 2.2));
+      for (const v of baender()) {
+        const [band, etikett] = zeichneBand(v);
+        welt.append(band);
+        etiketten.push(etikett);
       }
     }
+    const ports = ergebnis ? portsAllerMaschinen(ergebnis.positionen, platz) : new Map();
 
     for (const p of platz) {
       const r = rechteck(p);
-      const f = farbe(p.maschine);
       const kollidiert = kollision.has(p.id);
+      const f = kollidiert ? UEBERLAPPT : maschinenFarbe(p.maschine);
       const gewaehlt = auswahl === p.id;
       const klassen = ['maschine', kollidiert ? 'ueberlappt' : '', gewaehlt ? 'gewaehlt' : ''].filter(Boolean).join(' ');
       const gruppe = sv('g', { class: klassen, 'data-id': p.id });
@@ -190,48 +202,79 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
         y: r.y,
         width: r.b,
         height: r.t,
-        fill: kollidiert ? '#ff9a9a' : f.fuell,
-        stroke: kollidiert ? '#b00020' : f.rand,
+        rx: 0.6,
+        fill: f.fuell,
+        stroke: gewaehlt ? '#ffffff' : f.rand,
         'stroke-width': gewaehlt ? 0.7 : 0.35,
       });
       const mass = masseFuer(p.maschine);
-      gruppe.append(
-        sv('title', {}, `${itemName(idItem(p.id))}: ${maschinenName(p.maschine)}, ${r.b} × ${r.t} m${mass.standard ? ' (Standardmaß)' : ''}`),
-        kasten,
-      );
-      const zeilen = [itemName(idItem(p.id)), maschinenName(p.maschine) + (mass.standard ? ' *' : '')];
-      const laengste = Math.max(...zeilen.map((z) => z.length));
-      const fs = Math.max(0.8, Math.min(1.6, r.b / (laengste * 0.6)));
-      zeilen.forEach((z, i) => {
-        gruppe.append(
-          sv(
-            'text',
-            { x: r.x + r.b / 2, y: r.y + r.t / 2 + (i - (zeilen.length - 1) / 2) * fs * 1.25, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': fs, class: 'maschinentext' },
-            z,
-          ),
+      const voll = [itemName(idItem(p.id)), maschinenName(p.maschine) + (mass.standard ? ' *' : '')];
+      gruppe.append(sv('title', {}, `${voll[0]}: ${maschinenName(p.maschine)}, ${r.b} × ${r.t} m${mass.standard ? ' (Standardmaß)' : ''}`), kasten);
+      // Schrift passt in die Maschine: Größe nach Breite und Höhe, sonst gekürzt
+      const innen = Math.max(1, r.b - 3); // Platz für die Ports an den Kanten
+      const laengste = Math.max(...voll.map((z) => z.length));
+      const fs = Math.max(0.9, Math.min(1.6, innen / (laengste * 0.62), r.t / 4));
+      const maxZeichen = innen / (fs * 0.62);
+      voll.forEach((z, i) => {
+        const t = sv(
+          'text',
+          { x: r.x + r.b / 2, y: r.y + r.t / 2 + (i - (voll.length - 1) / 2) * fs * 1.25, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': fs, class: 'maschinentext' },
+          kuerze(z, maxZeichen),
         );
+        gruppe.append(t);
       });
       welt.append(gruppe);
+      const mp = ports.get(p.id);
+      if (mp) {
+        for (const e of mp.eingaenge) {
+          welt.append(sv('circle', { cx: e.x, cy: e.y, r: 0.9, class: 'port port-ein' }, sv('title', {}, `Eingang: ${itemName(e.item)}`)));
+        }
+        const a = mp.ausgang;
+        welt.append(sv('rect', { x: a.x - 0.9, y: a.y - 0.9, width: 1.8, height: 1.8, class: 'port port-aus' }, sv('title', {}, `Ausgang: ${itemName(a.item)}`)));
+      }
     }
+    for (const e of etiketten) welt.append(e);
     kinder.push(welt);
     svg.replaceChildren(...kinder);
     aktualisiereInfo(kollision);
   }
 
-  function zeichneBand(v: Verbindung, dy: number): SVGElement {
-    const letzter = v.punkte[v.punkte.length - 1];
-    const zy = letzter.y;
-    const punkte = v.punkte.map((p) => (p.y === zy ? { x: p.x, y: p.y + dy } : p));
+  /** Band als Linie samt Etikett (Rate, bei Überlast mit "!"-Marke); das Etikett wird später obenauf gelegt. */
+  function zeichneBand(v: Verbindung): [SVGElement, SVGElement] {
     const einheit = v.fluessig ? 'm³/min' : '/min';
-    const text = `${itemName(v.item)} ${fmt(v.rate)}${einheit}${v.ueberlastet ? ' !' : ''}`;
-    const ende = punkte[punkte.length - 1];
-    return sv(
+    const klasse = `band${v.ueberlastet ? ' ueberlastet' : ''}${v.fluessig ? ' fluessig' : ''}`;
+    const titel = `${itemName(v.item)}: ${fmt(v.rate)}${einheit}${v.ueberlastet ? `, schneller als Band Mk.${layout.bandTier} (${fmt(v.kapazitaet ?? 0)}/min)` : ''}`;
+    const linie = sv(
       'g',
-      { class: `band${v.ueberlastet ? ' ueberlastet' : ''}${v.fluessig ? ' fluessig' : ''}`, 'data-item': v.item, 'data-nach': v.nach },
-      sv('polyline', { points: punkte.map((p) => `${p.x},${p.y}`).join(' '), fill: 'none', 'stroke-width': 0.5, 'stroke-linejoin': 'round' }),
-      sv('text', { x: ende.x - 0.6, y: ende.y - 0.5, 'text-anchor': 'end', 'font-size': 1.3, class: 'bandtext' }, text),
+      { class: klasse, 'data-item': v.item, 'data-nach': v.nach, 'data-von-id': v.vonId ?? '', 'data-nach-id': v.nachId },
+      sv('title', {}, titel),
+      sv('polyline', { points: v.punkte.map((p) => `${p.x},${p.y}`).join(' '), fill: 'none', 'stroke-width': v.ueberlastet ? 0.9 : 0.5, 'stroke-linejoin': 'round' }),
     );
+    if (v.einspeisung) {
+      linie.append(sv('text', { x: v.einspeisung.x - 0.8, y: v.einspeisung.y, 'text-anchor': 'end', 'dominant-baseline': 'middle', 'font-size': 1.3, class: 'bandtext' }, itemName(v.item)));
+    }
+    const text = `${fmt(v.rate)}${einheit}`;
+    const fs = 1.2;
+    const b = text.length * fs * 0.6 + 0.8;
+    const h = fs + 0.6;
+    const etikett = sv(
+      'g',
+      { class: `bandetikett${v.ueberlastet ? ' ueberlastet' : ''}`, 'data-item': v.item, 'data-nach': v.nach },
+      sv('title', {}, titel),
+      sv('rect', { x: v.etikett.x - b / 2, y: v.etikett.y - h / 2, width: b, height: h, rx: 0.4, class: 'etikett-hg' }),
+      sv('text', { x: v.etikett.x, y: v.etikett.y, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': fs, class: 'bandtext' }, text),
+    );
+    if (v.ueberlastet) {
+      const w = h;
+      etikett.append(
+        sv('rect', { x: v.etikett.x - b / 2 - w - 0.2, y: v.etikett.y - h / 2, width: w, height: h, rx: 0.4, class: 'etikett-hg warn-hg' }),
+        sv('text', { x: v.etikett.x - b / 2 - w / 2 - 0.2, y: v.etikett.y, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': fs, class: 'bandtext warnzeichen' }, '!'),
+      );
+    }
+    return [linie, etikett];
   }
+
+  const nameMitNr = (id: string) => `${itemName(idItem(id))} #${Number(id.slice(id.lastIndexOf('#') + 1)) + 1}`;
 
   function aktualisiereInfo(kollision: Set<string>): void {
     const platz = layout.platzierungen;
@@ -260,7 +303,7 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
       );
     }
     if (ergebnis) {
-      const zu = verbindungen(ergebnis, platz, layout.bandTier).filter((v) => v.ueberlastet);
+      const zu = baender().filter((v) => v.ueberlastet);
       if (zu.length > 0) {
         const liste = el('ul', {});
         for (const v of zu) {
@@ -268,7 +311,7 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
             el(
               'li',
               {},
-              `${itemName(v.item)} nach ${itemName(v.nach)}: ${fmt(v.rate)}/min, ein Band Mk.${layout.bandTier} schafft ${v.kapazitaet}/min (${v.baenderNoetig} Bänder nötig).`,
+              `${itemName(v.item)} von ${v.vonId ? nameMitNr(v.vonId) : 'außen'} nach ${nameMitNr(v.nachId)}: ${fmt(v.rate)}/min, ein Band Mk.${layout.bandTier} schafft ${v.kapazitaet}/min (${v.baenderNoetig} Bänder nötig).`,
             ),
           );
         }
@@ -345,8 +388,12 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
       zeichne();
       return;
     }
-    const x = zieh.x0 + Math.round((m.x - zieh.px) / zoom);
-    const y = zieh.y0 + Math.round((m.y - zieh.py) / zoom);
+    // Kleine Wackler zählen nicht als Ziehen (sonst würde ein Klick eine Maschine aufs Raster rücken)
+    if (!zieh.bewegt && Math.hypot(m.x - zieh.px, m.y - zieh.py) < 3) return;
+    // Standard: auf 8 m einrasten, mit Umschalt 1 m fein
+    const fein = e.shiftKey;
+    const x = fein ? zieh.x0 + Math.round((m.x - zieh.px) / zoom) : Math.round((zieh.x0 + (m.x - zieh.px) / zoom) / RASTER) * RASTER;
+    const y = fein ? zieh.y0 + Math.round((m.y - zieh.py) / zoom) : Math.round((zieh.y0 + (m.y - zieh.py) / zoom) / RASTER) * RASTER;
     const p = layout.platzierungen.find((q) => q.id === (zieh as Zieh & { art: 'maschine' }).id);
     if (!p || (p.x === x && p.y === y)) return;
     zieh.bewegt = true;
@@ -358,7 +405,10 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
   const loslassen = () => {
     const z = zieh;
     zieh = null;
-    if (z?.art === 'maschine' && z.bewegt) aendere(layout, true);
+    if (z?.art === 'maschine' && z.bewegt) {
+      aendere(layout, true);
+      zeichne(); // jetzt mit vollständig gesuchten Wegen
+    }
   };
   svg.addEventListener('pointerup', loslassen);
   svg.addEventListener('pointercancel', loslassen);
