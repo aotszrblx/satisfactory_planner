@@ -363,4 +363,69 @@ describe('Layout-Ansicht', () => {
     // Alle Maschinen der Standardkette haben ein Maß
     expect(wurzel.querySelector('.layouthinweise .hinweis')).toBeNull();
   });
+
+  describe('Legende', () => {
+    const legende = () => wurzel.querySelector<HTMLDetailsElement>('details.layoutlegende')!;
+    const eintraege = () => [...legende().querySelectorAll('li')].map((l) => l.textContent!);
+
+    it('ist ein <details> mit Summary, zeigt nur platzierte Typen und die Port-Symbole', async () => {
+      start();
+      await oeffne();
+      expect(legende().tagName).toBe('DETAILS');
+      expect(legende().querySelector('summary')!.textContent).toBe('Legende');
+      expect(legende().hidden).toBe(false);
+      const e = eintraege();
+      expect(e).toContain('Constructor');
+      expect(e).toContain('Smelter');
+      expect(e).not.toContain('Manufacturer');
+      expect(e).not.toContain('Überlappt');
+      expect(e).toContain('Eingang');
+      expect(e).toContain('Ausgang');
+      expect(legende().querySelector('.port-ein')).not.toBeNull();
+      expect(legende().querySelector('.port-aus')).not.toBeNull();
+      expect(svg().nextElementSibling).toBe(legende());
+    });
+
+    it('Überlast-Eintrag nur bei überlastetem Band', async () => {
+      start();
+      await oeffne();
+      expect(eintraege().some((t) => /Überlast/.test(t))).toBe(false);
+      setze('#rate', '100');
+      setze('input[aria-label="Takt Iron Ingot in Prozent"]', '250');
+      setze('input[aria-label="Takt Iron Plate in Prozent"]', '250');
+      await oeffne();
+      expect(eintraege()).toContain('Überlast: rot = schneller als Band Mk.1');
+      expect(legende().querySelector('.band.ueberlastet')).not.toBeNull();
+      bandWahl('2');
+      expect(eintraege().some((t) => /Überlast/.test(t))).toBe(false);
+    });
+
+    it('Eintrag „Überlappt“ bei Kollision', async () => {
+      start();
+      await oeffne();
+      const [a, b] = gruppen().map((g) => g.getAttribute('data-id')!);
+      ziehe(a, box(b).x - box(a).x, box(b).y - box(a).y);
+      expect(eintraege()).toContain('Überlappt');
+    });
+
+    it('Offen-Zustand bleibt nach Zoom und Neuzeichnen', async () => {
+      start();
+      await oeffne();
+      const vorher = legende();
+      expect(vorher.open).toBe(false);
+      vorher.open = true;
+      knopf('+').click();
+      knopf('Einpassen').click();
+      expect(legende()).toBe(vorher);
+      expect(legende().open).toBe(true);
+    });
+
+    it('bei Rechenfehler versteckt', async () => {
+      start();
+      setze('#rate', '0');
+      await oeffne();
+      expect(legende().hidden).toBe(true);
+      expect(legende().querySelectorAll('li')).toHaveLength(0);
+    });
+  });
 });

@@ -78,7 +78,10 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
   const svg = sv('svg', { class: 'layout-svg', tabindex: '0', role: 'img', 'aria-label': 'Layout der Fabrik auf dem Raster' });
   svg.style.touchAction = 'none';
   const hilfe = el('p', { class: 'layouthilfe' }, 'Maschinen ziehen rastet auf 8 m ein, mit gedrückter Umschalttaste auf 1 m. Leeren Bereich ziehen verschiebt die Ansicht, Mausrad zoomt. Pfeiltasten verschieben die Auswahl um 1 m (mit Umschalt 8 m), R dreht.');
-  wurzel.append(el('h2', {}, 'Layout'), meldung, werkzeug, svg, info, hinweise, hilfe);
+  const legendeListe = el('ul', { class: 'legendeliste' });
+  const legende = el('details', { class: 'layoutlegende' }, el('summary', {}, 'Legende'), legendeListe);
+  legende.hidden = true;
+  wurzel.append(el('h2', {}, 'Layout'), meldung, werkzeug, svg, legende, info, hinweise, hilfe);
 
   // ----- Zustand -----
   let ergebnis: Ergebnis | null = null;
@@ -237,6 +240,36 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
     kinder.push(welt);
     svg.replaceChildren(...kinder);
     aktualisiereInfo(kollision);
+    aktualisiereLegende(kollision);
+  }
+
+  /** Legende unter dem Canvas: nur genutzte Typen; das <details> bleibt bestehen, nur die Liste wird ersetzt. */
+  function aktualisiereLegende(kollision: Set<string>): void {
+    const zeichen = (...kinder: SVGElement[]) => {
+      const k = sv('svg', { class: 'legende-zeichen', viewBox: '0 0 20 14', width: 20, height: 14, 'aria-hidden': 'true' });
+      k.append(...kinder);
+      return k;
+    };
+    const feld = (f: { fuell: string; rand: string }) =>
+      zeichen(sv('rect', { x: 1, y: 1, width: 18, height: 12, rx: 2, fill: f.fuell, stroke: f.rand, 'stroke-width': 1.5 }));
+    const band = (klasse: string) =>
+      zeichen(sv('g', { class: klasse }, sv('polyline', { points: '1,7 19,7', fill: 'none', 'stroke-width': 3 })));
+    const eintrag = (symbol: SVGElement, text: string) => el('li', {}, symbol, el('span', {}, text));
+
+    const zeilen: HTMLElement[] = [];
+    const typen = [...new Set(layout.platzierungen.map((p) => p.maschine))];
+    for (const t of typen) zeilen.push(eintrag(feld(maschinenFarbe(t)), maschinenName(t)));
+    if (kollision.size > 0) zeilen.push(eintrag(feld(UEBERLAPPT), 'Überlappt'));
+    if (ergebnis && typen.length > 0) {
+      zeilen.push(eintrag(zeichen(sv('circle', { cx: 10, cy: 7, r: 5, class: 'port port-ein' })), 'Eingang'));
+      zeilen.push(eintrag(zeichen(sv('rect', { x: 5, y: 2, width: 10, height: 10, class: 'port port-aus' })), 'Ausgang'));
+      const bs = baender();
+      if (bs.length > 0) zeilen.push(eintrag(band('band'), 'Band'));
+      if (bs.some((v) => v.fluessig)) zeilen.push(eintrag(band('band fluessig'), 'Flüssigkeit (Rohr)'));
+      if (bs.some((v) => v.ueberlastet)) zeilen.push(eintrag(band('band ueberlastet'), `Überlast: rot = schneller als Band Mk.${layout.bandTier}`));
+    }
+    legendeListe.replaceChildren(...zeilen);
+    legende.hidden = zeilen.length === 0;
   }
 
   /** Band als Linie samt Etikett (Rate, bei Überlast mit "!"-Marke); das Etikett wird später obenauf gelegt. */
@@ -478,6 +511,8 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
       if (!(e instanceof RechenFehler)) console.error(e);
       svg.replaceChildren();
       hinweise.replaceChildren();
+      legendeListe.replaceChildren();
+      legende.hidden = true;
       info.textContent = '';
       return;
     }
