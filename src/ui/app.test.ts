@@ -50,6 +50,11 @@ const klick = async (text: string) => {
 };
 const auswahl = () => wurzel.querySelector<HTMLSelectElement>('#plan')!;
 const planNamen = () => [...auswahl().options].map((o) => o.textContent);
+const waehleZiel = (id: string) => {
+  const feld = wurzel.querySelector<HTMLInputElement>('#zielitem')!;
+  feld.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  wurzel.querySelector<HTMLElement>(`#zielopt-${id}`)!.click();
+};
 const setzeRate = (wert: string) => {
   const r = wurzel.querySelector<HTMLInputElement>('#rate')!;
   r.value = wert;
@@ -348,7 +353,10 @@ describe('Takt', () => {
     start();
     setzeTakt('Iron Plate', '150');
     // 60/min bei 30/min je Constructor -> 2 Maschinen mit je 1 Shard
-    expect(taktZeile('Iron Plate').cells[7].textContent).toBe('Übertaktet: 1 Power-Shard(s) je Maschine, zusammen 2.');
+    const badge = taktZeile('Iron Plate').cells[7].querySelector('.badge.shards')!;
+    expect(badge.textContent).toBe('1×');
+    expect(badge.getAttribute('title')).toBe('Übertaktet: 1 Power-Shard(s) je Maschine, zusammen 2.');
+    expect(badge.getAttribute('aria-label')).toBe('Übertaktet: 1 Power-Shard(s) je Maschine, zusammen 2.');
     expect(taktZeile('Iron Plate').cells[2].textContent).toBe('2 → 2');
     expect(summenZeile('Gesamt').cells[4].textContent).toBe('2');
     expect(summenZeile('Constructor').cells[3].textContent).toBe('13,67'); // 2 × 4 MW × 1,7091
@@ -368,7 +376,9 @@ describe('Takt', () => {
     s.value = '200';
     s.dispatchEvent(new Event('input'));
     expect(taktFeld('Iron Plate').value).toBe('200');
-    expect(taktZeile('Iron Plate').cells[7].textContent).toMatch(/2 Power-Shard/);
+    const b2 = taktZeile('Iron Plate').cells[7].querySelector('.badge.shards')!;
+    expect(b2.textContent).toBe('2×');
+    expect(b2.getAttribute('title')).toMatch(/2 Power-Shard/);
   });
 
   it('ungültige Werte werden nicht übernommen und erklärt', () => {
@@ -422,9 +432,7 @@ describe('Takt', () => {
   it('Zielwechsel setzt den Takt zurück', () => {
     start();
     setzeTakt('Iron Plate', '150');
-    const liste = wurzel.querySelector<HTMLSelectElement>('#zielitem')!;
-    liste.value = 'iron-rod';
-    liste.dispatchEvent(new Event('change'));
+    waehleZiel('iron-rod');
     expect(taktFeld('Iron Rod').value).toBe('100');
   });
 });
@@ -464,9 +472,7 @@ describe('Extern beziehen', () => {
     await vi.advanceTimersByTimeAsync(600);
     start();
     expect(wurzel.querySelector('.blatt .externschalter')).not.toBeNull();
-    const liste = wurzel.querySelector<HTMLSelectElement>('#zielitem')!;
-    liste.value = 'iron-rod';
-    liste.dispatchEvent(new Event('change'));
+    waehleZiel('iron-rod');
     expect(wurzel.querySelectorAll('.externschalter input:checked')).toHaveLength(0);
   });
 });
@@ -493,9 +499,7 @@ describe('Fabriken', () => {
     start();
     antworten.frage = ['B'];
     await klick('Neu'); // B ist jetzt aktuell
-    const liste = wurzel.querySelector<HTMLSelectElement>('#zielitem')!;
-    liste.value = 'reinforced-iron-plate';
-    liste.dispatchEvent(new Event('change'));
+    waehleZiel('reinforced-iron-plate');
     setzeRate('20');
     const box = [...wurzel.querySelectorAll<HTMLInputElement>('.externschalter input')].find((b) => b.ariaLabel === 'Iron Plate extern beziehen')!;
     box.checked = true;
@@ -637,5 +641,63 @@ describe('Link', () => {
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     await vi.waitFor(() => expect(wurzel.querySelector('.meldung')!.textContent).toMatch(/Link konnte nicht/));
     expect(store.plaene()).toHaveLength(1);
+  });
+});
+
+describe('Top-Bar und ...-Menü', () => {
+  const menuKnopf = () => wurzel.querySelector<HTMLButtonElement>('button[aria-label="Weitere Aktionen"]')!;
+  const menue = () => wurzel.querySelector<HTMLElement>('[role=menu]')!;
+
+  it('Menüknopf hat die ARIA-Attribute, das Menü ist zu Beginn zu', () => {
+    start();
+    expect(menuKnopf().getAttribute('aria-haspopup')).toBe('menu');
+    expect(menuKnopf().getAttribute('aria-expanded')).toBe('false');
+    expect(menue().hidden).toBe(true);
+  });
+
+  it('öffnet per Klick und enthält alle Aktionen als menuitem', () => {
+    start();
+    menuKnopf().click();
+    expect(menue().hidden).toBe(false);
+    expect(menuKnopf().getAttribute('aria-expanded')).toBe('true');
+    const namen = [...menue().querySelectorAll('button[role=menuitem]')].map((b) => b.textContent);
+    expect(namen).toEqual(['Umbenennen', 'Duplizieren', 'Löschen', 'Export', 'Import', 'Link kopieren']);
+  });
+
+  it('schließt per Escape und setzt den Fokus auf den Knopf', () => {
+    start();
+    menuKnopf().click();
+    menue().querySelector('button')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(menue().hidden).toBe(true);
+    expect(menuKnopf().getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(menuKnopf());
+  });
+
+  it('schließt bei Klick daneben, aber nicht bei Klick im Menü', () => {
+    start();
+    menuKnopf().click();
+    menue().dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(menue().hidden).toBe(false);
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(menue().hidden).toBe(true);
+  });
+
+  it('schließt nach Auswahl einer Aktion', async () => {
+    start();
+    menuKnopf().click();
+    await klick('Duplizieren');
+    expect(menue().hidden).toBe(true);
+    expect(planNamen()).toHaveLength(2);
+  });
+
+  it('Pfeiltasten wandern durch die Einträge', () => {
+    start();
+    menuKnopf().click();
+    const punkte = [...menue().querySelectorAll('button')];
+    expect(document.activeElement).toBe(punkte[0]);
+    punkte[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(document.activeElement).toBe(punkte[1]);
+    punkte[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    expect(document.activeElement).toBe(punkte[0]);
   });
 });

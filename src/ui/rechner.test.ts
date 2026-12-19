@@ -40,27 +40,84 @@ describe('Rechner-Oberfläche (Rauchtest)', () => {
     expect(w.querySelector('[role=alert]')?.textContent).toContain('Rate');
   });
 
-  it('Suche filtert die Itemliste', () => {
+  const feld = (w: HTMLElement) => w.querySelector<HTMLInputElement>('#zielitem')!;
+  const tippe = (w: HTMLElement, text: string) => {
+    const f = feld(w);
+    f.value = text;
+    f.dispatchEvent(new Event('input'));
+  };
+  const taste = (w: HTMLElement, key: string) =>
+    feld(w).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  const optionen = (w: HTMLElement) => [...w.querySelectorAll<HTMLElement>('[role=listbox] [role=option]')];
+  const waehle = (w: HTMLElement, name: string) => {
+    tippe(w, name);
+    optionen(w).find((o) => o.textContent === name)!.click();
+  };
+
+  it('Combobox zeigt das aktuelle Ziel und hat die ARIA-Attribute', () => {
     const w = starte();
-    const suche = w.querySelector<HTMLInputElement>('#suche')!;
-    suche.value = 'screw';
-    suche.dispatchEvent(new Event('input'));
-    const namen = [...w.querySelectorAll('#zielitem option')].map((o) => o.textContent);
+    expect(feld(w).getAttribute('role')).toBe('combobox');
+    expect(feld(w).value).toBe('Computer');
+    expect(feld(w).getAttribute('aria-expanded')).toBe('false');
+    expect(feld(w).getAttribute('aria-controls')).toBe(w.querySelector('[role=listbox]')!.id);
+  });
+
+  it('Tippen filtert die Liste nach Name oder ID', () => {
+    const w = starte();
+    tippe(w, 'screw');
+    expect(feld(w).getAttribute('aria-expanded')).toBe('true');
+    const namen = optionen(w).map((o) => o.textContent);
     expect(namen.length).toBeGreaterThan(0);
     expect(namen.every((n) => n!.toLowerCase().includes('screw'))).toBe(true);
   });
 
+  it('Pfeiltasten und Enter wählen ein Ziel', () => {
+    const w = starte();
+    tippe(w, 'iron rod');
+    expect(feld(w).getAttribute('aria-activedescendant')).toBe(optionen(w)[0].id);
+    taste(w, 'Enter');
+    expect(feld(w).value).toBe('Iron Rod');
+    expect(feld(w).getAttribute('aria-expanded')).toBe('false');
+    expect(w.querySelector('summary')!.textContent).toContain('Iron Rod');
+    tippe(w, 'iron');
+    const erste = optionen(w)[0].id;
+    taste(w, 'ArrowDown');
+    expect(feld(w).getAttribute('aria-activedescendant')).not.toBe(erste);
+    taste(w, 'ArrowUp');
+    expect(feld(w).getAttribute('aria-activedescendant')).toBe(erste);
+  });
+
+  it('Escape schließt und stellt den Namen des Ziels wieder her', () => {
+    const w = starte();
+    tippe(w, 'xyz');
+    taste(w, 'Escape');
+    expect(feld(w).getAttribute('aria-expanded')).toBe('false');
+    expect(w.querySelector('[role=listbox]')!.hasAttribute('hidden')).toBe(true);
+    expect(feld(w).value).toBe('Computer');
+  });
+
+  it('Klick daneben schließt die Liste', () => {
+    const w = starte();
+    tippe(w, 'screw');
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(feld(w).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('Klick auf einen Eintrag wählt das Ziel und setzt Rezeptauswahl zurück', () => {
+    const w = starte();
+    waehle(w, 'Screws');
+    expect(feld(w).value).toBe('Screws');
+    expect(w.querySelector('summary')!.textContent).toContain('Screws');
+  });
+
   it('Alternativrezept lässt sich per Schalter wählen und zurücknehmen', () => {
     const w = starte();
-    const liste = w.querySelector<HTMLSelectElement>('#zielitem')!;
-    const suche = w.querySelector<HTMLInputElement>('#suche')!;
-    suche.value = 'Screw';
-    suche.dispatchEvent(new Event('input'));
-    liste.value = 'screw';
-    liste.dispatchEvent(new Event('change'));
+    waehle(w, 'Screws');
     const gruppe = () => [...w.querySelectorAll('fieldset')].find((f) => f.querySelector('legend')!.textContent === 'Screws')!;
     const cast = () => [...gruppe().querySelectorAll('label')].find((l) => l.textContent!.includes('Cast Screw'))!;
     const box = () => cast().querySelector('input')!;
+    expect(cast().querySelector('.badge.alt')!.textContent).toBe('Alt');
+    expect(cast().textContent).not.toContain('(Alternativ)');
     expect(box().checked).toBe(false);
     box().checked = true;
     box().dispatchEvent(new Event('change'));
@@ -75,21 +132,16 @@ describe('Rechner-Oberfläche (Rauchtest)', () => {
 
   it('Rezept, das einen Kreis bilden würde, ist gesperrt', () => {
     const w = starte();
-    const liste = w.querySelector<HTMLSelectElement>('#zielitem')!;
-    const suche = w.querySelector<HTMLInputElement>('#suche')!;
-    suche.value = 'Plastic';
-    suche.dispatchEvent(new Event('input'));
-    liste.value = 'plastic';
-    liste.dispatchEvent(new Event('change'));
-    const waehle = (item: string, rezeptName: string) => {
+    waehle(w, 'Plastic');
+    const waehleRezept = (item: string, rezeptName: string) => {
       const f = [...w.querySelectorAll('fieldset')].find((x) => x.querySelector('legend')!.textContent === item)!;
       const l = [...f.querySelectorAll('label')].find((x) => x.textContent!.includes(rezeptName))!;
       return l.querySelector('input')!;
     };
-    const plastik = waehle('Plastic', 'Recycled Plastic');
+    const plastik = waehleRezept('Plastic', 'Recycled Plastic');
     plastik.checked = true;
     plastik.dispatchEvent(new Event('change'));
-    expect(waehle('Rubber', 'Recycled Rubber').disabled).toBe(true);
+    expect(waehleRezept('Rubber', 'Recycled Rubber').disabled).toBe(true);
     expect(w.textContent).toContain('nicht wählbar');
   });
 });

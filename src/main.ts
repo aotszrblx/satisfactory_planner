@@ -7,10 +7,16 @@ const app = document.querySelector<HTMLDivElement>('#app')!;
 const kopf = document.createElement('header');
 kopf.className = 'kopfleiste';
 const titel = document.createElement('h1');
-titel.textContent = 'Satisfactory Planner';
+titel.append('Satisfactory ');
+const titelRest = document.createElement('span');
+titelRest.className = 'titel-rest';
+titelRest.textContent = 'Planner';
+titel.append(titelRest);
 const navigation = document.createElement('div');
 navigation.className = 'kopf-navigation';
-kopf.append(titel, navigation);
+const planBereich = document.createElement('div');
+planBereich.className = 'kopf-plan';
+kopf.append(titel, navigation, planBereich);
 
 const inhalt = document.createElement('div');
 inhalt.className = 'inhalt';
@@ -21,4 +27,4 @@ const appInhalt = document.createElement('div');
 inhalt.append(info, appInhalt);
 
 app.append(kopf, inhalt);
-starteApp(appInhalt, { reiterZiel: navigation });
+starteApp(appInhalt, { reiterZiel: navigation, planZiel: planBereich });
