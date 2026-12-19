@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import css from '../style.css?raw';
 import type { KeyValueStore } from '../storage/speicher';
 import { type Dialoge, starteApp } from './app';
 
@@ -116,6 +117,14 @@ describe('Layout-Ansicht', () => {
     expect(svg().querySelectorAll('pattern#bodenplatten').length).toBe(1);
     expect(svg().querySelectorAll('rect.bodenplatten').length).toBe(1);
     expect(svg().querySelector('rect.bodenplatten')!.getAttribute('fill')).toBe('url(#bodenplatten)');
+    // Wirksame Füllung: CSS schlägt das fill-Attribut, also darf keine CSS-Regel auf die Muster-Variante eine Füllung setzen
+    const el = svg().querySelector('rect.bodenplatten')!;
+    for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/(^|[^\w-])fill\s*:/.test(m[2])) continue;
+      for (const sel of m[1].split(',').map((s: string) => s.trim())) {
+        if (/^[.#\w\-\s>:]+$/.test(sel)) expect(el.matches(sel), `CSS-Regel "${sel}" überschreibt die Muster-Füllung`).toBe(false);
+      }
+    }
     expect(svg().querySelector('.raster-stark')).not.toBeNull();
     // Belegte Platten sind markiert
     expect(svg().querySelectorAll('.platte-belegt').length).toBeGreaterThan(0);

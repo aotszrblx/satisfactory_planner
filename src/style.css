@@ -647,8 +647,12 @@ th:not(:first-child) {
 }
 
 .bodenplatten {
-  fill: #151b24; /* flache Tönung, wenn die Platten zu klein für Schachbrett sind */
   pointer-events: none;
+}
+
+/* flache Tönung nur, wenn die Platten zu klein für das Schachbrett sind (beim Muster darf keine fill-Regel greifen) */
+.bodenplatten-flach {
+  fill: #151b24;
 }
 
 .platte-a {

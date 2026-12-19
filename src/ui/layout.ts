@@ -258,7 +258,8 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
     }
     welt.append(sv('rect', {
       x: String(sichtbar.x0), y: String(sichtbar.y0), width: String(sichtbar.b), height: String(sichtbar.h),
-      class: 'bodenplatten', fill: plattenGross ? 'url(#bodenplatten)' : '',
+      class: plattenGross ? 'bodenplatten' : 'bodenplatten bodenplatten-flach',
+      ...(plattenGross ? { fill: 'url(#bodenplatten)' } : {}),
     }));
     // Belegte Platten (von mindestens einer Maschine überdeckt) etwas heller
     for (const schluessel of belegtePlatten(platz)) {
