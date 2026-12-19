@@ -7,7 +7,7 @@ import { BAND_KAPAZITAET, bewerte, fluesse, kapazitaet, verbindungen, verteile }
 import { maschinenFarbe } from './farben';
 import { maschinenPorts, portsAllerMaschinen } from './ports';
 import { etikettPunkt, route } from './routing';
-import { FOUNDATION, flaeche, rechteck, ueberlappen, ueberlappungen } from './geometrie';
+import { FOUNDATION, belegtePlatten, flaeche, rechteck, ueberlappen, ueberlappungen } from './geometrie';
 import { abmessung, masseFuer } from './masse';
 import type { Layout, Platzierung } from './typen';
 import { GASSE, instanzen, schlageVor } from './vorschlag';
@@ -539,5 +539,24 @@ describe('Fläche und Foundations', () => {
     const f = flaeche(l);
     expect(f.foundations).toBe(Math.ceil(f.breite / 8) * Math.ceil(f.hoehe / 8));
     expect(f.gesamt).toBeGreaterThan(f.maschinen);
+  });
+});
+
+describe('belegtePlatten', () => {
+  const mk = (x: number, y: number): Platzierung => ({ id: 'a', maschine: 'Desc_ConstructorMk1_C', x, y, drehung: 0 } as Platzierung);
+  it('leer ohne Maschinen', () => {
+    expect(belegtePlatten([]).size).toBe(0);
+  });
+  it('markiert alle überdeckten Platten, Kantenberührung zählt nicht', () => {
+    const p = mk(0, 0);
+    const r = rechteck(p);
+    const s = belegtePlatten([p]);
+    expect(s.has('0,0')).toBe(true);
+    expect(s.size).toBe(Math.ceil(r.b / FOUNDATION) * Math.ceil(r.t / FOUNDATION));
+    const q = mk(5, 3);
+    const rq = rechteck(q);
+    const sq = belegtePlatten([q]);
+    expect(sq.has(`${Math.floor(5 / FOUNDATION)},${Math.floor(3 / FOUNDATION)}`)).toBe(true);
+    expect(sq.has(`${Math.floor((5 + rq.b - 0.001) / FOUNDATION)},${Math.floor((3 + rq.t - 0.001) / FOUNDATION)}`)).toBe(true);
   });
 });

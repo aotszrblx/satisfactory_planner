@@ -109,11 +109,17 @@ describe('Layout-Ansicht', () => {
     expect(svg().textContent).toContain('Iron Plate');
   });
 
-  it('zeichnet ein Raster mit feinen und kräftigen Linien', async () => {
+  it('zeichnet Bodenplatten-Kacheln, Fugen und feine Linien erst bei Zoom', async () => {
     start();
     await oeffne();
-    // 8-m-Linien immer, 1-m-Linien erst bei starkem Zoom
+    // Ein Pattern und ein einziges Rechteck, nicht eines je Platte
+    expect(svg().querySelectorAll('pattern#bodenplatten').length).toBe(1);
+    expect(svg().querySelectorAll('rect.bodenplatten').length).toBe(1);
+    expect(svg().querySelector('rect.bodenplatten')!.getAttribute('fill')).toBe('url(#bodenplatten)');
     expect(svg().querySelector('.raster-stark')).not.toBeNull();
+    // Belegte Platten sind markiert
+    expect(svg().querySelectorAll('.platte-belegt').length).toBeGreaterThan(0);
+    // 1-m-Linien erst bei starkem Zoom
     expect(svg().querySelector('.raster-fein')).toBeNull();
     for (let i = 0; i < 12 && !svg().querySelector('.raster-fein'); i++) knopf('+').click();
     expect(svg().querySelector('.raster-fein')).not.toBeNull();
