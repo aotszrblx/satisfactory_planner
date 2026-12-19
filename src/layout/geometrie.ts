@@ -94,3 +94,19 @@ export function flaeche(platzierungen: Platzierung[]): Flaeche {
 export function auf8(n: number): number {
   return Math.ceil(n / FOUNDATION - 1e-9) * FOUNDATION + 0; // + 0 vermeidet -0
 }
+
+/**
+ * Alle 8-m-Platten, die von mindestens einer Maschine überdeckt werden.
+ * Schlüssel 'px,py' mit Plattenindex (Weltkoordinate / 8, abgerundet). Bloßes Berühren der Kante zählt nicht.
+ */
+export function belegtePlatten(platzierungen: Platzierung[]): Set<string> {
+  const menge = new Set<string>();
+  for (const p of platzierungen) {
+    const r = rechteck(p);
+    if (r.b <= 0 || r.t <= 0) continue;
+    const x0 = Math.floor(r.x / FOUNDATION), x1 = Math.ceil((r.x + r.b) / FOUNDATION) - 1;
+    const y0 = Math.floor(r.y / FOUNDATION), y1 = Math.ceil((r.y + r.t) / FOUNDATION) - 1;
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) menge.add(`${x},${y}`);
+  }
+  return menge;
+}

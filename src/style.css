@@ -646,6 +646,29 @@ th:not(:first-child) {
   pointer-events: none;
 }
 
+.bodenplatten {
+  pointer-events: none;
+}
+
+/* flache Tönung nur, wenn die Platten zu klein für das Schachbrett sind (beim Muster darf keine fill-Regel greifen) */
+.bodenplatten-flach {
+  fill: #151b24;
+}
+
+.platte-a {
+  fill: #161c26;
+}
+
+.platte-b {
+  fill: #1a212d;
+}
+
+.platte-belegt {
+  fill: #ffffff;
+  fill-opacity: 0.06;
+  pointer-events: none;
+}
+
 .raster-fein {
   stroke: #1f2630;
   stroke-width: 1px;
