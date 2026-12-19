@@ -11,7 +11,12 @@ export interface Platzierung {
   x: number;
   y: number;
   drehung: Drehung;
+  /** Stockwerk, ganze Zahl 0..MAX_EBENEN-1. Fehlt = 0 (Erdgeschoss). */
+  ebene?: number;
 }
+
+/** Höchste Anzahl Stockwerke je Layout. */
+export const MAX_EBENEN = 16;
 
 /** Layout eines Plans (Teil der Plandaten). */
 export interface Layout {
@@ -20,6 +25,8 @@ export interface Layout {
   bandTier: number;
   /** true, sobald der Nutzer etwas von Hand verändert hat */
   manuell: boolean;
+  /** Anzahl Stockwerke, ganze Zahl 1..MAX_EBENEN. Fehlt = 1. */
+  ebenenAnzahl?: number;
 }
 
 /** Eine Maschine, die der Rechner für einen Plan verlangt (noch ohne Ort). */
@@ -40,4 +47,16 @@ export interface Abmessung {
 
 export function leeresLayout(): Layout {
   return { platzierungen: [], bandTier: 1, manuell: false };
+}
+
+/** Stockwerk einer Platzierung (fehlendes Feld = 0). */
+export function ebeneVon(p: Pick<Platzierung, 'ebene'>): number {
+  return p.ebene ?? 0;
+}
+
+/** Anzahl Stockwerke: Angabe im Layout, mindestens aber so viele, wie die Platzierungen brauchen. */
+export function anzahlEbenen(layout: Layout): number {
+  let hoechste = 0;
+  for (const p of layout.platzierungen) hoechste = Math.max(hoechste, ebeneVon(p));
+  return Math.max(layout.ebenenAnzahl ?? 1, hoechste + 1);
 }

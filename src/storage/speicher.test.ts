@@ -413,3 +413,77 @@ describe('Migration', () => {
     expect(() => migriere([])).toThrow(SpeicherFehler);
   });
 });
+
+describe('Stockwerke im Speicherformat', () => {
+  const mit = (layout: unknown, schemaVersion = 5) => ({
+    schemaVersion, id: 'a', name: 'N', erstellt: 1, geändert: 2,
+    daten: { zielItem: 'x', rate: 1, rezeptAuswahl: {}, layout },
+  });
+  const basis = { id: 'm#0', maschine: 'smelter', x: 0, y: 0, drehung: 0 as const };
+  const art = (f: () => unknown) => {
+    try {
+      f();
+    } catch (e) {
+      return e instanceof SpeicherFehler ? e.art : 'anderer Fehler';
+    }
+    return 'kein Fehler';
+  };
+
+  it('alter Plan ohne ebene lädt unverändert, Roundtrip erzeugt keine neuen Felder', () => {
+    for (const v of [1, 2, 3, 4, 5]) {
+      const alt = v === 5 ? mit({ platzierungen: [basis], bandTier: 2, manuell: true }, 5) : mit(undefined, v);
+      const p = liesPlan(alt);
+      const roh = JSON.stringify(liesPlan(JSON.parse(JSON.stringify(p))));
+      expect(roh, `v${v}`).toBe(JSON.stringify(p));
+      expect(roh).not.toContain('ebene');
+      for (const q of p.daten.layout!.platzierungen) expect(q.ebene ?? 0).toBe(0);
+    }
+  });
+
+  it('ebene 0 und ebenenAnzahl 1 werden nicht gespeichert', () => {
+    const l = liesPlan(mit({ platzierungen: [{ ...basis, ebene: 0 }], bandTier: 1, manuell: false, ebenenAnzahl: 1 })).daten.layout!;
+    expect(l).toEqual({ platzierungen: [basis], bandTier: 1, manuell: false });
+    expect(JSON.stringify(l)).not.toContain('ebene');
+  });
+
+  it('Ebenen 0/1/2 und ebenenAnzahl bleiben erhalten', () => {
+    const layout = {
+      platzierungen: [basis, { ...basis, id: 'm#1', ebene: 1 }, { ...basis, id: 'm#2', ebene: 2 }],
+      bandTier: 1, manuell: true, ebenenAnzahl: 5,
+    };
+    const p = liesPlan(mit(layout));
+    expect(p.daten.layout).toEqual(layout);
+    expect(liesPlan(JSON.parse(JSON.stringify(p))).daten.layout).toEqual(layout);
+    const { sp } = neu();
+    const q = sp.anlegen('S', { ...daten, layout });
+    expect(sp.laden(q.id)?.daten.layout).toEqual(layout);
+  });
+
+  it('ungültige ebene und ebenenAnzahl sind Fehler', () => {
+    for (const e of [-1, 1.5, '1', 99, 16, null, NaN]) {
+      expect(art(() => liesPlan(mit({ platzierungen: [{ ...basis, ebene: e }] }))), `ebene ${String(e)}`).toBe('ungueltig');
+    }
+    for (const n of [0, 17, '2', 1.5, null]) {
+      expect(art(() => liesPlan(mit({ platzierungen: [basis], ebenenAnzahl: n }))), `anzahl ${String(n)}`).toBe('ungueltig');
+    }
+    expect(art(() => liesPlan(mit({ platzierungen: [{ ...basis, ebene: 15 }], ebenenAnzahl: 16 })))).toBe('kein Fehler');
+  });
+
+  it('zu kleine ebenenAnzahl wird angehoben', () => {
+    const l = liesPlan(mit({ platzierungen: [{ ...basis, ebene: 3 }], ebenenAnzahl: 2 })).daten.layout!;
+    expect(l.ebenenAnzahl).toBe(4);
+    const l1 = liesPlan(mit({ platzierungen: [{ ...basis, ebene: 1 }], ebenenAnzahl: 1 })).daten.layout!;
+    expect(l1.ebenenAnzahl).toBe(2);
+  });
+
+  it('unbekannte Felder werden weiter verworfen', () => {
+    const l = liesPlan(mit({ platzierungen: [{ ...basis, ebene: 1, boese: 1 }], ebenenAnzahl: 2, extra: 1 })).daten.layout!;
+    expect(l.platzierungen[0]).toEqual({ ...basis, ebene: 1 });
+    expect(l).not.toHaveProperty('extra');
+  });
+
+  it('Limit der Platzierungen gilt gesamt, auch mit Ebenen', () => {
+    const viele = Array.from({ length: 2001 }, (_, i) => ({ ...basis, id: `m#${i}`, ebene: i % 3 }));
+    expect(art(() => liesPlan(mit({ platzierungen: viele })))).toBe('ungueltig');
+  });
+});

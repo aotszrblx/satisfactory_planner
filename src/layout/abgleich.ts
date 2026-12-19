@@ -3,7 +3,7 @@
 // verschwundene fallen weg.
 import { rechteKante, GASSE, instanzen, ordneSpalten, schlageVor, type Optionen } from './vorschlag';
 import type { Ergebnis } from '../calc/typen';
-import type { Layout, Platzierung } from './typen';
+import { ebeneVon, type Layout, type Platzierung } from './typen';
 
 type Eingabe = Pick<Ergebnis, 'baum' | 'positionen'>;
 
@@ -36,6 +36,6 @@ export function gleichePlatzierungen(a: Platzierung[], b: Platzierung[]): boolea
   const m = new Map(a.map((p) => [p.id, p]));
   return b.every((p) => {
     const q = m.get(p.id);
-    return q !== undefined && q.maschine === p.maschine && q.x === p.x && q.y === p.y && q.drehung === p.drehung;
+    return q !== undefined && q.maschine === p.maschine && q.x === p.x && q.y === p.y && q.drehung === p.drehung && ebeneVon(q) === ebeneVon(p);
   });
 }

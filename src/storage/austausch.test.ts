@@ -190,3 +190,35 @@ describe('Link', () => {
     expect(await art(() => entwurfAusHash('plan=r' + 'A'.repeat(MAX_GROESSE + 1)))).toBe('zu-gross');
   });
 });
+
+describe('Stockwerke in Datei und Link', () => {
+  const mehr: Plan = {
+    ...plan,
+    daten: {
+      ...plan.daten,
+      layout: {
+        platzierungen: [
+          { id: 'a#0', maschine: 'smelter', x: 0, y: 0, drehung: 0 },
+          { id: 'a#1', maschine: 'smelter', x: 0, y: 0, drehung: 0, ebene: 1 },
+          { id: 'a#2', maschine: 'smelter', x: 0, y: 0, drehung: 90, ebene: 2 },
+        ],
+        bandTier: 1, manuell: true, ebenenAnzahl: 4,
+      },
+    },
+  };
+
+  it('Datei-Roundtrip erhält Ebenen', () => {
+    const e = liesEntwurfAusText(exportiere(mehr).inhalt);
+    expect(e.daten.layout).toEqual(mehr.daten.layout);
+  });
+
+  it('Link-Roundtrip erhält Ebenen', async () => {
+    const e = await entwurfAusHash(await planZuHash(mehr));
+    expect(e.daten.layout).toEqual(mehr.daten.layout);
+  });
+
+  it('alter Plan ohne Ebenen bleibt ohne neue Felder', async () => {
+    expect(JSON.stringify((liesEntwurfAusText(exportiere(plan).inhalt)).daten.layout)).not.toContain('ebene');
+    expect(JSON.stringify((await entwurfAusHash(await planZuHash(plan))).daten.layout)).not.toContain('ebene');
+  });
+});

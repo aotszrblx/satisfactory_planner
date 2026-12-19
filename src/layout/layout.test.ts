@@ -7,9 +7,9 @@ import { BAND_KAPAZITAET, bewerte, fluesse, kapazitaet, verbindungen, verteile }
 import { maschinenFarbe } from './farben';
 import { maschinenPorts, portsAllerMaschinen } from './ports';
 import { etikettPunkt, route } from './routing';
-import { FOUNDATION, flaeche, rechteck, ueberlappen, ueberlappungen } from './geometrie';
+import { FOUNDATION, flaeche, flaecheJeEbene, rechteck, umschliessend, ueberlappen, ueberlappungen } from './geometrie';
 import { abmessung, masseFuer } from './masse';
-import type { Layout, Platzierung } from './typen';
+import { MAX_EBENEN, anzahlEbenen, ebeneVon, leeresLayout, type Layout, type Platzierung } from './typen';
 import { GASSE, instanzen, schlageVor } from './vorschlag';
 
 const p = (id: string, maschine: string, x: number, y: number, drehung: 0 | 90 = 0): Platzierung => ({ id, maschine, x, y, drehung });
@@ -539,5 +539,93 @@ describe('Fläche und Foundations', () => {
     const f = flaeche(l);
     expect(f.foundations).toBe(Math.ceil(f.breite / 8) * Math.ceil(f.hoehe / 8));
     expect(f.gesamt).toBeGreaterThan(f.maschinen);
+  });
+});
+
+describe('Stockwerke', () => {
+  const e = (id: string, maschine: string, x: number, y: number, ebene?: number): Platzierung =>
+    ebene === undefined ? p(id, maschine, x, y) : { ...p(id, maschine, x, y), ebene };
+
+  it('Helfer: ebeneVon, anzahlEbenen, leeresLayout ohne neue Felder', () => {
+    expect(MAX_EBENEN).toBe(16);
+    expect(ebeneVon(p('a', 'smelter', 0, 0))).toBe(0);
+    expect(ebeneVon(e('a', 'smelter', 0, 0, 3))).toBe(3);
+    expect(leeresLayout()).toEqual({ platzierungen: [], bandTier: 1, manuell: false });
+    expect(anzahlEbenen(leeresLayout())).toBe(1);
+    expect(anzahlEbenen({ ...leeresLayout(), ebenenAnzahl: 4 })).toBe(4);
+    expect(anzahlEbenen({ ...leeresLayout(), ebenenAnzahl: 2, platzierungen: [e('a', 'smelter', 0, 0, 5)] })).toBe(6);
+  });
+
+  it('gleiche Position auf Ebene 0 und 1 überlappt nicht, auf derselben Ebene schon', () => {
+    expect(ueberlappungen([e('a', 'smelter', 0, 0, 0), e('b', 'smelter', 0, 0, 1)]).size).toBe(0);
+    expect(ueberlappungen([e('a', 'smelter', 0, 0, 1), e('b', 'smelter', 2, 2, 1)])).toEqual(new Set(['a', 'b']));
+  });
+
+  it('fehlendes ebene zählt als Ebene 0', () => {
+    expect(ueberlappungen([e('a', 'smelter', 0, 0), e('b', 'smelter', 0, 0, 0)])).toEqual(new Set(['a', 'b']));
+    expect(ueberlappungen([e('a', 'smelter', 0, 0), e('b', 'smelter', 0, 0, 1)]).size).toBe(0);
+  });
+
+  it('umschliessend und flaeche: mit und ohne Ebene', () => {
+    const l = [e('a', 'constructor', 0, 0), e('b', 'constructor', 0, 0, 1), e('c', 'constructor', 20, 0, 1)];
+    expect(umschliessend(l, 0)).toEqual({ x: 0, y: 0, b: 8, t: 10 });
+    expect(umschliessend(l, 1)).toEqual({ x: 0, y: 0, b: 28, t: 10 });
+    expect(umschliessend(l, 2)).toBeNull();
+    expect(umschliessend(l)).toEqual({ x: 0, y: 0, b: 28, t: 10 });
+    const f0 = flaeche(l, 0);
+    const f1 = flaeche(l, 1);
+    expect(f0.foundations).toBe(2);
+    expect(f1.foundations).toBe(8);
+    const gesamt = flaeche(l);
+    expect(gesamt.foundations).toBe(10);
+    expect(gesamt.gesamt).toBe(f0.gesamt + f1.gesamt);
+    expect(gesamt.maschinen).toBe(f0.maschinen + f1.maschinen);
+    expect(gesamt.foundationsX).toBe(f0.foundationsX + f1.foundationsX);
+    expect(gesamt.foundationsY).toBe(f0.foundationsY + f1.foundationsY);
+    expect(gesamt.breite).toBe(28);
+    expect(gesamt.hoehe).toBe(10);
+  });
+
+  it('flaecheJeEbene: belegte Ebenen aufsteigend, Summe der Foundations stimmt', () => {
+    const l = [e('c', 'constructor', 20, 0, 3), e('a', 'constructor', 0, 0), e('b', 'manufacturer', 0, 0, 1)];
+    const je = flaecheJeEbene(l);
+    expect(je.map((x) => x.ebene)).toEqual([0, 1, 3]);
+    expect(je[0]).toMatchObject({ ebene: 0, ...flaeche(l, 0) });
+    expect(je[1].foundations).toBe(flaeche(l, 1).foundations);
+    expect(je.reduce((s, x) => s + x.foundations, 0)).toBe(flaeche(l).foundations);
+    expect(flaecheJeEbene([])).toEqual([]);
+  });
+
+  it('einebenige Layouts liefern dasselbe wie vorher', () => {
+    const l = schlageVor(berechne({ zielItem: 'computer', rate: 5 }));
+    expect(flaeche(l)).toEqual(flaeche(l, 0));
+    expect(flaecheJeEbene(l)).toHaveLength(1);
+    expect(umschliessend(l)).toEqual(umschliessend(l, 0));
+    expect(flaeche([])).toEqual({ breite: 0, hoehe: 0, gesamt: 0, maschinen: 0, foundations: 0, foundationsX: 0, foundationsY: 0 });
+  });
+
+  it('schlageVor liefert nur Ebene 0 und ohne ebene-Feld', () => {
+    const l = schlageVor(berechne({ zielItem: 'computer', rate: 5 }));
+    expect(l.length).toBeGreaterThan(0);
+    for (const x of l) {
+      expect(ebeneVon(x)).toBe(0);
+      expect('ebene' in x).toBe(false);
+    }
+  });
+
+  it('gleichePlatzierungen erkennt Ebenenwechsel', () => {
+    expect(gleichePlatzierungen([e('a', 'smelter', 0, 0)], [e('a', 'smelter', 0, 0, 1)])).toBe(false);
+    expect(gleichePlatzierungen([e('a', 'smelter', 0, 0)], [e('a', 'smelter', 0, 0, 0)])).toBe(true);
+    expect(gleichePlatzierungen([e('a', 'smelter', 0, 0, 2)], [e('a', 'smelter', 0, 0, 2)])).toBe(true);
+  });
+
+  it('gleicheAb behält ebene und ebenenAnzahl bei manuellen Layouts', () => {
+    const erg = berechne({ zielItem: 'computer', rate: 5 });
+    const basis = gleicheAb(erg, { ...leeresLayout(), manuell: true });
+    const mit = basis.platzierungen.map((x, i) => (i === 0 ? { ...x, ebene: 2 } : x));
+    const l = gleicheAb(erg, { ...basis, platzierungen: mit, manuell: true, ebenenAnzahl: 4 });
+    expect(l.platzierungen[0].ebene).toBe(2);
+    expect(l.ebenenAnzahl).toBe(4);
+    expect(l.platzierungen.slice(1).every((x) => ebeneVon(x) === 0)).toBe(true);
   });
 });
