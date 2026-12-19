@@ -18,7 +18,7 @@ Spieldaten und ihre Quelle: `src/data/README.md`.
 
 ## Oberfläche
 
-Eine schlanke Top-Bar hält Plan-Auswahl und Aktionen zusammen. Das Menü `...` bietet Umbenennen, Duplizieren, Löschen, Export, Import und Link kopieren. Das Ziel wählst du in einer Combobox mit Suche. Nutzt ein Schritt in der Takt-Tabelle ein Alternativrezept, zeigt ihn das Badge „Alt“.
+Eine schlanke Top-Bar hält Plan-Auswahl und Aktionen zusammen. Das Menü `...` bietet Umbenennen, Duplizieren, Löschen, Export, Import und Link kopieren. Das Ziel wählst du in einer Combobox mit Suche. In der Rezeptauswahl kennzeichnet das Badge „Alt“ Alternativrezepte. Die Takt-Tabelle ist kompakt gehalten.
 
 ![Oberfläche, breite Ansicht](docs/screenshots/v15-breit.png)
 
