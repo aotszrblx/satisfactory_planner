@@ -172,7 +172,7 @@ export function verbindungen(
       const e = eingang(abnehmer[j]);
       if (!e) continue;
       const a = ports.get(lieferer[i].id)!.ausgang;
-      fertig(f, f.rate * anteil, lieferer[i].id, abnehmer[j].id, router.route(a, a.aus, e, e.aus), null);
+      fertig(f, f.rate * anteil, lieferer[i].id, abnehmer[j].id, router.route(a, a.aus, e, e.aus, `${lieferer[i].id}|${f.item}`), null);
     }
   }
   return aus;

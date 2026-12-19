@@ -26,7 +26,7 @@ export function gleicheAb(ergebnis: Eingabe, layout: Layout, opt: Optionen = {})
     if (alt && alt.maschine === inst.maschine) behalten.push({ ...alt });
     else neu.push(inst);
   }
-  const angefuegt = neu.length > 0 ? ordneSpalten(neu, rechteKante(behalten) + (behalten.length > 0 ? GASSE : 0), opt) : [];
+  const angefuegt = neu.length > 0 ? ordneSpalten(neu, rechteKante(behalten) + (behalten.length > 0 ? GASSE : 0), { ...opt, mittig: false }) : [];
   return { ...layout, platzierungen: [...behalten, ...angefuegt] };
 }
 
