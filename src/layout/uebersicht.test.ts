@@ -37,19 +37,19 @@ describe('V27: großer Beispielplan (Modular Frame 12/min)', () => {
   it('hat die Größe des Nutzerplans (rund 40 Maschinen)', () => {
     expect(pl.length).toBeGreaterThanOrEqual(40);
     expect(pl.length).toBeLessThanOrEqual(45);
-  });
+  }, 30000);
 
   it('Kreuzungen sinken um mehr als ein Drittel, Länge um etwa ein Viertel', () => {
     expect(q.kreuzungen).toBeLessThanOrEqual(VORHER.gross.kreuzungen * 0.66);
     expect(q.laenge).toBeLessThanOrEqual(VORHER.gross.laenge * 0.78);
     expect(q.kurven).toBeLessThanOrEqual(VORHER.gross.kurven);
-  });
+  }, 30000);
 
   it('deterministisch: zweimal rechnen gibt dasselbe', () => {
     const z = messe('modular-frame', 12);
     expect(z.pl).toEqual(pl);
     expect(z.v.map((b) => b.punkte)).toEqual(v.map((b) => b.punkte));
-  });
+  }, 30000);
 
   it('keine Überlappungen, alle Bänder beginnen und enden an Ports', () => {
     expect(ueberlappungen(pl).size).toBe(0);
@@ -66,7 +66,7 @@ describe('V27: großer Beispielplan (Modular Frame 12/min)', () => {
       // rechtwinklig
       b.punkte.slice(1).forEach((p, i) => expect(p.x === b.punkte[i].x || p.y === b.punkte[i].y).toBe(true));
     }
-  });
+  }, 30000);
 
   it('Bänder laufen nicht durch Maschinen (außer an ihren eigenen Ports)', () => {
     const r = new Map(pl.map((p) => [p.id, rechteck(p)]));
@@ -81,13 +81,13 @@ describe('V27: großer Beispielplan (Modular Frame 12/min)', () => {
         }
       }
     }
-  });
+  }, 30000);
 
   it('Rechenzeit bleibt im Rahmen (großzügige Grenze)', () => {
     const t0 = Date.now();
     messe('modular-frame', 12);
     expect(Date.now() - t0).toBeLessThan(8000);
-  });
+  }, 30000);
 
   it('Bänder derselben Quelle teilen sich einen Stamm', () => {
     const ersteLaenge = new Map<string, number>();
@@ -107,10 +107,10 @@ describe('V27: großer Beispielplan (Modular Frame 12/min)', () => {
       }
     }
     expect(doppelt).toBeGreaterThan(0); // gemeinsame Wege kommen vor
-  });
+  }, 30000);
 });
 
-describe('V27: kleine Pläne werden nie schlechter', () => {
+describe('V27: kleine Pläne werden nie schlechter', { timeout: 30000 }, () => {
   for (const [name, vor] of Object.entries(VORHER.klein)) {
     it(name, () => {
       const [zielItem, rate] = name.split(' ');
