@@ -12,6 +12,7 @@ import { flaeche, rechteck, ueberlappungen, umschliessend } from '../layout/geom
 import { masseFuer, STANDARD_MASS } from '../layout/masse';
 import type { Layout, Platzierung } from '../layout/typen';
 import { leeresLayout } from '../layout/typen';
+import { dateiBasis } from '../storage/austausch';
 import { schlageVor, STANDARD_MAX_HOEHE } from '../layout/vorschlag';
 import type { PlanDaten } from '../storage/plan';
 import { el, fmt, sv } from './dom';
@@ -22,6 +23,10 @@ export interface LayoutOptionen {
   /** Übernimmt ein geändertes Layout in den Plan (löst das Autospeichern aus) */
   speichere(layout: Layout): void;
   bestaetige(text: string): boolean;
+  /** Name des aktuellen Plans (für den Dateinamen beim Bild-Export) */
+  planName(): string;
+  /** Speichert eine Datei (Standard: Browser-Download) */
+  download?: (dateiname: string, inhalt: string, mime?: string) => void;
 }
 
 const MIN_ZOOM = 0.2;
@@ -46,6 +51,15 @@ type Zieh =
   | { art: 'maschine'; id: string; px: number; py: number; x0: number; y0: number; bewegt: boolean }
   | { art: 'pan'; px: number; py: number; ox0: number; oy0: number };
 
+function bildDownload(dateiname: string, inhalt: string, mime = 'image/svg+xml'): void {
+  const url = URL.createObjectURL(new Blob([inhalt], { type: mime }));
+  const a = el('a', { href: url, download: dateiname });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige(): void } {
   const meldung = el('p', { class: 'meldung', role: 'status' });
 
@@ -63,6 +77,8 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
   const neuKnopf = knopf('Vorschlag neu berechnen', () => neuBerechnen());
   const zurueckKnopf = knopf('Rückgängig', () => rueckgaengig(), 'Rückgängig (Strg+Z)');
   const wiederKnopf = knopf('Wiederherstellen', () => wiederherstellen(), 'Wiederherstellen (Strg+Umschalt+Z)');
+  const bildKnopf = knopf('Als Bild speichern', () => speichereBild(), 'Aktuelle Ansicht als SVG-Datei herunterladen');
+  bildKnopf.disabled = true;
   zurueckKnopf.disabled = true;
   wiederKnopf.disabled = true;
   const werkzeug = el(
@@ -77,6 +93,7 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
     neuKnopf,
     zurueckKnopf,
     wiederKnopf,
+    bildKnopf,
   );
 
   const hinweise = el('div', { class: 'layouthinweise' });
@@ -226,12 +243,22 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
     if (zoom >= FEIN_AB_ZOOM) welt.append(sv('path', { d: linien(1, true), class: 'raster-fein' }));
     if (zoom * RASTER >= 8) welt.append(sv('path', { d: linien(RASTER, false), class: 'raster-stark' }));
 
+    welt.append(...zeichneInhalt(platz, kollision, auswahl));
+    kinder.push(welt);
+    svg.replaceChildren(...kinder);
+    aktualisiereInfo(kollision);
+    aktualisiereLegende(kollision);
+  }
+
+  /** Bänder, Maschinen, Ports und Etiketten (ohne Raster); gemeinsam für Live-Ansicht und Bild-Export. */
+  function zeichneInhalt(platz: Platzierung[], kollision: Set<string>, gewaehlteId: string | null): SVGElement[] {
+    const aus: SVGElement[] = [];
     // Bänder unter den Maschinen, Etiketten über allem
     const etiketten: SVGElement[] = [];
     if (ergebnis) {
       for (const v of baender()) {
         const [band, etikett] = zeichneBand(v);
-        welt.append(band);
+        aus.push(band);
         etiketten.push(etikett);
       }
     }
@@ -241,7 +268,7 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
       const r = rechteck(p);
       const kollidiert = kollision.has(p.id);
       const f = kollidiert ? UEBERLAPPT : maschinenFarbe(p.maschine);
-      const gewaehlt = auswahl === p.id;
+      const gewaehlt = gewaehlteId === p.id;
       const klassen = ['maschine', kollidiert ? 'ueberlappt' : '', gewaehlt ? 'gewaehlt' : ''].filter(Boolean).join(' ');
       const gruppe = sv('g', { class: klassen, 'data-id': p.id });
       const kasten = sv('rect', {
@@ -270,25 +297,22 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
         );
         gruppe.append(t);
       });
-      welt.append(gruppe);
+      aus.push(gruppe);
       const mp = ports.get(p.id);
       if (mp) {
         for (const e of mp.eingaenge) {
-          welt.append(sv('circle', { cx: e.x, cy: e.y, r: 0.9, class: 'port port-ein' }, sv('title', {}, `Eingang: ${itemName(e.item)}`)));
+          aus.push(sv('circle', { cx: e.x, cy: e.y, r: 0.9, class: 'port port-ein' }, sv('title', {}, `Eingang: ${itemName(e.item)}`)));
         }
         const a = mp.ausgang;
-        welt.append(sv('rect', { x: a.x - 0.9, y: a.y - 0.9, width: 1.8, height: 1.8, class: 'port port-aus' }, sv('title', {}, `Ausgang: ${itemName(a.item)}`)));
+        aus.push(sv('rect', { x: a.x - 0.9, y: a.y - 0.9, width: 1.8, height: 1.8, class: 'port port-aus' }, sv('title', {}, `Ausgang: ${itemName(a.item)}`)));
       }
     }
-    for (const e of etiketten) welt.append(e);
-    kinder.push(welt);
-    svg.replaceChildren(...kinder);
-    aktualisiereInfo(kollision);
-    aktualisiereLegende(kollision);
+    for (const e of etiketten) aus.push(e);
+    return aus;
   }
 
-  /** Legende unter dem Canvas: nur genutzte Typen; das <details> bleibt bestehen, nur die Liste wird ersetzt. */
-  function aktualisiereLegende(kollision: Set<string>): void {
+  /** Einträge der Legende (Symbol 20 × 14 in eigener Einheit, Text); gemeinsam für Live-Legende und Bild-Export. */
+  function legendenEintraege(kollision: Set<string>): { symbol: SVGSVGElement; text: string }[] {
     const zeichen = (...kinder: SVGElement[]) => {
       const k = sv('svg', { class: 'legende-zeichen', viewBox: '0 0 20 14', width: 20, height: 14, 'aria-hidden': 'true' });
       k.append(...kinder);
@@ -298,9 +322,9 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
       zeichen(sv('rect', { x: 1, y: 1, width: 18, height: 12, rx: 2, fill: f.fuell, stroke: f.rand, 'stroke-width': 1.5 }));
     const band = (klasse: string) =>
       zeichen(sv('g', { class: klasse }, sv('polyline', { points: '1,7 19,7', fill: 'none', 'stroke-width': 3 })));
-    const eintrag = (symbol: SVGElement, text: string) => el('li', {}, symbol, el('span', {}, text));
+    const eintrag = (symbol: SVGSVGElement, text: string) => ({ symbol, text });
 
-    const zeilen: HTMLElement[] = [];
+    const zeilen: { symbol: SVGSVGElement; text: string }[] = [];
     const typen = [...new Set(layout.platzierungen.map((p) => p.maschine))];
     for (const t of typen) zeilen.push(eintrag(feld(maschinenFarbe(t)), maschinenName(t)));
     if (kollision.size > 0) zeilen.push(eintrag(feld(UEBERLAPPT), 'Überlappt'));
@@ -312,8 +336,96 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
       if (bs.some((v) => v.fluessig)) zeilen.push(eintrag(band('band fluessig'), 'Flüssigkeit (Rohr)'));
       if (bs.some((v) => v.ueberlastet)) zeilen.push(eintrag(band('band ueberlastet'), `Überlast: rot = schneller als Band Mk.${layout.bandTier}`));
     }
+    return zeilen;
+  }
+
+  /** Legende unter dem Canvas: nur genutzte Typen; das <details> bleibt bestehen, nur die Liste wird ersetzt. */
+  function aktualisiereLegende(kollision: Set<string>): void {
+    const zeilen = legendenEintraege(kollision).map((e) => el('li', {}, e.symbol, el('span', {}, e.text)));
     legendeListe.replaceChildren(...zeilen);
     legende.hidden = zeilen.length === 0;
+  }
+
+  // ----- Bild-Export -----
+  /** Farben und Klassen aus style.css, damit die Datei ohne Stylesheet gleich aussieht. */
+  const EXPORT_STIL = [
+    'text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }',
+    '.maschinentext { fill: #ffffff; paint-order: stroke; stroke: rgba(0, 0, 0, 0.4); stroke-width: 0.25; }',
+    '.bandtext { paint-order: stroke; fill: #f1f3f6; stroke: #0f1217; stroke-width: 0.3; }',
+    '.port { stroke: #0f1217; stroke-width: 0.25; }',
+    '.port-ein { fill: #7fd0ff; }',
+    '.port-aus { fill: #f59e0b; }',
+    '.band polyline { stroke: #8fb8d6; stroke-linecap: round; }',
+    '.band.fluessig polyline { stroke: #4fc3f7; stroke-dasharray: 1.2 0.8; }',
+    '.band.ueberlastet polyline { stroke: #ff6b6b; }',
+    '.etikett-hg { fill: #151a21; stroke: #4a5463; stroke-width: 0.12; }',
+    '.bandetikett.ueberlastet .etikett-hg { stroke: #ff6b6b; }',
+    '.bandetikett .warn-hg { fill: #3a1519; stroke: #ff6b6b; }',
+    '.bandtext.warnzeichen { fill: #ff6b6b; font-weight: 700; }',
+    '.legendentext { fill: #e8eaee; }',
+  ].join('\n');
+  const EXPORT_HINTERGRUND = '#14171c';
+
+  /** Baut aus dem aktuellen Layout ein eigenständiges SVG-Dokument (ohne Zoom, Raster und Auswahl). */
+  function baueExportSvg(): SVGSVGElement | null {
+    const platz = layout.platzierungen;
+    const u = umschliessend(platz);
+    if (!ergebnis || !u) return null;
+    const kollision = ueberlappungen(platz);
+    const rand = 8;
+    const x0 = u.x - 22; // Platz für Zufuhrlinien von außen samt Beschriftung
+    const y0 = u.y - rand / 2;
+    const zeichnungB = u.b + 22 + rand;
+    const zeichnungH = u.t + rand;
+
+    // Legende unter der Zeichnung, Maße in Metern (Symbol 2,2 × 1,54 m)
+    const eintraege = legendenEintraege(kollision);
+    const zeile = 2;
+    const fs = 1.3;
+    const symbolB = 2.2;
+    const symbolH = 1.54;
+    const legendeY = y0 + zeichnungH + 1;
+    const textB = Math.max(0, ...eintraege.map((e) => e.text.length)) * fs * 0.6;
+    const breite = Math.max(zeichnungB, 1 + symbolB + 0.8 + textB + 1);
+    const hoehe = zeichnungH + 1 + (eintraege.length > 0 ? eintraege.length * zeile + 1 : 0);
+
+    const px = 10; // Pixel pro Meter in width/height
+    const wurzelSvg = sv('svg', {
+      viewBox: `${x0} ${y0} ${breite} ${hoehe}`,
+      width: Math.round(breite * px),
+      height: Math.round(hoehe * px),
+    });
+    wurzelSvg.append(
+      sv('style', {}, EXPORT_STIL),
+      sv('rect', { x: x0, y: y0, width: breite, height: hoehe, fill: EXPORT_HINTERGRUND }),
+      ...zeichneInhalt(platz, kollision, null),
+    );
+    eintraege.forEach((e, i) => {
+      const y = legendeY + i * zeile;
+      e.symbol.setAttribute('x', String(x0 + 1));
+      e.symbol.setAttribute('y', String(y + (zeile - symbolH) / 2));
+      e.symbol.setAttribute('width', String(symbolB));
+      e.symbol.setAttribute('height', String(symbolH));
+      e.symbol.removeAttribute('aria-hidden');
+      wurzelSvg.append(
+        e.symbol,
+        sv('text', { x: x0 + 1 + symbolB + 0.8, y: y + zeile / 2, 'dominant-baseline': 'middle', 'font-size': fs, class: 'legendentext' }, e.text),
+      );
+    });
+    return wurzelSvg;
+  }
+
+  function speichereBild(): void {
+    const doc = baueExportSvg();
+    if (!doc) {
+      zeigeMeldung('Kein Layout zum Speichern vorhanden.', true);
+      return;
+    }
+    const inhalt = `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(doc)}\n`;
+    const dateiname = `${dateiBasis(opt.planName(), 'layout')}.layout.svg`;
+    const speichern = opt.download ?? bildDownload;
+    speichern(dateiname, inhalt, 'image/svg+xml');
+    zeigeMeldung(`Gespeichert als ${dateiname}.`);
   }
 
   /** Band als Linie samt Etikett (Rate, bei Überlast mit "!"-Marke); das Etikett wird später obenauf gelegt. */
@@ -405,6 +517,7 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
     }
     hinweise.replaceChildren(...zeilen);
     drehKnopf.disabled = auswahl === null;
+    bildKnopf.disabled = !ergebnis || platz.length === 0;
     zurueckKnopf.disabled = zurueck.length === 0;
     wiederKnopf.disabled = vor.length === 0;
     bandWahl.value = String(layout.bandTier);
@@ -579,6 +692,7 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
       zeigeMeldung(e instanceof RechenFehler ? `Kein Layout möglich: ${e.message}` : 'Unerwarteter Fehler bei der Berechnung.', true);
       if (!(e instanceof RechenFehler)) console.error(e);
       svg.replaceChildren();
+      bildKnopf.disabled = true;
       hinweise.replaceChildren();
       legendeListe.replaceChildren();
       legende.hidden = true;

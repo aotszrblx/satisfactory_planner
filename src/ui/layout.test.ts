@@ -77,6 +77,10 @@ const bandWahl = (tier: string) => {
   s.value = tier;
   s.dispatchEvent(new Event('change'));
 };
+const klickMenue = async (text: string) => {
+  [...wurzel.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((b) => b.textContent === text)!.click();
+  await vi.advanceTimersByTimeAsync(0);
+};
 const gespeichert = () => store.plaene()[0].daten.layout;
 
 beforeEach(() => {
@@ -530,6 +534,111 @@ describe('Layout-Ansicht', () => {
       wurzel.querySelector<HTMLButtonElement>('#reiter-rechner')?.click();
       await oeffne();
       expect(knopf('Rückgängig').disabled).toBe(false);
+    });
+  });
+
+  describe('Bild-Export', () => {
+    let dateien: { name: string; inhalt: string; mime?: string }[];
+    let planFrage: string | null;
+    const startMitDownload = () => {
+      document.body.innerHTML = '';
+      wurzel = document.createElement('div');
+      document.body.append(wurzel);
+      dateien = [];
+      starteApp(wurzel, {
+        store,
+        dialoge: { frage: () => planFrage, bestaetige: () => true },
+        download: (name, inhalt, mime) => dateien.push({ name, inhalt, mime }),
+      });
+    };
+    const speichereBild = () => knopf('Als Bild speichern').click();
+    const exportiert = () => {
+      speichereBild();
+      expect(dateien).toHaveLength(1);
+      return dateien[dateien.length - 1];
+    };
+    const parse = (inhalt: string) => new DOMParser().parseFromString(inhalt, 'image/svg+xml');
+
+    beforeEach(() => {
+      planFrage = null;
+    });
+
+    it('lädt ein gültiges, eigenständiges SVG herunter', async () => {
+      startMitDownload();
+      await oeffne();
+      const d = exportiert();
+      expect(d.name).toBe('Plan-1.layout.svg');
+      expect(d.mime).toBe('image/svg+xml');
+      const doc = parse(d.inhalt);
+      expect(doc.querySelector('parsererror')).toBeNull();
+      const w = doc.documentElement;
+      expect(w.tagName).toBe('svg');
+      expect(w.getAttribute('xmlns')).toBe('http://www.w3.org/2000/svg');
+      expect(w.getAttribute('viewBox')).toMatch(/^-?[\d.]+ -?[\d.]+ [\d.]+ [\d.]+$/);
+      expect(Number(w.getAttribute('width'))).toBeGreaterThan(0);
+      expect(Number(w.getAttribute('height'))).toBeGreaterThan(0);
+      expect(w.querySelector('style')!.textContent).toContain('.band polyline');
+      expect(w.querySelector('style')!.textContent).not.toContain('var(');
+      expect(w.querySelectorAll('g.maschine rect')).toHaveLength(gruppen().length);
+      expect(w.querySelectorAll('polyline').length).toBeGreaterThan(0);
+      expect(w.querySelector('.port-ein')).not.toBeNull();
+      expect(w.querySelector('.legendentext')).not.toBeNull();
+      const legendeTexte = [...w.querySelectorAll('.legendentext')].map((t) => t.textContent);
+      expect(legendeTexte).toContain('Constructor');
+      expect(legendeTexte).toContain('Eingang');
+      expect(legendeTexte).toContain('Band');
+      expect(w.querySelector('g[transform]')).toBeNull();
+      expect(w.querySelector('.raster-stark')).toBeNull();
+      expect(w.querySelector('rect')!.getAttribute('fill')).toBe('#14171c');
+    });
+
+    it('enthält keine Auswahlmarkierung, auch bei ausgewählter Maschine', async () => {
+      startMitDownload();
+      await oeffne();
+      const id = gruppen()[0].getAttribute('data-id')!;
+      maus(gruppe(id).querySelector('rect')!, 'pointerdown', 10, 10);
+      maus(svg(), 'pointerup', 10, 10);
+      expect(gruppe(id).classList.contains('gewaehlt')).toBe(true);
+      const doc = parse(exportiert().inhalt);
+      expect(doc.querySelector('.gewaehlt')).toBeNull();
+      expect(doc.querySelector('[stroke="#ffffff"]')).toBeNull();
+    });
+
+    it('Zoom und Verschieben ändern den Inhalt nicht', async () => {
+      startMitDownload();
+      await oeffne();
+      const vorher = exportiert().inhalt;
+      knopf('+').click();
+      knopf('+').click();
+      maus(svg(), 'pointerdown', 50, 50);
+      maus(svg(), 'pointermove', 90, 70);
+      maus(svg(), 'pointerup', 90, 70);
+      speichereBild();
+      expect(dateien[1].inhalt).toBe(vorher);
+    });
+
+    it('Dateiname wird aus dem Plannamen bereinigt', async () => {
+      planFrage = '  Größe & "Eisen"/<x>  ';
+      startMitDownload();
+      await oeffne();
+      wurzel.querySelector<HTMLButtonElement>('button[aria-haspopup]')?.click();
+      await klickMenue('Umbenennen');
+      await oeffne();
+      const d = exportiert();
+      expect(d.name).toMatch(/^[A-Za-z0-9_-]+\.layout\.svg$/);
+      expect(d.name).not.toMatch(/^-|-\./);
+      expect(d.name).toContain('Eisen');
+    });
+
+    it('ohne Ergebnis: Knopf deaktiviert, kein Download', async () => {
+      startMitDownload();
+      const r = wurzel.querySelector<HTMLInputElement>('#rate')!;
+      r.value = '0';
+      r.dispatchEvent(new Event('input'));
+      await oeffne();
+      expect(knopf('Als Bild speichern').disabled).toBe(true);
+      speichereBild();
+      expect(dateien).toHaveLength(0);
     });
   });
 

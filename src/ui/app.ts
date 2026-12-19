@@ -30,7 +30,7 @@ export interface AppOptionen {
   /** Wartezeit bis zum automatischen Speichern in ms */
   verzoegerung?: number;
   /** Lädt eine Datei herunter */
-  download?: (dateiname: string, inhalt: string) => void;
+  download?: (dateiname: string, inhalt: string, mime?: string) => void;
   /** Container (z. B. Kopfleiste), in den die Tab-Navigation gesetzt wird; sonst steht sie im Inhalt */
   reiterZiel?: HTMLElement;
   /** Container (z. B. Kopfleiste), in den die Planleiste mit dem ...-Menü gesetzt wird; sonst steht sie im Inhalt */
@@ -42,8 +42,8 @@ const browserDialoge: Dialoge = {
   bestaetige: (text) => window.confirm(text),
 };
 
-function browserDownload(dateiname: string, inhalt: string): void {
-  const url = URL.createObjectURL(new Blob([inhalt], { type: 'application/json' }));
+function browserDownload(dateiname: string, inhalt: string, mime = 'application/json'): void {
+  const url = URL.createObjectURL(new Blob([inhalt], { type: mime }));
   const a = el('a', { href: url, download: dateiname });
   document.body.append(a);
   a.click();
@@ -201,6 +201,8 @@ export function starteApp(wurzel: HTMLElement, optionen: AppOptionen = {}): void
     lese: () => rechner.lese(),
     speichere: (l) => rechner.setzeLayout(l),
     bestaetige: dialoge.bestaetige,
+    planName: () => aktuell?.name ?? '',
+    download,
   });
 
   let aktuell: Plan | null = null;
