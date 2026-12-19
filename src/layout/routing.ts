@@ -16,7 +16,10 @@ export interface Richtung {
 }
 
 const KURVE = 6;
-const BELEGT = 2;
+const BELEGT = 3;
+/** Kosten je Schritt auf dem Stamm der eigenen Gruppe */
+const STAMM = 0.2;
+const KREUZUNG = 8;
 /** Suchschritte je Weg; danach Z-Weg */
 const WEG_BUDGET = 6_000;
 /** Gewichtete Suche: leicht übertriebene Zielschätzung, deutlich weniger Suchschritte, Wege nur wenig länger */
@@ -70,7 +73,8 @@ const laenge = (w: Punkt[]) => w.reduce((s, p, i) => (i ? s + Math.abs(p.x - w[i
 
 export interface Router {
   /** Weg von `von` (Port oder Einspeisepunkt) zu `nach` (Eingangs-Port); Start und Ende sind die Ports selbst. */
-  route(von: Punkt, vonAus: Richtung, nach: Punkt, nachAus: Richtung): Punkt[];
+  route(von: Punkt, vonAus: Richtung, nach: Punkt, nachAus: Richtung, gruppe?: string): Punkt[];
+  /** (Router mit gleicher Gruppe teilen sich einen Stamm: Wege einer Gruppe sind für spätere Wege derselben Gruppe fast kostenlos) */
 }
 
 /**
@@ -85,6 +89,11 @@ export function erstelleRouter(hindernisse: Rechteck[], bereich: Rechteck, opt: 
   const H = Math.ceil(bereich.t) + 2 * rand + 1;
   const passt = W * H * 4 <= MAX_ZUSTAENDE;
   const belegt = opt.belegt ?? new Set<string>();
+  // Richtung der belegten Rasterpunkte: Kreuzen kostet anders als Mitlaufen
+  const waagr = new Set<string>();
+  const senkr = new Set<string>();
+  const stamm = new Map<string, Set<string>>();
+  let eigen: Set<string> | null = null;
   let gesperrt: Uint8Array | null = null;
   if (passt) {
     gesperrt = new Uint8Array(W * H);
@@ -183,7 +192,12 @@ export function erstelleRouter(hindernisse: Rechteck[], bereich: Rechteck, opt: 
         const ny = y + RICHTUNGEN[nd].dy;
         if (!drin({ x: nx, y: ny }) || gesperrt[(ny - y0) * W + (nx - x0)]) continue;
         const nz = zustand(nx, ny, nd);
-        const k = kosten[z] + 1 + (nd !== d ? KURVE : 0) + (belegt.has(schluessel(nx, ny)) ? BELEGT : 0);
+        const sk = schluessel(nx, ny);
+        const quer = nd & 1 ? waagr : senkr; // Band, das hier quer läuft
+        const laengs = nd & 1 ? senkr : waagr;
+        const k = eigen?.has(sk)
+          ? kosten[z] + STAMM + (nd !== d ? KURVE : 0)
+          : kosten[z] + 1 + (nd !== d ? KURVE : 0) + (quer.has(sk) ? KREUZUNG : 0) + (laengs.has(sk) || (belegt.has(sk) && !quer.has(sk)) ? BELEGT : 0);
         if (k < kosten[nz]) {
           kosten[nz] = k;
           vorgaenger[nz] = z;
@@ -236,7 +250,11 @@ export function erstelleRouter(hindernisse: Rechteck[], bereich: Rechteck, opt: 
   }
 
   return {
-    route(von, vonAus, nach, nachAus) {
+    route(von, vonAus, nach, nachAus, gruppe) {
+      if (gruppe !== undefined) {
+        eigen = stamm.get(gruppe) ?? new Set<string>();
+        stamm.set(gruppe, eigen);
+      } else eigen = null;
       const s = { x: von.x + vonAus.dx, y: von.y + vonAus.dy };
       const g = { x: nach.x + nachAus.dx, y: nach.y + nachAus.dy };
       schritte = 0;
@@ -248,6 +266,8 @@ export function erstelleRouter(hindernisse: Rechteck[], bereich: Rechteck, opt: 
         const sx = Math.sign(b.x - a.x), sy = Math.sign(b.y - a.y);
         for (let x = a.x, y = a.y; ; x += sx, y += sy) {
           belegt.add(schluessel(x, y));
+          eigen?.add(schluessel(x, y));
+          (sx !== 0 ? waagr : senkr).add(schluessel(x, y));
           if (x === b.x && y === b.y) break;
         }
       }

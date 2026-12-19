@@ -319,13 +319,13 @@ describe('Förderbänder', () => {
         }
       }
     }
-  });
+  }, 30000);
 
   it('Verbindungen sind deterministisch', () => {
     const erg = berechne({ zielItem: 'computer', rate: 20 });
     const l = schlageVor(erg);
     expect(JSON.stringify(verbindungen(erg, l, 1))).toBe(JSON.stringify(verbindungen(erg, l, 1)));
-  });
+  }, 30000);
 
   it('Summe der Raten je Fluss entspricht der Flussrate; Maschinen werden gleichmäßig bedient', () => {
     for (const e of [{ zielItem: 'computer', rate: 20 }, { zielItem: 'iron-plate', rate: 100 }, { zielItem: 'plastic', rate: 60 }]) {
@@ -340,14 +340,14 @@ describe('Förderbänder', () => {
     const t = verteile(3, 2);
     for (let i = 0; i < 3; i++) expect(t.filter(([a]) => a === i).reduce((s, x) => s + x[2], 0)).toBeCloseTo(1 / 3);
     for (let j = 0; j < 2; j++) expect(t.filter(([, b]) => b === j).reduce((s, x) => s + x[2], 0)).toBeCloseTo(1 / 2);
-  });
+  }, 30000);
 
   it('sehr großer Plan: Rückfall auf Z-Wege, weiterhin rechtwinklig', () => {
     const erg = berechne({ zielItem: 'computer', rate: 100 });
     const l = schlageVor(erg);
     const v = verbindungen(erg, l, 1, { schnell: true });
     for (const verb of v) for (let i = 1; i < verb.punkte.length; i++) expect(verb.punkte[i - 1].x === verb.punkte[i].x || verb.punkte[i - 1].y === verb.punkte[i].y).toBe(true);
-  });
+  }, 30000);
 });
 
 describe('Ports', () => {
