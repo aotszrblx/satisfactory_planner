@@ -31,5 +31,6 @@ Der Layout-Canvas zeigt die Fabrik als Karte:
 - Überlastete Bänder werden markiert.
 - Auto-Layout ordnet nach Produktionsstufe: Spalten von links nach rechts, Rohstoffe ganz links.
 - 8-m-Raster: Ziehen rastet auf 8 m ein, mit Umschalt auf 1 m.
+- Rückgängig: Strg+Z, Wiederherstellen: Strg+Umschalt+Z oder Strg+Y (letzte 20 Schritte, nur im Speicher).
 
 ![Layout-Canvas](docs/screenshots/layout-canvas.png)

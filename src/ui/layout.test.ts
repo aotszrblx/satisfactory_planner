@@ -428,4 +428,109 @@ describe('Layout-Ansicht', () => {
       expect(legende().querySelectorAll('li')).toHaveLength(0);
     });
   });
+  describe('Rückgängig', () => {
+    const taste = (key: string, opt: KeyboardEventInit = {}, ziel: Element = svg()) =>
+      ziel.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...opt }));
+    const waehle = (id: string) => {
+      maus(gruppe(id).querySelector('rect')!, 'pointerdown', 10, 10);
+      maus(svg(), 'pointerup', 10, 10);
+    };
+
+    it('Verschieben: Strg+Z stellt die alte Position her, Strg+Y und Strg+Umschalt+Z die neue', async () => {
+      start();
+      await oeffne();
+      const id = gruppen()[0].getAttribute('data-id')!;
+      const alt = box(id);
+      ziehe(id, 8, 16);
+      const neu = box(id);
+      expect(neu).not.toEqual(alt);
+      taste('z', { ctrlKey: true });
+      expect(box(id)).toEqual(alt);
+      await vi.advanceTimersByTimeAsync(600);
+      const p = () => gespeichert().platzierungen.find((q: { id: string }) => q.id === id);
+      expect(p().x).toBe(alt.x);
+      taste('y', { ctrlKey: true });
+      expect(box(id)).toEqual(neu);
+      taste('z', { ctrlKey: true });
+      taste('Z', { ctrlKey: true, shiftKey: true });
+      expect(box(id)).toEqual(neu);
+      await vi.advanceTimersByTimeAsync(600);
+      expect(p().x).toBe(neu.x);
+    });
+
+    it('Auto-Layout: Strg+Z bringt die manuelle Position und das manuell-Flag zurück', async () => {
+      start();
+      await oeffne();
+      const id = gruppen()[0].getAttribute('data-id')!;
+      const vorschlag = box(id);
+      ziehe(id, 8, 0);
+      const manuell = box(id);
+      knopf('Vorschlag neu berechnen').click();
+      expect(box(id)).toEqual(vorschlag);
+      taste('z', { ctrlKey: true });
+      expect(box(id)).toEqual(manuell);
+      await vi.advanceTimersByTimeAsync(600);
+      expect(gespeichert().manuell).toBe(true);
+    });
+
+    it('Drehen lässt sich zurücknehmen', async () => {
+      start();
+      await oeffne();
+      const id = gruppen()[0].getAttribute('data-id')!;
+      waehle(id);
+      const vorher = box(id);
+      knopf('Drehen (R)').click();
+      expect(box(id).b).toBe(vorher.t);
+      taste('z', { metaKey: true });
+      expect(box(id)).toEqual(vorher);
+      expect(gruppe(id).classList.contains('gewaehlt')).toBe(true);
+    });
+
+    it('Knöpfe sind anfangs gesperrt und nach einer Änderung aktiv', async () => {
+      start();
+      await oeffne();
+      expect(knopf('Rückgängig').disabled).toBe(true);
+      expect(knopf('Wiederherstellen').disabled).toBe(true);
+      ziehe(gruppen()[0].getAttribute('data-id')!, 8, 0);
+      expect(knopf('Rückgängig').disabled).toBe(false);
+      knopf('Rückgängig').click();
+      expect(knopf('Rückgängig').disabled).toBe(true);
+      expect(knopf('Wiederherstellen').disabled).toBe(false);
+    });
+
+    it('Strg+Z im Maximalhöhe-Feld lässt das Layout in Ruhe', async () => {
+      start();
+      await oeffne();
+      const id = gruppen()[0].getAttribute('data-id')!;
+      ziehe(id, 8, 0);
+      const neu = box(id);
+      const feld = wurzel.querySelector<HTMLInputElement>('#layout-hoehe')!;
+      taste('z', { ctrlKey: true }, feld);
+      expect(box(id)).toEqual(neu);
+    });
+
+    it('nur 20 Schritte lassen sich zurücknehmen', async () => {
+      start();
+      await oeffne();
+      const id = gruppen()[0].getAttribute('data-id')!;
+      waehle(id);
+      const start0 = box(id);
+      for (let i = 0; i < 25; i++) taste('ArrowRight');
+      expect(box(id).x).toBe(start0.x + 25);
+      for (let i = 0; i < 30; i++) taste('z', { ctrlKey: true });
+      expect(box(id).x).toBe(start0.x + 5);
+    });
+
+    it('Zurück in den Reiter mit gleichem Plan behält den Verlauf', async () => {
+      start();
+      await oeffne();
+      ziehe(gruppen()[0].getAttribute('data-id')!, 8, 0);
+      expect(knopf('Rückgängig').disabled).toBe(false);
+      // Reiter wechseln und zurück mit gleichem Plan: Verlauf bleibt
+      wurzel.querySelector<HTMLButtonElement>('#reiter-rechner')?.click();
+      await oeffne();
+      expect(knopf('Rückgängig').disabled).toBe(false);
+    });
+  });
+
 });

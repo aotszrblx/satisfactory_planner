@@ -61,6 +61,10 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
   };
   const drehKnopf = knopf('Drehen (R)', () => drehe(), 'Ausgewählte Maschine um 90 Grad drehen');
   const neuKnopf = knopf('Vorschlag neu berechnen', () => neuBerechnen());
+  const zurueckKnopf = knopf('Rückgängig', () => rueckgaengig(), 'Rückgängig (Strg+Z)');
+  const wiederKnopf = knopf('Wiederherstellen', () => wiederherstellen(), 'Wiederherstellen (Strg+Umschalt+Z)');
+  zurueckKnopf.disabled = true;
+  wiederKnopf.disabled = true;
   const werkzeug = el(
     'div',
     { class: 'layoutleiste' },
@@ -71,13 +75,15 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
     knopf('Einpassen', () => passeEin()),
     drehKnopf,
     neuKnopf,
+    zurueckKnopf,
+    wiederKnopf,
   );
 
   const hinweise = el('div', { class: 'layouthinweise' });
   const info = el('p', { class: 'layoutinfo' });
   const svg = sv('svg', { class: 'layout-svg', tabindex: '0', role: 'img', 'aria-label': 'Layout der Fabrik auf dem Raster' });
   svg.style.touchAction = 'none';
-  const hilfe = el('p', { class: 'layouthilfe' }, 'Maschinen ziehen rastet auf 8 m ein, mit gedrückter Umschalttaste auf 1 m. Leeren Bereich ziehen verschiebt die Ansicht, Mausrad zoomt. Pfeiltasten verschieben die Auswahl um 1 m (mit Umschalt 8 m), R dreht.');
+  const hilfe = el('p', { class: 'layouthilfe' }, 'Maschinen ziehen rastet auf 8 m ein, mit gedrückter Umschalttaste auf 1 m. Leeren Bereich ziehen verschiebt die Ansicht, Mausrad zoomt. Pfeiltasten verschieben die Auswahl um 1 m (mit Umschalt 8 m), R dreht. Strg+Z macht den letzten Schritt rückgängig, Strg+Umschalt+Z oder Strg+Y stellt ihn wieder her.');
   const legendeListe = el('ul', { class: 'legendeliste' });
   const legende = el('details', { class: 'layoutlegende' }, el('summary', {}, 'Legende'), legendeListe);
   legende.hidden = true;
@@ -104,8 +110,46 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
     meldung.classList.toggle('fehler', fehler);
   }
 
+  // Verlauf nur im Speicher: Schnappschüsse von Platzierungen und manuell-Flag vor einer Änderung
+  interface Stand {
+    platzierungen: Platzierung[];
+    manuell: boolean;
+  }
+  let ziehVorher: Stand | null = null;
+  const MAX_SCHRITTE = 20;
+  let zurueck: Stand[] = [];
+  let vor: Stand[] = [];
+  /** Layout, wie es zuletzt von hier in den Plan ging bzw. geladen wurde (erkennt Planwechsel) */
+  let bekannt: Layout | null = null;
+  const stand = (): Stand => ({ platzierungen: layout.platzierungen.map((p) => ({ ...p })), manuell: layout.manuell });
+
+  function merkeSchritt(vorher: Stand = stand()): void {
+    zurueck.push(vorher);
+    if (zurueck.length > MAX_SCHRITTE) zurueck.shift();
+    vor = [];
+  }
+
+  function springe(von: Stand[], nach: Stand[]): void {
+    const s = von.pop();
+    if (!s) return;
+    nach.push(stand());
+    if (nach.length > MAX_SCHRITTE) nach.shift();
+    aendere({ ...layout, platzierungen: s.platzierungen, manuell: s.manuell }, false);
+    if (auswahl && !layout.platzierungen.some((p) => p.id === auswahl)) auswahl = null;
+    zeichne();
+  }
+  function rueckgaengig(): void {
+    if (zieh) return;
+    springe(zurueck, vor);
+  }
+  function wiederherstellen(): void {
+    if (zieh) return;
+    springe(vor, zurueck);
+  }
+
   function aendere(neu: Layout, manuell: boolean): void {
     layout = { ...neu, manuell: manuell || neu.manuell };
+    bekannt = layout;
     opt.speichere(layout);
   }
 
@@ -361,6 +405,8 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
     }
     hinweise.replaceChildren(...zeilen);
     drehKnopf.disabled = auswahl === null;
+    zurueckKnopf.disabled = zurueck.length === 0;
+    wiederKnopf.disabled = vor.length === 0;
     bandWahl.value = String(layout.bandTier);
   }
 
@@ -373,6 +419,7 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
     if (!auswahl) return;
     const p = layout.platzierungen.find((q) => q.id === auswahl);
     if (!p) return;
+    merkeSchritt();
     aendere({ ...layout, platzierungen: ersetze(p.id, { drehung: p.drehung === 0 ? 90 : 0 }) }, true);
     zeichne();
   }
@@ -380,6 +427,7 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
   function neuBerechnen(): void {
     if (!ergebnis) return;
     if (layout.manuell && !opt.bestaetige('Der neue Vorschlag ersetzt alle Positionen, die du von Hand geändert hast. Fortfahren?')) return;
+    merkeSchritt();
     aendere({ ...layout, manuell: false, platzierungen: schlageVor(ergebnis, { maxHoehe }) }, false);
     auswahl = null;
     passeEin();
@@ -429,6 +477,7 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
     const y = fein ? zieh.y0 + Math.round((m.y - zieh.py) / zoom) : Math.round((zieh.y0 + (m.y - zieh.py) / zoom) / RASTER) * RASTER;
     const p = layout.platzierungen.find((q) => q.id === (zieh as Zieh & { art: 'maschine' }).id);
     if (!p || (p.x === x && p.y === y)) return;
+    if (!zieh.bewegt) ziehVorher = stand(); // Zustand vor dem Ziehen, ein Schritt pro Zug
     zieh.bewegt = true;
     // Zwischenstand nur anzeigen, gespeichert wird beim Loslassen
     layout = { ...layout, platzierungen: ersetze(p.id, { x, y }) };
@@ -439,6 +488,8 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
     const z = zieh;
     zieh = null;
     if (z?.art === 'maschine' && z.bewegt) {
+      if (ziehVorher) merkeSchritt(ziehVorher);
+      ziehVorher = null;
       aendere(layout, true);
       zeichne(); // jetzt mit vollständig gesuchten Wegen
     }
@@ -473,9 +524,24 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
     const p = layout.platzierungen.find((q) => q.id === auswahl);
     if (!p) return;
     e.preventDefault();
+    merkeSchritt();
     aendere({ ...layout, platzierungen: ersetze(p.id, { x: p.x + d[e.key][0], y: p.y + d[e.key][1] }) }, true);
     zeichne();
   });
+
+  // Strg+Z / Strg+Umschalt+Z / Strg+Y, nur bei sichtbarem Layout-Reiter und nicht in Eingabefeldern
+  const tastenfilter = (e: KeyboardEvent) => {
+    if (wurzel.hidden || !wurzel.isConnected) return;
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const t = e.target instanceof Element ? e.target.closest('input, select, textarea') : null;
+    if (t) return;
+    const k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) rueckgaengig();
+    else if ((k === 'z' && e.shiftKey) || k === 'y') wiederherstellen();
+    else return;
+    e.preventDefault();
+  };
+  document.addEventListener('keydown', tastenfilter);
 
   bandWahl.addEventListener('change', () => {
     const t = Number(bandWahl.value);
@@ -506,6 +572,9 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
       });
     } catch (e) {
       ergebnis = null;
+      zurueck = [];
+      vor = [];
+      bekannt = null;
       layout = daten.layout ?? leeresLayout();
       zeigeMeldung(e instanceof RechenFehler ? `Kein Layout möglich: ${e.message}` : 'Unerwarteter Fehler bei der Berechnung.', true);
       if (!(e instanceof RechenFehler)) console.error(e);
@@ -518,6 +587,15 @@ export function baueLayout(wurzel: HTMLElement, opt: LayoutOptionen): { zeige():
     }
     const gespeichert = daten.layout ?? leeresLayout();
     const abgeglichen = gleicheAb(ergebnis, gespeichert, { maxHoehe });
+    // Verlauf nur behalten, wenn es derselbe Plan ist (Layout stimmt mit dem zuletzt bekannten überein)
+    // und die Maschinen sich durch den Abgleich nicht ändern
+    const gleichePlan = bekannt !== null && bekannt.manuell === gespeichert.manuell && gleichePlatzierungen(bekannt.platzierungen, gespeichert.platzierungen);
+    const ids = (l: Platzierung[]) => l.map((p) => p.id).sort().join('|');
+    if (!gleichePlan || ids(gespeichert.platzierungen) !== ids(abgeglichen.platzierungen)) {
+      zurueck = [];
+      vor = [];
+    }
+    bekannt = abgeglichen;
     layout = abgeglichen;
     if (!gleichePlatzierungen(gespeichert.platzierungen, abgeglichen.platzierungen)) opt.speichere(abgeglichen);
     if (auswahl && !layout.platzierungen.some((p) => p.id === auswahl)) auswahl = null;
