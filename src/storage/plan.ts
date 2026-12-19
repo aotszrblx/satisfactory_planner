@@ -11,11 +11,13 @@
 //   3  neu: takt (Item-ID -> Takt in %, fehlt = 100) und gleichmaessig (alle Maschinen gleich getaktet)
 //   4  neu: extern (Item-IDs, die von außen bezogen werden)
 //   5  neu: layout ({ platzierungen, bandTier, manuell }, Maschinen auf dem 1-m-Raster)
+//      5 erweitert: optional ebene je Platzierung und ebenenAnzahl im Layout, fehlt = 0 bzw. 1,
+//      ohne neue Version (alte Pläne bleiben gültig; 0 und 1 werden nicht gespeichert)
 //
 // Alles, was von außen kommt (Speicher, Datei, Link), geht durch migriere() und dann durch
 // liesPlan() oder liesEntwurf(). Dabei werden nur bekannte Felder übernommen.
 import { taktGueltig } from '../calc/takt';
-import { type Layout, leeresLayout } from '../layout/typen';
+import { type Layout, type Platzierung, MAX_EBENEN, leeresLayout } from '../layout/typen';
 import { SpeicherFehler } from './fehler';
 
 export const SCHEMA_VERSION = 5;
@@ -196,7 +198,14 @@ function liesLayout(x: unknown): Layout {
       return v;
     };
     if (p.drehung !== 0 && p.drehung !== 90) throw new SpeicherFehler('ungueltig', 'Eine Drehung im Layout ist ungültig.');
-    return { id, maschine: text(p.maschine, 'Die Maschine einer Platzierung'), x: koordinate(p.x), y: koordinate(p.y), drehung: p.drehung as 0 | 90 };
+    const aus: Platzierung = { id, maschine: text(p.maschine, 'Die Maschine einer Platzierung'), x: koordinate(p.x), y: koordinate(p.y), drehung: p.drehung as 0 | 90 };
+    if (p.ebene !== undefined) {
+      if (typeof p.ebene !== 'number' || !Number.isInteger(p.ebene) || p.ebene < 0 || p.ebene >= MAX_EBENEN) {
+        throw new SpeicherFehler('ungueltig', `Das Stockwerk einer Platzierung ist ungültig (erlaubt: 0 bis ${MAX_EBENEN - 1}).`);
+      }
+      if (p.ebene !== 0) aus.ebene = p.ebene;
+    }
+    return aus;
   });
   const tier = x.bandTier ?? 1;
   if (typeof tier !== 'number' || !Number.isInteger(tier) || tier < 1 || tier > 6) {
@@ -205,7 +214,18 @@ function liesLayout(x: unknown): Layout {
   if (x.manuell !== undefined && typeof x.manuell !== 'boolean') {
     throw new SpeicherFehler('ungueltig', 'Die Layout-Markierung ist ungültig.');
   }
-  return { platzierungen, bandTier: tier, manuell: x.manuell === true };
+  const layout: Layout = { platzierungen, bandTier: tier, manuell: x.manuell === true };
+  if (x.ebenenAnzahl !== undefined) {
+    const n = x.ebenenAnzahl;
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < 1 || n > MAX_EBENEN) {
+      throw new SpeicherFehler('ungueltig', `Die Anzahl der Stockwerke ist ungültig (erlaubt: 1 bis ${MAX_EBENEN}).`);
+    }
+    // zu kleine Angabe großzügig auf das Nötige anheben
+    const noetig = platzierungen.reduce((m, p) => Math.max(m, (p.ebene ?? 0) + 1), 1);
+    const anzahl = Math.max(n, noetig);
+    if (anzahl > 1) layout.ebenenAnzahl = anzahl;
+  }
+  return layout;
 }
 
 /** Externe Items: Liste von Item-IDs, ohne Doppelte, höchstens MAX_AUSWAHL. */
