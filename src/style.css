@@ -1,8 +1,64 @@
+/* ===== Design-Variablen (dunkles Design im Satisfactory-Stil) ===== */
+:root {
+  color-scheme: dark;
+
+  /* Farben */
+  --bg: #14171c;
+  --bg-tief: #0e1013;
+  --panel: #1d2128;
+  --panel-2: #252a33;
+  --rand: #343b47;
+  --rand-stark: #4a5463;
+  --text: #e8eaee;
+  --text-leise: #aab2c0;
+  --akzent: #f59e0b;
+  --akzent-hell: #fa9549;
+  --akzent-text: #1a1204;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --fehler: #ff6b6b;
+  --fokus: #60a5fa;
+
+  /* Abstände */
+  --a1: 0.25rem;
+  --a2: 0.5rem;
+  --a3: 0.75rem;
+  --a4: 1rem;
+  --a5: 1.5rem;
+  --a6: 2rem;
+
+  /* Form */
+  --radius: 8px;
+  --radius-klein: 5px;
+  --schatten: 0 2px 8px rgba(0, 0, 0, 0.35);
+
+  /* Schrift */
+  --schrift: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --schrift-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: system-ui, sans-serif;
+  font-family: var(--schrift);
+  font-size: 1rem;
+  line-height: 1.5;
   margin: 0;
-  padding: 1rem;
-  line-height: 1.4;
+  padding: var(--a4);
+  color: var(--text);
+  background: var(--bg);
+  background-image: radial-gradient(circle at 20% -10%, rgba(245, 158, 11, 0.08), transparent 45%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+#app {
+  max-width: 90rem;
+  margin: 0 auto;
 }
 
 /* Das hidden-Attribut muss auch Elemente mit eigenem display-Wert (z. B. .rechner) verstecken */
@@ -10,50 +66,286 @@ body {
   display: none !important;
 }
 
+/* ===== Typografie ===== */
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.25;
+  margin: 0 0 var(--a3);
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 1.35rem;
+  color: var(--akzent);
+  padding-bottom: var(--a2);
+  border-bottom: 1px solid var(--rand);
+  letter-spacing: 0.01em;
+}
+
+h3 {
+  font-size: 1.1rem;
+  margin-top: var(--a4);
+  color: var(--text);
+}
+
+h4 {
+  font-size: 1rem;
+  color: var(--text-leise);
+}
+
+p {
+  margin: 0 0 var(--a3);
+}
+
+a {
+  color: var(--akzent-hell);
+}
+
+em {
+  color: var(--text-leise);
+}
+
+/* ===== Formularelemente ===== */
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: var(--panel-2);
+  border: 1px solid var(--rand-stark);
+  border-radius: var(--radius-klein);
+  padding: 0.4rem 0.85rem;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+
+button:hover:not(:disabled) {
+  background: #313845;
+  border-color: var(--akzent);
+  color: #fff;
+}
+
+button:active:not(:disabled) {
+  background: var(--akzent);
+  border-color: var(--akzent);
+  color: var(--akzent-text);
+}
+
+button:disabled,
+input:disabled,
+select:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+input[type='text'],
+input[type='search'],
+input[type='number'],
+select {
+  background: var(--bg-tief);
+  border: 1px solid var(--rand-stark);
+  border-radius: var(--radius-klein);
+  padding: 0.4rem 0.6rem;
+  min-height: 2.2rem;
+}
+
+select[size] {
+  padding: var(--a1);
+}
+
+select option {
+  background: var(--bg-tief);
+  color: var(--text);
+  padding: 0.15rem 0.4rem;
+}
+
+input[type='text']:hover:not(:disabled),
+input[type='search']:hover:not(:disabled),
+input[type='number']:hover:not(:disabled),
+select:hover:not(:disabled) {
+  border-color: var(--text-leise);
+}
+
+input[type='checkbox'],
+input[type='range'],
+progress {
+  accent-color: var(--akzent);
+}
+
+input[type='checkbox'] {
+  width: 1.1rem;
+  height: 1.1rem;
+  vertical-align: middle;
+}
+
+::placeholder {
+  color: #7d8696;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 2px;
+}
+
+input[type='text']:focus-visible,
+input[type='search']:focus-visible,
+input[type='number']:focus-visible,
+select:focus-visible {
+  border-color: var(--fokus);
+}
+
+progress {
+  width: 12rem;
+  height: 0.9rem;
+  vertical-align: middle;
+}
+
+/* ===== Karten und Panels ===== */
+.eingabe,
+.ergebnis > section,
+.ergebnis > div,
+.fabriken,
+.layoutansicht,
+.vorschau,
+.einkauf {
+  background: var(--panel);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  box-shadow: var(--schatten);
+  padding: var(--a4);
+}
+
+.ergebnis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--a4);
+  min-width: 0;
+}
+
+.ergebnis > section,
+.ergebnis > div {
+  overflow-x: auto;
+}
+
+.ergebnis > section > :last-child,
+.eingabe > :last-child {
+  margin-bottom: 0;
+}
+
+/* ===== Rechner ===== */
 .rechner {
   display: grid;
   grid-template-columns: minmax(14rem, 20rem) 1fr;
-  gap: 1.5rem;
+  gap: var(--a5);
   align-items: start;
 }
 
 @media (max-width: 50rem) {
+  body {
+    padding: var(--a2);
+  }
+
   .rechner {
     grid-template-columns: 1fr;
+    gap: var(--a4);
+  }
+
+  /* Breite Tabellen scrollen seitlich, statt abgeschnitten zu werden */
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .eingabe,
+  .ergebnis > section,
+  .ergebnis > div,
+  .fabriken,
+  .layoutansicht,
+  .vorschau,
+  .einkauf {
+    padding: var(--a3);
   }
 }
 
 .eingabe label {
   display: block;
-  margin-top: 0.6rem;
+  margin-top: var(--a3);
+  margin-bottom: var(--a1);
   font-weight: 600;
+  color: var(--text-leise);
+  font-size: 0.9rem;
 }
 
 .eingabe input,
 .eingabe select {
   width: 100%;
-  box-sizing: border-box;
 }
 
 .eingabe button {
-  margin-top: 0.8rem;
-}
-
-.fehler {
-  color: #b00020;
-  font-weight: 600;
+  margin-top: var(--a3);
 }
 
 fieldset {
-  margin: 0.5rem 0;
+  margin: var(--a3) 0;
+  padding: var(--a2) var(--a3);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-klein);
+  background: var(--panel-2);
+}
+
+legend {
+  padding: 0 var(--a2);
+  font-weight: 700;
+  color: var(--akzent-hell);
 }
 
 fieldset label {
   display: block;
+  padding: var(--a1) 0;
 }
 
 .gesperrt {
-  color: #777;
+  color: #8d95a3;
+}
+
+.fehler {
+  color: var(--fehler);
+  font-weight: 600;
+}
+
+.meldung:empty {
+  display: none;
+}
+
+.meldung {
+  padding: var(--a2) var(--a3);
+  border: 1px solid var(--rand-stark);
+  border-left: 4px solid var(--akzent);
+  border-radius: var(--radius-klein);
+  background: var(--panel);
+}
+
+.meldung.fehler {
+  border-left-color: var(--fehler);
+}
+
+/* ===== Ergebnisbaum ===== */
+summary {
+  cursor: pointer;
+  padding: var(--a1) 0;
+}
+
+summary:hover {
+  color: var(--akzent-hell);
 }
 
 details > details,
@@ -62,21 +354,54 @@ details > .rezept {
   margin-left: 1.2rem;
 }
 
+.blatt {
+  padding: var(--a1) 0;
+}
+
 .rezept {
-  color: #555;
+  color: var(--text-leise);
   font-size: 0.9rem;
 }
 
+/* ===== Tabellen ===== */
 table {
-  border-collapse: collapse;
-  margin-bottom: 1rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-bottom: var(--a4);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-klein);
+  overflow: hidden;
+  max-width: 100%;
 }
 
 th,
 td {
-  border: 1px solid #ccc;
-  padding: 0.2rem 0.6rem;
+  border-bottom: 1px solid var(--rand);
+  padding: 0.35rem 0.75rem;
   text-align: left;
+}
+
+thead th {
+  background: #2d3440;
+  color: var(--akzent-hell);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid var(--akzent);
+  white-space: nowrap;
+}
+
+tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+tbody tr:hover {
+  background: rgba(245, 158, 11, 0.1);
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 td:not(:first-child),
@@ -84,12 +409,22 @@ th:not(:first-child) {
   text-align: right;
 }
 
+/* ===== Plan-Leiste ===== */
 .planleiste {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--a2);
   align-items: center;
-  margin: 0.5rem 0 1rem;
+  margin: var(--a3) 0 var(--a4);
+  padding: var(--a3);
+  background: var(--panel);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  box-shadow: var(--schatten);
+}
+
+.planleiste label {
+  font-weight: 600;
 }
 
 .planleiste select {
@@ -98,30 +433,26 @@ th:not(:first-child) {
 }
 
 .speicherstatus {
-  color: #555;
+  color: var(--text-leise);
   font-size: 0.9rem;
-}
-
-.meldung:empty {
-  display: none;
 }
 
 .linkfeld {
   width: 100%;
-  box-sizing: border-box;
-  margin-bottom: 1rem;
+  margin-bottom: var(--a4);
+  font-family: var(--schrift-mono);
 }
 
 .vorschau {
-  border: 2px solid #888;
-  padding: 0.5rem 1rem;
-  margin-bottom: 1rem;
+  border: 2px solid var(--akzent);
+  margin-bottom: var(--a4);
 }
 
 .vorschau button {
-  margin-right: 0.5rem;
+  margin-right: var(--a2);
 }
 
+/* ===== Einkaufsliste ===== */
 .einkaufstabelle td {
   text-align: left;
 }
@@ -132,14 +463,15 @@ th:not(:first-child) {
 
 .einkaufstabelle .erledigt td:nth-child(2) {
   text-decoration: line-through;
-  color: #555;
+  color: var(--text-leise);
 }
 
 .hinweis {
-  color: #555;
+  color: var(--text-leise);
   font-style: italic;
 }
 
+/* ===== Takt ===== */
 .takt table td {
   vertical-align: middle;
 }
@@ -153,7 +485,7 @@ th:not(:first-child) {
 }
 
 .warnung.ueber {
-  color: #9a5b00;
+  color: var(--warn);
   font-weight: 600;
 }
 
@@ -161,38 +493,73 @@ th:not(:first-child) {
   text-align: left;
 }
 
+/* ===== Reiter ===== */
 .reiter {
   display: flex;
-  gap: 0.4rem;
-  margin: 0.5rem 0;
+  flex-wrap: wrap;
+  gap: var(--a2);
+  margin: 0 0 var(--a3);
+  padding-bottom: var(--a3);
+  border-bottom: 1px solid var(--rand);
+}
+
+.reiter button {
+  padding: 0.5rem 1.2rem;
+  font-weight: 600;
 }
 
 .reiter button[aria-pressed='true'] {
+  background: var(--akzent);
+  border-color: var(--akzent);
+  color: var(--akzent-text);
   font-weight: 700;
-  text-decoration: underline;
 }
 
+.reiter button[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--akzent-hell);
+  border-color: var(--akzent-hell);
+  color: var(--akzent-text);
+}
+
+/* ===== Fabriken ===== */
 .fabrikzeile {
   display: block;
+  padding: var(--a1) 0;
 }
 
 .fabrikziel {
-  color: #555;
+  color: var(--text-leise);
+}
+
+.fabrikliste {
+  margin-bottom: var(--a4);
+}
+
+.fabrikergebnis > div {
+  overflow-x: auto;
 }
 
 .saldo.ueberschuss {
-  color: #17692d;
+  color: var(--ok);
   font-weight: 600;
 }
 
 .saldo.defizit {
-  color: #b00020;
+  color: var(--fehler);
   font-weight: 600;
 }
 
 .hinweise {
-  border-left: 4px solid #b00020;
-  padding-left: 0.8rem;
+  border-left: 4px solid var(--fehler);
+  background: rgba(255, 107, 107, 0.08);
+  border-radius: var(--radius-klein);
+  padding: var(--a2) var(--a3);
+  margin-bottom: var(--a4);
+}
+
+.gesamtstrom {
+  font-weight: 700;
+  color: var(--akzent-hell);
 }
 
 .externschalter {
@@ -203,9 +570,9 @@ th:not(:first-child) {
 .layoutleiste {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--a2) var(--a3);
   align-items: center;
-  margin: 0.5rem 0;
+  margin: var(--a2) 0 var(--a3);
 }
 
 .layoutleiste input[type='number'] {
@@ -217,26 +584,27 @@ th:not(:first-child) {
   width: 100%;
   height: 60vh;
   min-height: 320px;
-  border: 1px solid #888;
-  background: #fff;
+  border: 1px solid var(--rand-stark);
+  border-radius: var(--radius-klein);
+  background: #0f1217;
   cursor: grab;
   user-select: none;
   touch-action: none;
 }
 
 .layout-svg:focus-visible {
-  outline: 3px solid #1a73e8;
+  outline: 3px solid var(--fokus);
 }
 
 .raster-fein {
   fill: none;
-  stroke: #e3e3e3;
+  stroke: #1d232c;
   stroke-width: 0.04;
 }
 
 .raster-stark {
   fill: none;
-  stroke: #b5b5b5;
+  stroke: #343d4b;
   stroke-width: 0.1;
 }
 
@@ -252,33 +620,34 @@ th:not(:first-child) {
 
 .bandtext {
   paint-order: stroke;
-  stroke: #fff;
+  fill: #f1f3f6;
+  stroke: #0f1217;
   stroke-width: 0.35;
 }
 
 .band polyline {
-  stroke: #36607a;
+  stroke: #7fb0d0;
   pointer-events: none;
 }
 
 .band.fluessig polyline {
-  stroke: #2a8bb8;
+  stroke: #4fc3f7;
   stroke-dasharray: 1.2 0.8;
 }
 
 .band.ueberlastet polyline {
-  stroke: #b00020;
+  stroke: var(--fehler);
   stroke-width: 0.8;
 }
 
 .band.ueberlastet .bandtext {
-  fill: #b00020;
+  fill: var(--fehler);
   font-weight: 700;
 }
 
 .layouthinweise .hinweis,
 .layouthilfe {
-  color: #555;
+  color: var(--text-leise);
   font-size: 0.9rem;
 }
 
